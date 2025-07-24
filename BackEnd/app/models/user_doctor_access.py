@@ -18,8 +18,8 @@ class UserDoctorAccess(SQLModel, table=True):
     doctor_id: int = Field(foreign_key="doctors.id", nullable=False, index=True)
 
     status: ConnectionStatus = Field(default=ConnectionStatus.PENDING, nullable=False)
-    
-    ordered_position: Optional[int] = Field(default=None) # DBML에 따라 추가
+    # 의사가 환자 리스트의 순서를 정렬하기 위한 필드 (nullable)
+    ordered_position: Optional[int] = Field(default=None) 
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)

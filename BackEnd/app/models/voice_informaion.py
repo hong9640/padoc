@@ -23,9 +23,6 @@ class VoiceInformation(SQLModel, table=True):
 
     classification_result: Optional[str] = Field(max_length=100, default=None) # DBML에 따라 추가
 
-    created_at: Optional[datetime] = Field(default_factory=datetime.utcnow, nullable=False)
-    updated_at: Optional[datetime] = Field(default_factory=datetime.utcnow, nullable=False) # DBML에 따라 추가
-
     patient: "User" = Relationship(back_populates="voice_information")
 
 
@@ -52,8 +49,6 @@ class VoiceInformationRead(SQLModel):
     hnr: Optional[float]
     nhr: Optional[float]
     classification_result: Optional[str] # DBML에 따라 추가
-    created_at: datetime
-    updated_at: datetime # DBML에 따라 추가
 
     class Config:
         from_attributes = True
@@ -62,5 +57,3 @@ class VoiceInformationRead(SQLModel):
 class VoiceInformationUpdate(SQLModel):
     # 분석 결과는 업데이트 가능하도록 (주로 백그라운드 작업 후 업데이트)
     classification_result: Optional[str] = Field(max_length=100, default=None)
-    # 다른 지표들은 일반적으로 업데이트되지 않는다고 가정
-    notes: Optional[str] = Field(default=None) # 추가적인 업데이트 가능 필드 예시 (DBML에는 없음)
