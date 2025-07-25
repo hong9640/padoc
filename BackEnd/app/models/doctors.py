@@ -20,7 +20,6 @@ class DoctorBase(SQLModel):
     address: Optional[str] = Field(max_length=500, default=None, description="의사 주소 (선택 사항)")
 
 class Doctor(DoctorBase, table=True):
-    
     id: Optional[int] = Field(default=None, primary_key=True)
     password: str = Field(max_length=255, nullable=False, description="클라이언트가 입력할 평문 비밀번호")
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)

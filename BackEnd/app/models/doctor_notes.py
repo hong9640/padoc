@@ -11,8 +11,8 @@ class DoctorNoteBase(SQLModel):
 # SQLModel 클래스
 class DoctorNote(DoctorNoteBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True) # PK
-    patient_id: int = Field(foreign_key="users.id", nullable=False, index=True) 
-    doctor_id: int = Field(foreign_key="doctors.id", nullable=False, index=True)
+    patient_id: int = Field(foreign_key="user.id", nullable=False, index=True) 
+    doctor_id: int = Field(foreign_key="doctor.id", nullable=False, index=True)
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
 

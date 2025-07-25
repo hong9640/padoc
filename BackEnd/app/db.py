@@ -1,15 +1,29 @@
 # app/db.py
 
+import json
 from sqlmodel import SQLModel, Session # Session은 이제 AsyncSession으로 대체됩니다.
 from typing import Generator, AsyncGenerator
 import os
 from typing_extensions import Annotated
 from fastapi import Depends
+from pathlib import Path
 # sqlmodel의 create_engine 대신 sqlalchemy.ext.asyncio의 create_async_engine을 명시적으로 임포트합니다.
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine # <-- 이 줄 변경
 
-# PostgreSQL 데이터베이스 URL 설정
-DATABASE_URL = "postgresql+asyncpg://postgres:ssafy1234@localhost:5432/testdb"
+# --- 데이터베이스 접속 정보 설정 ---
+# 현재 파일(db.py)의 위치를 기준으로 BackEnd 디렉토리 경로를 찾습니다.
+# __file__ -> .../BackEnd/app/db.py
+# .parent -> .../BackEnd/app
+# .parent.parent -> .../BackEnd
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+DB_ACCESS_FILE = BACKEND_DIR / "db_access.json"
+
+# JSON 파일에서 데이터베이스 접속 정보를 읽어옵니다.
+with open(DB_ACCESS_FILE, "r", encoding="utf-8") as f:
+    db_config = json.load(f)
+
+# 데이터베이스 URL을 동적으로 생성합니다.
+DATABASE_URL = f"postgresql+asyncpg://{db_config['db_user']}:{db_config['db_password']}@localhost:5432/{db_config['db_name']}"
 
 print(f"DEBUG: Connecting to DATABASE_URL: {DATABASE_URL}")
 print(f"DEBUG: Length of DATABASE_URL: {len(DATABASE_URL)}")

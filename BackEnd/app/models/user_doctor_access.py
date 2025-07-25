@@ -15,8 +15,8 @@ class ConnectionStatus(str, enum.Enum):
 class UserDoctorAccess(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
 
-    patient_id: int = Field(foreign_key="users.id", nullable=False, index=True)
-    doctor_id: int = Field(foreign_key="doctors.id", nullable=False, index=True)
+    patient_id: int = Field(foreign_key="user.id", nullable=False, index=True)
+    doctor_id: int = Field(foreign_key="doctor.id", nullable=False, index=True)
 
     status: ConnectionStatus = Field(default=ConnectionStatus.PENDING, nullable=False)
     # 의사가 환자 리스트의 순서를 정렬하기 위한 필드 (nullable)

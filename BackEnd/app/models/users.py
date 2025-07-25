@@ -18,7 +18,6 @@ class UserBase(SQLModel):
     address: Optional[str] = Field(max_length=500, default=None)
 
 class User(UserBase, table=True):
-    __tablename__ = "users"
     id: Optional[int] = Field(default=None, primary_key=True)
     password: str = Field(max_length=255, nullable=False)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)

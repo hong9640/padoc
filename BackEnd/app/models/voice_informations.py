@@ -8,7 +8,7 @@ from sqlmodel import Field, Relationship, SQLModel
 class VoiceInformation(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
 
-    patient_id: int = Field(foreign_key="users.id", nullable=False, index=True)
+    patient_id: int = Field(foreign_key="user.id", nullable=False, index=True)
     file_path: str = Field(max_length=255, nullable=False)
 
     jitter_local: Optional[float] = Field(default=None)
