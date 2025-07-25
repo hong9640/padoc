@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession # <-- 이 줄을 추가합니다
 
 from .db import create_db_and_tables, get_session
 from .routers import auth, screening, training, users, users_connections
-from .models import users as models_users, doctors, voice_informations, doctor_notes, calendar_events, user_doctor_access
+from .models import users as models_users, doctors, voice_informations, doctor_notes, calendar_events, user_doctor_access, doctor_license_data
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
