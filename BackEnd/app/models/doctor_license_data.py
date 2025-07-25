@@ -1,5 +1,5 @@
 # app/models/valid_doctor_licenses.py
-
+from __future__ import annotations
 from typing import Optional
 from sqlmodel import Field, SQLModel
 

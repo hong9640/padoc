@@ -1,7 +1,13 @@
+from __future__ import annotations
 from typing import Optional, List
 from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from pydantic import model_validator, ValidationError
+from .user_doctor_access import UserDoctorAccess
+
+# from .users import User
+# from .doctor_notes import DoctorNote
+# from .calendar_events import CalendarEvent
 
 
 class DoctorBase(SQLModel):
@@ -14,13 +20,14 @@ class DoctorBase(SQLModel):
     address: Optional[str] = Field(max_length=500, default=None, description="의사 주소 (선택 사항)")
 
 class Doctor(DoctorBase, table=True):
+    
     id: Optional[int] = Field(default=None, primary_key=True)
     password: str = Field(max_length=255, nullable=False, description="클라이언트가 입력할 평문 비밀번호")
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
 
     user: "User" = Relationship(back_populates="doctor_profile")
-    users: List["User"] = Relationship(back_populates="doctors", link_model="UserDoctorAccess")
+    users: List["User"] = Relationship(back_populates="doctors", link_model=UserDoctorAccess)
     doctor_notes: List["DoctorNote"] = Relationship(back_populates="doctor")
     calendar_events: List["CalendarEvent"] = Relationship(back_populates="doctor")
 

@@ -1,6 +1,9 @@
+from __future__ import annotations
 from typing import Optional, List
 from datetime import datetime, timezone
 from sqlmodel import Field, SQLModel, Relationship
+# from .users import User
+# from .doctors import Doctor
 
 class DoctorNoteBase(SQLModel):
     note_content: str = Field(nullable=False)

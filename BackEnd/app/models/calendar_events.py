@@ -1,6 +1,9 @@
+from __future__ import annotations
 from typing import Optional, List
 from datetime import datetime, date, timezone # date 타입 임포트
 from sqlmodel import Field, Relationship, SQLModel
+# from .users import User
+# from .doctors import Doctor
 
 
 class CalendarEventBase(SQLModel):

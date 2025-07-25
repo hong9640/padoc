@@ -1,26 +1,39 @@
-# db.py
+# app/db.py
 
-from sqlmodel import create_engine, Session, SQLModel
-from typing import Generator
+from sqlmodel import SQLModel, Session # Session은 이제 AsyncSession으로 대체됩니다.
+from typing import Generator, AsyncGenerator
 import os
-from typing_extensions import Annotated # Python 3.8/3.9에서 Annotated 사용 시 필요
-from fastapi import Depends # Depends 임포트
+from typing_extensions import Annotated
+from fastapi import Depends
+# sqlmodel의 create_engine 대신 sqlalchemy.ext.asyncio의 create_async_engine을 명시적으로 임포트합니다.
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine # <-- 이 줄 변경
 
 # PostgreSQL 데이터베이스 URL 설정
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost:5432/fastapi_db")
+DATABASE_URL = "postgresql+asyncpg://postgres:ssafy1234@localhost:5432/testdb"
 
-# SQLModel 엔진 생성
-engine = create_engine(DATABASE_URL, echo=True)
+print(f"DEBUG: Connecting to DATABASE_URL: {DATABASE_URL}")
+print(f"DEBUG: Length of DATABASE_URL: {len(DATABASE_URL)}")
+print(f"DEBUG: Bytes representation of DATABASE_URL: {DATABASE_URL.encode('utf-8', errors='backslashreplace')}")
 
-# 모든 SQLModel 테이블을 생성하는 함수
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
-    print("데이터베이스 테이블이 성공적으로 생성되었습니다.")
+# SQLModel 비동기 엔진 생성
+# sqlmodel.create_engine 대신 sqlalchemy.ext.asyncio.create_async_engine을 사용합니다.
+async_engine = create_async_engine(DATABASE_URL, echo=True, pool_pre_ping=True) # <-- 이 줄 변경
 
-# FastAPI 의존성 주입을 위한 DB 세션 생성기
-def get_session() -> Generator[Session, None, None]:
-    with Session(engine) as session:
+# 비동기 세션 팩토리 생성
+AsyncSessionLocal = async_sessionmaker(async_engine, expire_on_commit=False, class_=AsyncSession)
+
+# 모든 SQLModel 테이블을 비동기적으로 생성하는 함수
+async def create_db_and_tables():
+    print("애플리케이션 시작: 데이터베이스 및 테이블 생성 시도...")
+    # async_engine.begin()은 AsyncConnection을 반환하며, 이는 async with를 지원합니다.
+    async with async_engine.begin() as conn:
+        await conn.run_sync(SQLModel.metadata.create_all) # 동기 함수 호출 시 run_sync 사용
+    print("데이터베이스 테이블 생성 완료.")
+
+# FastAPI 의존성 주입을 위한 비동기 DB 세션 생성기
+async def get_session() -> AsyncGenerator[AsyncSession, None]: # <-- AsyncGenerator로 변경, 마지막 None 제거
+    async with AsyncSessionLocal() as session:
         yield session
 
 # FastAPI 의존성 주입을 위한 타입 별칭
-SessionDep = Annotated[Session, Depends(get_session)]
+SessionDep = Annotated[AsyncSession, Depends(get_session)]

@@ -1,6 +1,13 @@
+from __future__ import annotations
 from typing import Optional, List
 from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
+from .user_doctor_access import UserDoctorAccess
+
+# from .doctors import Doctor 
+# from .voice_informations import VoiceInformation 
+# from .doctor_notes import DoctorNote 
+# from .calendar_events import CalendarEvent 
 
 
 class UserBase(SQLModel):
@@ -11,11 +18,12 @@ class UserBase(SQLModel):
     address: Optional[str] = Field(max_length=500, default=None)
 
 class User(UserBase, table=True):
+    __tablename__ = "users"
     id: Optional[int] = Field(default=None, primary_key=True)
     password: str = Field(max_length=255, nullable=False)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
-    doctors: List["Doctor"] = Relationship(back_populates="users", link_model="UserDoctorAccess")
+    doctors: List["Doctor"] = Relationship(back_populates="users", link_model=UserDoctorAccess)
     voice_information: List["VoiceInformation"] = Relationship(back_populates="patient")
     doctor_notes: List["DoctorNote"] = Relationship(back_populates="patient")
     calendar_events: List["CalendarEvent"] = Relationship(back_populates="patient")

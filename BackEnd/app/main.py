@@ -1,16 +1,19 @@
-# main.py
+# app/main.py
 
-from contextlib import asynccontextmanager # <-- 새로 추가!
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
-from sqlmodel import Session
-from db import create_db_and_tables, get_session
+# from sqlmodel import Session # <-- 이 줄은 제거하거나 주석 처리
+from sqlalchemy.ext.asyncio import AsyncSession # <-- 이 줄을 추가합니다.
+
+from .db import create_db_and_tables, get_session
 from .routers import auth, screening, training, users, users_connections
+from .models import users as models_users, doctors, voice_informations, doctor_notes, calendar_events, user_doctor_access
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 1. 애플리케이션 시작(Startup) 시 실행될 코드 (yield 이전)
     print("애플리케이션 시작: 데이터베이스 및 테이블 생성 시도...")
-    create_db_and_tables() # 기존 on_startup 로직
+    # ↓↓↓↓↓ 이 줄을 'await'를 붙여서 다시 수정합니다! ↓↓↓↓↓
+    await create_db_and_tables() # <-- 이 줄을 이렇게 변경
     print("데이터베이스 및 테이블 생성 완료.")
     yield
     print("애플리케이션 종료: 클린업 작업 수행...")
@@ -29,7 +32,8 @@ app.include_router(training.router)
 app.include_router(users.router)
 app.include_router(users_connections.router)
 
-# --- DB 세션을 사용하는 라우트 (이 부분은 동일) ---
+# --- DB 세션을 사용하는 라우트 (AsyncSession 사용) ---
 @app.get("/")
-def read_root(session: Session = Depends(get_session)):
+# ↓↓↓↓↓ 세션 타입도 AsyncSession으로 변경해야 합니다! ↓↓↓↓↓
+def read_root(session: AsyncSession = Depends(get_session)): # <-- 이 줄을 이렇게 변경
     return {"message": "Hello FastAPI with SQLModel and Lifespan!", "db_session_status": "OK"}
