@@ -80,7 +80,7 @@ class AuthService:
         """
         statement = select(User).where(User.user_id == user_id)
         result = await self.session.exec(statement)
-        return result.first()
+        return result.scalars().first()
 
     async def get_doctor_by_user_id(self, user_id: str) -> Optional[Doctor]:
         """
@@ -88,7 +88,7 @@ class AuthService:
         """
         statement = select(Doctor).where(Doctor.user_id == user_id)
         result = await self.session.exec(statement)
-        return result.first()
+        return result.scalars().first()
 
     async def get_user_by_id(self, id: int) -> Optional[User]:
         """
@@ -114,13 +114,14 @@ class AuthService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="사용자 ID가 이미 존재합니다."
             )
+        user_data = user_in.model_dump()
         
         # 2. 비밀번호 해싱
         hashed_password = get_password_hash(user_in.password)
+        user_data["password"] = hashed_password
         
         # 3. User 객체 생성 및 비밀번호 업데이트
-        db_user = User.model_validate(user_in) 
-        db_user.password = hashed_password # User 모델의 'password' 필드에 해싱된 비밀번호 저장
+        db_user = User(**user_data)
 
         # 4. 데이터베이스에 추가 및 커밋
         self.session.add(db_user)
@@ -151,13 +152,14 @@ class AuthService:
         if not is_valid_license:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="유효하지 않은 면허 코드입니다.")
 
+        doctor_data = doctor_in.model_dump()
         # 3. 비밀번호 해싱
         hashed_password = get_password_hash(doctor_in.password)
+        doctor_data["password"] = hashed_password
 
         # 4. Doctor 객체 생성 및 DB 저장
-        db_doctor = Doctor.model_validate(doctor_in)
-        db_doctor.password = hashed_password # Doctor 모델의 'password' 필드에 해싱된 비밀번호 저장
-        db_doctor.is_verified = False # 초기 상태는 '미인증'
+        db_doctor = Doctor(**doctor_data)
+        db_doctor.is_verified = False
 
         self.session.add(db_doctor)
         try:

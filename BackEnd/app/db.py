@@ -1,60 +1,56 @@
 # app/db.py
 
-import json
-from sqlmodel import SQLModel # Session은 이제 AsyncSession으로 대체됩니다.
-from typing import Generator, AsyncGenerator
 import os
-from typing_extensions import Annotated
-from fastapi import Depends
-from pathlib import Path
-# sqlmodel의 create_engine 대신 sqlalchemy.ext.asyncio의 create_async_engine을 명시적으로 임포트합니다.
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine # <-- 이 줄 변경
-from sqlmodel.ext.asyncio.session import Session as SQLModelAsyncSession
+import json 
+from typing import Generator
+from sqlmodel import create_engine, Session, SQLModel
 
-# --- 데이터베이스 접속 정보 설정 ---
-# 현재 파일(db.py)의 위치를 기준으로 BackEnd 디렉토리 경로를 찾습니다.
-# __file__ -> .../BackEnd/app/db.py
-# .parent -> .../BackEnd/app
-# .parent.parent -> .../BackEnd
-BACKEND_DIR = Path(__file__).resolve().parent.parent
-DB_ACCESS_FILE = BACKEND_DIR / "db_access.json"
+CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'db_access.json')
 
-# JSON 파일에서 데이터베이스 접속 정보를 읽어옵니다.
-with open(DB_ACCESS_FILE, "r", encoding="utf-8") as f:
-    db_config = json.load(f)
+# 설정 파일을 읽어와 파싱합니다.
+try:
+    with open(CONFIG_FILE_PATH, 'r') as f:
+        config = json.load(f)
+except FileNotFoundError:
+    raise RuntimeError(f"Config file not found at {CONFIG_FILE_PATH}. Please create config.json.")
+except json.JSONDecodeError:
+    raise RuntimeError(f"Error decoding JSON from {CONFIG_FILE_PATH}. Check JSON format.")
 
-# 데이터베이스 URL을 동적으로 생성합니다.
-DATABASE_URL = f"postgresql+asyncpg://{db_config['db_user']}:{db_config['db_password']}@localhost:5432/{db_config['db_name']}"
+# 데이터베이스 설정 정보 추출
+db_config = config.get("database", {})
+DB_HOST = db_config.get("host") 
+DB_PORT = db_config.get("port")
+DB_USERNAME = db_config.get("username")
+DB_PASSWORD = db_config.get("password")
+DB_NAME = db_config.get("db_name")
+DB_CONNECT_ARGS = db_config.get("connect_args", {}) 
 
-print(f"DEBUG: Connecting to DATABASE_URL: {DATABASE_URL}")
-print(f"DEBUG: Length of DATABASE_URL: {len(DATABASE_URL)}")
-print(f"DEBUG: Bytes representation of DATABASE_URL: {DATABASE_URL.encode('utf-8', errors='backslashreplace')}")
+# 필수 DB 설정 값이 누락되었는지 확인
+if not all([DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_NAME]):
+    raise ValueError(
+        "Missing database configuration in config.json. "
+        "Please check 'host', 'port', 'username', 'password', 'db_name'."
+    )
 
-# SQLModel 비동기 엔진 생성
-# sqlmodel.create_engine 대신 sqlalchemy.ext.asyncio.create_async_engine을 사용합니다.
-async_engine = create_async_engine(DATABASE_URL, echo=True, pool_pre_ping=True) # <-- 이 줄 변경
+DATABASE_URL = (
+    f"mysql+mysqlconnector://{DB_USERNAME}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+)
 
-# 비동기 세션 팩토리 생성
-AsyncSessionLocal = async_sessionmaker(async_engine, expire_on_commit=False, class_=SQLModelAsyncSession)
+engine = create_engine(DATABASE_URL, echo=True, connect_args=DB_CONNECT_ARGS)
 
-# 모든 SQLModel 테이블을 비동기적으로 생성하는 함수
-async def create_db_and_tables():
-    print("애플리케이션 시작: 데이터베이스 및 테이블 생성 시도...")
-    # async_engine.begin()은 AsyncConnection을 반환하며, 이는 async with를 지원합니다.
-    async with async_engine.begin() as conn:
-        await conn.run_sync(SQLModel.metadata.create_all) # 동기 함수 호출 시 run_sync 사용
-    print("데이터베이스 테이블 생성 완료.")
+def create_db_and_tables():
+    """
+    SQLModel.metadata에 등록된 모든 SQLModel 클래스들을 기반으로 
+    데이터베이스 테이블을 생성합니다.
+    """
+    print("Creating database tables...")
+    SQLModel.metadata.create_all(engine)
+    print("Database tables created (or already exist).")
 
-# FastAPI 의존성 주입을 위한 비동기 DB 세션 생성기
-async def get_session() -> AsyncGenerator[AsyncSession, None]:
-    # AsyncSessionLocal()은 이미 비동기 컨텍스트 매니저를 반환해야 합니다.
-    # 이 부분에서 오류가 계속된다면, 환경 문제일 가능성이 매우 높습니다.
-    # try-finally를 사용하여 세션이 확실히 닫히도록 합니다.
-    session = AsyncSessionLocal() # <-- async with 없이 세션 객체를 직접 생성합니다.
-    try:
+def get_session() -> Generator[Session, None, None]:
+    """
+    FastAPI 엔드포인트에서 DB 세션을 얻기 위한 의존성 주입 함수.
+    `yield`를 사용하여 세션이 요청 처리 후에 자동으로 닫히도록 합니다.
+    """
+    with Session(engine) as session:
         yield session
-    finally:
-        await session.close()
-
-# FastAPI 의존성 주입을 위한 타입 별칭
-SessionDep = Annotated[AsyncSession, Depends(get_session)]

@@ -1,6 +1,7 @@
 # Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,django,venv,pycharm,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,python,django,venv,pycharm,windows
 
+
 ### Django ###
 *.log
 *.pot
