@@ -281,11 +281,6 @@
           "user_id": {
             "type": "string",
             "description": "고유 사용자 ID"
-          },
-          "message": {
-            "type": "string",
-            "description": "로그인 성공 여부 메시지",
-            "example": "로그인 성공"
           }
         }
       },
@@ -658,7 +653,17 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/LoginResponse"
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "로그인 성공 여부 메시지",
+                  "example": "로그인 성공"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
             }
           }
         }
@@ -694,11 +699,21 @@
         }
       },
       "DoctorListResponse": {
-        "description": "연결된 의사 정보 객체의 배열",
+        "description": "연결된 의사 목록 조회 성공",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/DoctorList"
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "응답 결과 메시지",
+                  "example": "연결된 의사 목록을 성공적으로 조회했습니다."
+                },
+                "data": {
+                  "$ref": "#/components/schemas/DoctorList"
+                }
+              }
             }
           }
         }
