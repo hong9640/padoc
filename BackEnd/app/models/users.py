@@ -19,7 +19,7 @@ class Gender(str, enum.Enum):
     OTHER = "other"
 
 class UserBase(SQLModel):
-    username: str = Field(max_length=255, unique=True, index=True) 
+    user_id: str = Field(max_length=255, unique=True, index=True) 
     full_name: str = Field(max_length=255)
     email: Optional[str] = Field(max_length=255, default=None, index=True)
     phone_number: Optional[str] = Field(max_length=20, default=None)
