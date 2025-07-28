@@ -472,22 +472,28 @@
       "description": "사용자를 위한 대시보드 데이터 조회 API"
     },
     {
-      "name": "프로필 관리",
+      "name": "사용자 - 프로필 관리",
       "description": "사용자 프로필 정보 조회 및 수정 API"
     },
     {
-      "name": "사용자 목록 관리",
+      "name": "사용자 - 연결 관리",
       "description": "의사-환자 간 데이터 열람 연결 관리 API"
     },
     {
-      "name": "환자 병원 방문 스케줄 관리",
+      "name": "사용자 - 리스트 순서 관리",
+      "description": "환자 목록 리스트 순서 관리 API"
+    },
+    {
+      "name": "사용자 - 스케줄 관리",
       "description": "병원 방문 스케줄 관리 API"
     }
   ],
   "paths": {
     "/auth/patients": {
       "post": {
-        "tags": ["회원관리"],
+        "tags": [
+          "회원관리"
+        ],
         "summary": "회원가입(환자, 보호자)",
         "description": "사용자가 아이디, 비밀번호, 이름, 전화번호를 입력하여 계정을 생성합니다.",
         "requestBody": {
@@ -502,7 +508,9 @@
     },
     "/auth/doctors": {
       "post": {
-        "tags": ["회원관리"],
+        "tags": [
+          "회원관리"
+        ],
         "summary": "회원가입(의사)",
         "description": "의사는 일반 사용자와 달리 의사 인증을 해야 계정을 생성할 수 있습니다.",
         "requestBody": {
@@ -517,7 +525,9 @@
     },
     "/auth/verify-password": {
       "post": {
-        "tags": ["회원관리"],
+        "tags": [
+          "회원관리"
+        ],
         "summary": "비밀번호 재확인",
         "description": "개인정보 수정 시 로그인된 유저의 비밀번호를 한번 더 확인합니다.",
         "security": [
@@ -562,7 +572,9 @@
     },
     "/auth/sessions": {
       "post": {
-        "tags": ["회원관리"],
+        "tags": [
+          "회원관리"
+        ],
         "summary": "로그인",
         "description": "사용자 ID와 비밀번호를 사용하여 로그인하고, 인증 토큰을 발급받습니다.",
         "requestBody": {
@@ -585,7 +597,9 @@
         }
       },
       "delete": {
-        "tags": ["회원관리"],
+        "tags": [
+          "회원관리"
+        ],
         "summary": "로그아웃",
         "description": "클라이언트를 로그아웃 시킵니다.(JWT 토큰 블랙리스트에 추가)",
         "security": [
@@ -645,7 +659,9 @@
     },
     "/screening": {
       "post": {
-        "tags": ["진단권유시스템"],
+        "tags": [
+          "진단권유시스템"
+        ],
         "summary": "음성 진단 기능",
         "description": "음성 파일을 입력 받으면 내부 기능을 통해 특징 추출 및 진단 수행합니다.",
         "requestBody": {
@@ -693,7 +709,9 @@
     },
     "/training/basic": {
       "post": {
-        "tags": ["발성트레이닝"],
+        "tags": [
+          "발성트레이닝"
+        ],
         "summary": "훈련 음성 파일 제출",
         "description": "훈련 음성 파일을 받아서 분석을 하고 분석 결과를 보내줍니다.",
         "security": [
@@ -736,7 +754,9 @@
     },
     "/auth/check-duplicate-id": {
       "post": {
-        "tags": ["회원관리"],
+        "tags": [
+          "회원관리"
+        ],
         "summary": "아이디 중복 확인",
         "description": "회원가입 시 아이디 중복 여부를 확인합니다.",
         "requestBody": {
@@ -772,7 +792,9 @@
     },
     "/training/advanced": {
       "post": {
-        "tags": ["발성트레이닝"],
+        "tags": [
+          "발성트레이닝"
+        ],
         "summary": "심화 훈련 결과 전송",
         "description": "심화 훈련 결과를 전송합니다.",
         "security": [
@@ -868,7 +890,7 @@
     "/users/profile": {
       "get": {
         "tags": [
-          "프로필 관리"
+          "사용자 - 프로필 관리"
         ],
         "summary": "내 프로필 정보 조회",
         "description": "현재 로그인된 사용자의 개인 정보를 조회합니다.",
@@ -892,7 +914,7 @@
       },
       "put": {
         "tags": [
-          "프로필 관리"
+          "사용자 - 프로필 관리"
         ],
         "summary": "내 프로필 정보 수정",
         "description": "현재 로그인된 사용자의 개인 정보(전화번호 등)를 수정합니다.",
@@ -943,7 +965,7 @@
     "/users/schedule": {
       "get": {
         "tags": [
-          "환자 병원 방문 스케줄 관리"
+          "사용자 - 스케줄 관리"
         ],
         "summary": "병원 방문 스케줄 조회",
         "description": "로그인된 사용자의 모든 병원 방문 스케줄을 조회합니다.",
@@ -978,7 +1000,7 @@
       },
       "post": {
         "tags": [
-          "환자 병원 방문 스케줄 관리"
+          "사용자 - 스케줄 관리"
         ],
         "summary": "병원 방문 스케줄 추가",
         "description": "새로운 병원 방문 스케줄을 추가합니다.",
@@ -1004,7 +1026,7 @@
       },
       "delete": {
         "tags": [
-          "환자 병원 방문 스케줄 관리"
+          "사용자 - 스케줄 관리"
         ],
         "summary": "병원 방문 스케줄 제거",
         "description": "기존 병원 방문 스케줄을 제거합니다.",
@@ -1029,7 +1051,7 @@
     "/users/connections/patients": {
       "get": {
         "tags": [
-          "사용자 목록 관리"
+          "사용자 - 연결 관리"
         ],
         "summary": "(의사용) 연결된 환자 목록 조회",
         "description": "의사가 자신과 연결이 승인된 환자 목록 전체를 조회합니다.",
@@ -1061,7 +1083,7 @@
     "/users/connections/doctors": {
       "get": {
         "tags": [
-          "사용자 목록 관리"
+          "사용자 - 연결 관리"
         ],
         "summary": "(환자용) 연결된 의사 목록 조회",
         "description": "환자가 자신과 연결된 의사 목록을 조회합니다.",
@@ -1090,97 +1112,10 @@
         }
       }
     },
-    "/users/list-order": {
-      "get": {
-        "tags": [
-          "사용자 목록 관리"
-        ],
-        "summary": "(의사용) 환자 목록 순서 조회",
-        "description": "의사가 관리하는 환자 목록의 현재 순서를 조회합니다.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "환자 목록의 순서 정보. 환자 ID의 배열을 반환합니다.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "patient_order": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "description": "환자 고유 ID",
-                        "example": "patient_abc"
-                      },
-                      "description": "정렬된 환자 ID 목록"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "사용자 목록 관리"
-        ],
-        "summary": "(의사용) 환자 목록 순서 변경",
-        "description": "의사가 관리하는 환자 목록의 순서를 변경하여 저장합니다.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "description": "새로운 환자 목록 순서. 환자 ID의 배열입니다.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "patient_order": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "description": "환자 고유 ID"
-                    },
-                    "description": "정렬된 환자 ID 목록"
-                  }
-                },
-                "required": [
-                  "patient_order"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          }
-        }
-      }
-    },
     "/users/connections/requests": {
       "post": {
         "tags": [
-          "사용자 목록 관리"
+          "사용자 - 연결 관리"
         ],
         "summary": "(의사용) 환자에게 데이터 열람 요청",
         "description": "의사가 환자의 user_id으로 데이터 열람 권한을 요청합니다.",
@@ -1224,7 +1159,7 @@
       },
       "get": {
         "tags": [
-          "사용자 목록 관리"
+          "사용자 - 연결 관리"
         ],
         "summary": "(환자용) 받은 데이터 열람 요청 목록 조회",
         "description": "환자에게 온 승인/거절하지 않은 데이터 열람 요청 목록을 조회합니다.",
@@ -1256,7 +1191,7 @@
     "/users/connections/approve": {
       "put": {
         "tags": [
-          "사용자 목록 관리"
+          "사용자 - 연결 관리"
         ],
         "summary": "(환자용) 데이터 열람 요청 승인",
         "description": "환자가 request_id에 해당하는 요청을 승인합니다.",
@@ -1302,7 +1237,7 @@
     "/users/connections/{connection_id}": {
       "delete": {
         "tags": [
-          "사용자 목록 관리"
+          "사용자 - 연결 관리"
         ],
         "summary": "데이터 열람 연결 해제",
         "description": "connection_id에 해당하는 의사-환자 연결을 해제합니다.",
@@ -1331,6 +1266,93 @@
             "$ref": "#/components/responses/Error"
           },
           "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users/list-order": {
+      "get": {
+        "tags": [
+          "사용자 - 리스트 순서 관리"
+        ],
+        "summary": "(의사용) 환자 목록 순서 조회",
+        "description": "의사가 관리하는 환자 목록의 현재 순서를 조회합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "환자 목록의 순서 정보. 환자 ID의 배열을 반환합니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "patient_order": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "description": "환자 고유 ID",
+                        "example": "patient_abc"
+                      },
+                      "description": "정렬된 환자 ID 목록"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "사용자 - 리스트 순서 관리"
+        ],
+        "summary": "(의사용) 환자 목록 순서 변경",
+        "description": "의사가 관리하는 환자 목록의 순서를 변경하여 저장합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "새로운 환자 목록 순서. 환자 ID의 배열입니다.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patient_order": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "description": "환자 고유 ID"
+                    },
+                    "description": "정렬된 환자 ID 목록"
+                  }
+                },
+                "required": [
+                  "patient_order"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
             "$ref": "#/components/responses/Error"
           }
         }
