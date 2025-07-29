@@ -16,11 +16,11 @@ load_dotenv()
 # 이 한 줄이 app/models/__init__.py 파일의 모든 코드를 실행시킵니다.
 # main.py가 app 폴더 안에 있으므로 상대 경로(.)를 사용합니다.
 # ======================================================================
-from . import models
+
 
 # 이제 다른 모듈들을 상대 경로로 안전하게 임포트합니다.
-from .db import create_db_and_tables
-from .routers import auth
+from app.db import create_db_and_tables
+from app.routers import auth
 
 # Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager
@@ -46,7 +46,7 @@ origins = [
 # 3. CORS 미들웨어를 앱에 추가합니다.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,       # origins 목록에 있는 출처의 요청을 허용
+    allow_origins=["*"],       # origins 목록에 있는 출처의 요청을 허용
     allow_credentials=True,      # 쿠키를 포함한 요청을 허용
     allow_methods=["*"],         # 모든 HTTP 메서드 허용 (GET, POST, OPTIONS 등)
     allow_headers=["*"],         # 모든 HTTP 헤더 허용

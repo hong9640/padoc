@@ -9,6 +9,10 @@
     {
       "url": "http://i13a106.p.ssafy.io:8000",
       "description": "test server"
+    },
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "test server"
     }
   ],
   "components": {

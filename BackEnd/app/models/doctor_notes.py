@@ -1,4 +1,4 @@
-from __future__ import annotations
+
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
 from sqlmodel import Field, SQLModel, Relationship
