@@ -22,7 +22,7 @@ class UserBase(SQLModel):
     user_id: str = Field(max_length=255, unique=True, index=True)
     full_name: str = Field(max_length=255)
     email: Optional[str] = Field(max_length=255, default=None, index=True)
-    phone_number: Optional[str] = Field(max_length=20, default=None)
+    phone_number: Optional[str] = Field(alias='phone',max_length=20, default=None)
     address: Optional[str] = Field(max_length=500, default=None)
     gender: Optional[Gender] = Field(default=None)
     age: Optional[int] = Field(default=None)
@@ -53,7 +53,7 @@ class UserRead(UserBase):
 class UserUpdate(SQLModel):
     full_name: Optional[str] = Field(max_length=255, default=None)
     email: Optional[str] = Field(max_length=255, default=None)
-    phone_number: Optional[str] = Field(max_length=20, default=None)
+    phone_number: Optional[str] = Field(alias='phone', max_length=20, default=None)
     address: Optional[str] = Field(max_length=500, default=None)
     password: Optional[str] = Field(max_length=255, default=None)
 
