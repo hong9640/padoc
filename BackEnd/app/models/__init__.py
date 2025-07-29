@@ -1,29 +1,44 @@
-print("DEBUG: Importing app.models.users...")
-from .users import User
-print("DEBUG: app.models.users imported.")
+from .users import User, UserCreate, UserRead, UserUpdate
+from .doctors import Doctor, DoctorCreate, DoctorRead, DoctorUpdate
+from .calendar_events import CalendarEvent, CalendarEventCreate, CalendarEventRead, CalendarEventUpdate
+from .doctor_notes import DoctorNote, DoctorNoteCreate, DoctorNoteUpdate, DoctorNoteRead
+from .doctor_user_view_settings import DoctorUserViewSetting, DoctorUserViewSettingCreate, DoctorUserViewSettingRead, DoctorUserViewSettingUpdate
+from .user_doctor_access import UserDoctorAccess, UserDoctorAccessCreate, UserDoctorAccessRead, UserDoctorAccessUpdate
+from .voice_informations import VoiceInformation, VoiceInformationCreate, VoiceInformationRead, VoiceInformationUpdate
 
-print("DEBUG: Importing app.models.doctor...")
-from .doctors import Doctor
-print("DEBUG: app.models.doctor imported.")
+# 모든 테이블 모델의 관계를 재설정합니다.
+User.model_rebuild()
+UserCreate.model_rebuild()
+UserRead.model_rebuild()
+UserUpdate.model_rebuild()
+Doctor.model_rebuild()
+DoctorCreate.model_rebuild()
+DoctorRead.model_rebuild()
+DoctorUpdate.model_rebuild()
+CalendarEvent.model_rebuild()
+CalendarEventRead.model_rebuild()
+CalendarEventCreate.model_rebuild()
+CalendarEventUpdate.model_rebuild()
+DoctorNote.model_rebuild()
+DoctorNoteCreate.model_rebuild()
+DoctorNoteRead.model_rebuild()
+DoctorNoteUpdate.model_rebuild()
+# DoctorUserViewSetting 모델 그룹
+DoctorUserViewSetting.model_rebuild()
+DoctorUserViewSettingCreate.model_rebuild()
+DoctorUserViewSettingRead.model_rebuild()
+DoctorUserViewSettingUpdate.model_rebuild()
 
-print("DEBUG: Importing app.models.user_doctor_access...")
-from .user_doctor_access import UserDoctorAccess
-print("DEBUG: app.models.user_doctor_access imported.")
+# UserDoctorAccess 모델 그룹
+UserDoctorAccess.model_rebuild()
+UserDoctorAccessCreate.model_rebuild()
+UserDoctorAccessRead.model_rebuild()
+UserDoctorAccessUpdate.model_rebuild()
 
-print("DEBUG: Importing app.models.doctor_user_view_setting...")
-from .doctor_user_view_settings import DoctorUserViewSetting
-print("DEBUG: app.models.doctor_user_view_setting imported.")
+# VoiceInformation 모델 그룹
+VoiceInformation.model_rebuild()
+VoiceInformationCreate.model_rebuild()
+VoiceInformationRead.model_rebuild()
+VoiceInformationUpdate.model_rebuild()
 
-print("DEBUG: Importing app.models.voice_information...")
-from .voice_informations import VoiceInformation
-print("DEBUG: app.models.voice_information imported.")
-
-print("DEBUG: Importing app.models.doctor_notes...")
-from .doctor_notes import DoctorNote
-print("DEBUG: app.models.doctor_notes imported.")
-
-print("DEBUG: Importing app.models.calendar_event...")
-from .calendar_events import CalendarEvent
-print("DEBUG: app.models.calendar_event imported.")
-
-print("DEBUG: All models in app.models.__init__.py processed.")
+print("--- All separated model files initialized and rebuilt successfully. ---")

@@ -1,38 +1,46 @@
-# main.py
+# app/main.py
+# app 폴더의 메인 실행 파일
 
+import uvicorn
+from fastapi import FastAPI
+from dotenv import load_dotenv
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends, HTTPException, status
-from sqlmodel import Session, select
 
-# db.py에서 필요한 함수와 엔진을 임포트합니다.
-from app.db import create_db_and_tables, get_session, engine 
+# .env 파일 로드
+load_dotenv()
 
+# ======================================================================
+# 중요: 다른 어떤 코드보다 먼저 models 패키지를 임포트합니다.
+# 이 한 줄이 app/models/__init__.py 파일의 모든 코드를 실행시킵니다.
+# main.py가 app 폴더 안에 있으므로 상대 경로(.)를 사용합니다.
+# ======================================================================
+from . import models
+
+# 이제 다른 모듈들을 상대 경로로 안전하게 임포트합니다.
+from .db import create_db_and_tables
+from .routers import auth
+
+# Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """
-    애플리케이션 시작 및 종료 시 실행될 로직을 정의합니다.
-    """
-    print("Application starting up...")
-    create_db_and_tables() 
+    """애플리케이션 시작과 종료 시 처리할 로직"""
+    print("--- FastAPI app startup: creating DB tables... ---")
+    await create_db_and_tables()
     yield
-    print("Application shutting down...")
+    print("--- FastAPI app shutdown. ---")
 
-# FastAPI 애플리케이션 인스턴스 생성 시 lifespan 적용
-app = FastAPI(lifespan=lifespan, title="Parkinson's Project API")
+# FastAPI 앱 인스턴스 생성
+app = FastAPI(lifespan=lifespan)
 
-# --- 기본 라우트 (테스트용) ---
+# 라우터 등록
+app.include_router(auth.router)
+
+# 기본 루트 엔드포인트
 @app.get("/")
-async def read_root():
-    return {"message": "Welcome to Parkinson's Project API!"}
+def read_root():
+    return {"message": "Server is running successfully!"}
 
-# --- DB 연결 테스트 라우트 (선택 사항) ---
-@app.get("/db-test")
-async def db_test(session: Session = Depends(get_session)):
-    try:
- 
-        return {"message": "Database connection successful!"} 
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database connection failed: {e}"
-        )
+# 이 파일을 직접 실행할 때를 위한 코드 (선택 사항)
+# 프로젝트 루트에서 uvicorn app.main:app --reload 로 실행하는 것이 일반적입니다.
+if __name__ == "__main__":
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
