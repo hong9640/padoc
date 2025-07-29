@@ -1,8 +1,8 @@
-"""Initial database setup
+"""Fresh initial database setup
 
-Revision ID: d465b5f6fa9b
+Revision ID: c4ed8a361ba6
 Revises: 
-Create Date: 2025-07-28 01:32:42.330840
+Create Date: 2025-07-28 12:45:24.192963
 
 """
 import sqlmodel
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import mysql
 
 # revision identifiers, used by Alembic.
-revision: str = 'd465b5f6fa9b'
+revision: str = 'c4ed8a361ba6'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -30,6 +30,8 @@ def upgrade() -> None:
     sa.Column('email', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('address', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('gender', sa.Enum('MALE', 'FEMALE', 'OTHER', name='gender'), nullable=True),
+    sa.Column('age', sa.Integer(), nullable=True),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('password', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
@@ -40,11 +42,13 @@ def upgrade() -> None:
     op.create_index(op.f('ix_doctor_doctor_login_id'), 'doctor', ['doctor_login_id'], unique=True)
     op.create_index(op.f('ix_doctor_email'), 'doctor', ['email'], unique=True)
     op.create_table('user',
-    sa.Column('user_id', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('username', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('full_name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('email', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('address', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('gender', sa.Enum('MALE', 'FEMALE', 'OTHER', name='gender'), nullable=True),
+    sa.Column('age', sa.Integer(), nullable=True),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('password', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
@@ -52,7 +56,7 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_user_email'), 'user', ['email'], unique=False)
-    op.create_index(op.f('ix_user_user_id'), 'user', ['user_id'], unique=True)
+    op.create_index(op.f('ix_user_username'), 'user', ['username'], unique=True)
     op.create_table('calendarevent',
     sa.Column('event_date', sa.Date(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
@@ -115,6 +119,11 @@ def upgrade() -> None:
     sa.Column('shimmer_dda', sa.Float(), nullable=True),
     sa.Column('hnr', sa.Float(), nullable=True),
     sa.Column('nhr', sa.Float(), nullable=True),
+    sa.Column('f0', sa.Float(), nullable=True),
+    sa.Column('max_f0', sa.Float(), nullable=True),
+    sa.Column('min_f0', sa.Float(), nullable=True),
+    sa.Column('cpp', sa.Float(), nullable=True),
+    sa.Column('csid', sa.Float(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('patient_id', sa.Integer(), nullable=False),
@@ -139,7 +148,7 @@ def downgrade() -> None:
     op.drop_table('doctornote')
     op.drop_index(op.f('ix_calendarevent_patient_id'), table_name='calendarevent')
     op.drop_table('calendarevent')
-    op.drop_index(op.f('ix_user_user_id'), table_name='user')
+    op.drop_index(op.f('ix_user_username'), table_name='user')
     op.drop_index(op.f('ix_user_email'), table_name='user')
     op.drop_table('user')
     op.drop_index(op.f('ix_doctor_email'), table_name='doctor')

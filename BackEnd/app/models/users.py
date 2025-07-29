@@ -4,6 +4,7 @@ from typing import Optional, List, TYPE_CHECKING
 from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func # onupdate에서 func.now() 사용을 위해 임포트
+import enum
 
 # 다른 모델들을 임포트
 if TYPE_CHECKING:
@@ -12,12 +13,19 @@ if TYPE_CHECKING:
     from .doctor_notes import DoctorNote
     from .calendar_events import CalendarEvent
 
+class Gender(str, enum.Enum):
+    MALE = "male"
+    FEMALE = "female"
+    OTHER = "other"
+
 class UserBase(SQLModel):
     user_id: str = Field(max_length=255, unique=True, index=True) 
     full_name: str = Field(max_length=255)
     email: Optional[str] = Field(max_length=255, default=None, index=True)
     phone_number: Optional[str] = Field(max_length=20, default=None)
     address: Optional[str] = Field(max_length=500, default=None)
+    gender: Optional[Gender] = Field(default=None)
+    age: Optional[int] = Field(default=None)
 
 class User(UserBase, table=True):
     """

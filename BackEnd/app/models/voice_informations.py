@@ -34,6 +34,11 @@ class VoiceInformationBase(SQLModel):
     shimmer_dda: Optional[float] = Field(default=None)
     hnr: Optional[float] = Field(default=None)
     nhr: Optional[float] = Field(default=None)
+    f0: Optional[float] = Field(default=None) # 기본 주파수
+    max_f0: Optional[float] = Field(default=None) # 최대 기본 주파수
+    min_f0: Optional[float] = Field(default=None) # 최소 기본 주파수
+    cpp: Optional[float] = Field(default=None) # CPP
+    csid: Optional[float] = Field(default=None) # CSID
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -98,3 +103,8 @@ class VoiceInformationUpdate(SQLModel):
     shimmer_dda: Optional[float] = Field(default=None)
     hnr: Optional[float] = Field(default=None)
     nhr: Optional[float] = Field(default=None)
+    f0: Optional[float] = Field(default=None)
+    max_f0: Optional[float] = Field(default=None)
+    min_f0: Optional[float] = Field(default=None)
+    cpp: Optional[float] = Field(default=None)
+    csid: Optional[float] = Field(default=None)

@@ -1,11 +1,13 @@
 CREATE TABLE `users` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
-  `user_id` varchar(255) UNIQUE NOT NULL,
+  `username` varchar(255) UNIQUE NOT NULL,
   `password` varchar(255) NOT NULL,
   `full_name` varchar(255) NOT NULL,
   `email` varchar(255),
   `phone_number` varchar(20),
   `address` text,
+  `gender` ENUM ('male', 'female', 'other'),
+  `age` integer,
   `created_at` timestamp DEFAULT (now()),
   `updated_at` timestamp DEFAULT (now())
 );
@@ -20,6 +22,8 @@ CREATE TABLE `doctors` (
   `email` varchar(255) UNIQUE,
   `phone_number` varchar(20),
   `address` text,
+  `gender` ENUM ('male', 'female', 'other'),
+  `age` integer,
   `created_at` timestamp DEFAULT (now()),
   `updated_at` timestamp DEFAULT (now())
 );
@@ -49,6 +53,11 @@ CREATE TABLE `voice_informations` (
   `shimmer_dda` float,
   `hnr` float,
   `nhr` float,
+  `f0` float,
+  `max_f0` float,
+  `min_f0` float,
+  `cpp` float,
+  `csid` float,
   `created_at` timestamp DEFAULT (now())
 );
 
@@ -78,6 +87,14 @@ CREATE TABLE `doctor_user_view_settings` (
   `updated_at` timestamp DEFAULT (now())
 );
 
+CREATE TABLE `advanced_training_result` (
+  `id` integer PRIMARY KEY AUTO_INCREMENT,
+  `petient_id` integer UNIQUE NOT NULL,
+  `avg_score` integer,
+  `progress` ENUM ('level1', 'level2', 'level3', 'level4'),
+  `created_at` timestamp DEFAULT (now())
+);
+
 CREATE UNIQUE INDEX `user_doctor_access_index_0` ON `user_doctor_access` (`patient_id`, `doctor_id`);
 
 ALTER TABLE `user_doctor_access` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`id`);
@@ -93,3 +110,5 @@ ALTER TABLE `doctor_notes` ADD FOREIGN KEY (`patient_id`) REFERENCES `users` (`i
 ALTER TABLE `calendar_events` ADD FOREIGN KEY (`patient_id`) REFERENCES `users` (`id`);
 
 ALTER TABLE `doctor_user_view_settings` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`id`);
+
+ALTER TABLE `advanced_training_result` ADD FOREIGN KEY (`petient_id`) REFERENCES `users` (`id`);

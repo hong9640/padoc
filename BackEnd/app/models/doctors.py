@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import Optional, List, TYPE_CHECKING
 from datetime import datetime, timezone
-
+import enum
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func
 
@@ -12,6 +12,11 @@ if TYPE_CHECKING:
     from .doctor_notes import DoctorNote
     from .doctor_user_view_settings import DoctorUserViewSetting
 
+class Gender(str, enum.Enum):
+    MALE = "male"
+    FEMALE = "female"
+    OTHER = "other"
+
 class DoctorBase(SQLModel):
     doctor_login_id: str = Field(max_length=255, unique=True, index=True) 
     full_name: str = Field(max_length=255) 
@@ -20,6 +25,8 @@ class DoctorBase(SQLModel):
     email: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
     phone_number: Optional[str] = Field(max_length=20, default=None)
     address: Optional[str] = Field(max_length=500, default=None)
+    gender: Optional[Gender] = Field(default=None) 
+    age: Optional[int] = Field(default=None) 
 
 class Doctor(DoctorBase, table=True):
     """
