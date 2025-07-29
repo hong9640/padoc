@@ -5,6 +5,8 @@ import uvicorn
 from fastapi import FastAPI
 from dotenv import load_dotenv
 from contextlib import asynccontextmanager
+from fastapi.middleware.cors import CORSMiddleware # 1. CORSMiddleware를 임포트합니다.
+
 
 # .env 파일 로드
 load_dotenv()
@@ -31,6 +33,24 @@ async def lifespan(app: FastAPI):
 
 # FastAPI 앱 인스턴스 생성
 app = FastAPI(lifespan=lifespan)
+
+# 2. 허용할 출처 목록을 정의합니다.
+#    Swagger UI, 프론트엔드 개발 서버, 배포된 도메인 등을 추가해야 합니다.
+origins = [
+    "http://localhost",
+    "http://localhost:8080",
+    "https://j10a106.p.ssafy.io", # 예시: 실제 서비스 도메인
+    # 필요한 다른 출처들을 여기에 추가
+]
+
+# 3. CORS 미들웨어를 앱에 추가합니다.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,       # origins 목록에 있는 출처의 요청을 허용
+    allow_credentials=True,      # 쿠키를 포함한 요청을 허용
+    allow_methods=["*"],         # 모든 HTTP 메서드 허용 (GET, POST, OPTIONS 등)
+    allow_headers=["*"],         # 모든 HTTP 헤더 허용
+)
 
 # 라우터 등록
 app.include_router(auth.router)

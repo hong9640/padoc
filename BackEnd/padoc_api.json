@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "https://j10a106.p.ssafy.io/api",
-      "description": "Production server"
+      "url": "http://i13a106.p.ssafy.io:8000",
+      "description": "test server"
     }
   ],
   "components": {
