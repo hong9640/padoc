@@ -39,7 +39,7 @@ app = FastAPI(lifespan=lifespan)
 origins = [
     "http://localhost",
     "http://localhost:8080",
-    "https://j10a106.p.ssafy.io", # 예시: 실제 서비스 도메인
+    "https://http://i13a106.p.ssafy.io:8080", # 예시: 실제 서비스 도메인
     # 필요한 다른 출처들을 여기에 추가
 ]
 
