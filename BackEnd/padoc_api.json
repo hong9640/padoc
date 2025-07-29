@@ -210,6 +210,9 @@
               }
             }
           }
+        ],
+        "required": [
+          "id"
         ]
       },
       "DoctorWithDbId": {
@@ -229,6 +232,9 @@
               }
             }
           }
+        ],
+        "required": [
+          "id"
         ]
       },
       "DoctorList": {
@@ -302,46 +308,98 @@
         },
         "required": ["user_id", "date"]
       },
+      "ScheduleDateWithDbId": {
+        "description": "DB ID가 포함된 병원 방문 스케줄 날짜 데이터",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ScheduleDate"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "DB 내의 스케줄 고유 ID",
+                "readOnly": true,
+                "example": 1
+              }
+            }
+          }
+        ],
+        "required": [
+          "id"
+        ]
+      },
       "ScheduleListResponse": {
         "type": "object",
         "properties": {
           "appointment_dates": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ScheduleDate"
+              "$ref": "#/components/schemas/ScheduleDateWithDbId"
             }
           }
         }
       },
-      "PatientDashboardResponse": {
+      "AdvTrainingInformationList": {
+        "type": "array",
+        "description": "심화 훈련 결과 목록",
+        "items": {
+          "$ref": "#/components/schemas/AdvTrainingInformation"
+        }
+      },
+      "VoiceInformation": {
         "type": "object",
+        "description": "음성 분석 정보",
         "properties": {
-          "patientName": {
-            "type": "string",
-            "example": "김환자"
-          },
-          "recentScreening": {
-            "type": "object",
-            "properties": {
-              "date": {
-                "type": "string",
-                "format": "date",
-                "example": "2024-05-10"
-              },
-              "result": {
-                "type": "string",
-                "example": "위험"
-              }
-            }
-          },
-          "trainingProgress": {
+          "id": {
             "type": "integer",
-            "example": 75
+            "description": "음성 정보 고유 ID",
+            "readOnly": true,
+            "example": 1
           },
-          "nextAppointment": {
+          "patient_id": {
+            "type": "integer",
+            "description": "환자 고유 ID",
+            "example": 101
+          },
+          "file_path": {
             "type": "string",
-            "format": "date",
-            "example": "2024-05-20"
+            "description": "저장된 음성 파일 경로",
+            "example": "/voices/patient101/voice_a_20240517.wav"
+          },
+          "status": {
+            "type": "string",
+            "description": "음성 녹음 상태 ('a' 발음, 문장 발음 등)",
+            "enum": [
+              "None",
+              "voice_a",
+              "voice_sentence"
+            ],
+            "example": "voice_a"
+          },
+          "jitter": {
+            "$ref": "#/components/schemas/JitterMetrics"
+          },
+          "shimmer": {
+            "$ref": "#/components/schemas/ShimmerMetrics"
+          },
+          "hnr": {
+            "type": "number",
+            "format": "float",
+            "description": "HNR (Harmonics-to-Noise Ratio)"
+          },
+          "nhr": {
+            "type": "number",
+            "format": "float",
+            "description": "NHR (Noise-to-Harmonics Ratio)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "생성 일시",
+            "readOnly": true,
+            "example": "2024-05-17T14:30:00Z"
           }
         }
       },
@@ -399,61 +457,6 @@
             "type": "number",
             "format": "float",
             "description": "Shimmer (DDA)"
-          }
-        }
-      },
-      "VoiceInformation": {
-        "type": "object",
-        "description": "음성 분석 정보",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "음성 정보 고유 ID",
-            "readOnly": true,
-            "example": 1
-          },
-          "patient_id": {
-            "type": "integer",
-            "description": "환자 고유 ID",
-            "example": 101
-          },
-          "file_path": {
-            "type": "string",
-            "description": "저장된 음성 파일 경로",
-            "example": "/voices/patient101/voice_a_20240517.wav"
-          },
-          "status": {
-            "type": "string",
-            "description": "음성 녹음 상태 ('a' 발음, 문장 발음 등)",
-            "enum": [
-              "None",
-              "voice_a",
-              "voice_sentence"
-            ],
-            "example": "voice_a"
-          },
-          "jitter": {
-            "$ref": "#/components/schemas/JitterMetrics"
-          },
-          "shimmer": {
-            "$ref": "#/components/schemas/ShimmerMetrics"
-          },
-          "hnr": {
-            "type": "number",
-            "format": "float",
-            "description": "HNR (Harmonics-to-Noise Ratio)"
-          },
-          "nhr": {
-            "type": "number",
-            "format": "float",
-            "description": "NHR (Noise-to-Harmonics Ratio)"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "생성 일시",
-            "readOnly": true,
-            "example": "2024-05-17T14:30:00Z"
           }
         }
       },
@@ -688,12 +691,22 @@
           }
         }
       },
-      "DashboardResponse": {
+      "SimpleDashboardResponse": {
         "description": "대시보드 데이터 응답",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/PatientDashboardResponse"
+              "$ref": "#/components/schemas/AdvTrainingInformationList"
+            }
+          }
+        }
+      },
+      "DetailDashboardResponse": {
+        "description": "환자의 모든 음성 분석 정보 배열",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/VoiceInformationList"
             }
           }
         }
@@ -744,16 +757,6 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/PatientList"
-            }
-          }
-        }
-      },
-      "VoiceInformationListResponse": {
-        "description": "환자의 모든 음성 분석 정보 배열",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/VoiceInformationList"
             }
           }
         }
@@ -1162,15 +1165,39 @@
           "대시보드"
         ],
         "summary": "환자/보호자용 대시보드 전체 데이터 조회",
-        "description": "환자/보호자가 확인하는 정보를 조회할 수 있도록 합니다.",
+        "description": "환자/보호자가 확인하는 정보를 조회할 수 있도록 합니다. 기간을 지정하지 않으면 전체 기간에 대한 데이터를 조회합니다.",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "description": "조회 시작일 (YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2024-01-01"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "description": "조회 종료일 (YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2024-12-31"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/DashboardResponse"
+            "$ref": "#/components/responses/SimpleDashboardResponse"
           }
         }
       }
@@ -1181,7 +1208,7 @@
           "대시보드"
         ],
         "summary": "의사용 특정 환자 상세 데이터 조회",
-        "description": "의사는 환자에 대한 상세 정보(ex: 음성 파일, 음성 특징 값)를 조회할 수 있습니다.",
+        "description": "의사는 환자에 대한 상세 정보(ex: 음성 파일, 음성 특징 값)를 조회할 수 있습니다. 기간을 지정하지 않으면 전체 기간에 대한 데이터를 조회합니다.",
         "security": [
           {
             "bearerAuth": []
@@ -1196,11 +1223,33 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "description": "조회 시작일 (YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2024-01-01"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "description": "조회 종료일 (YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2024-12-31"
+            }
           }
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/VoiceInformationListResponse"
+            "$ref": "#/components/responses/DetailDashboardResponse"
           }
         }
       }
