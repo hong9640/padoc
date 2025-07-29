@@ -7,7 +7,7 @@ import enum
 from contextlib import asynccontextmanager
 from datetime import datetime, date, timezone, timedelta # timedelta 추가
 from typing import Optional, List, AsyncGenerator
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
@@ -99,7 +99,7 @@ class UserBase(SQLModel):
     user_id: str = Field(max_length=255, unique=True, index=True)
     full_name: str = Field(max_length=255)
     email: Optional[str] = Field(max_length=255, default=None, index=True)
-    phone_number: Optional[str] = Field(alias='phone', max_length=20, default=None)
+    phone_number: Optional[str] = Field(max_length=20, default=None)
     address: Optional[str] = Field(max_length=500, default=None)
     gender: Optional[Gender] = Field(default=None)
     age: Optional[int] = Field(default=None)
@@ -112,13 +112,22 @@ class User(UserBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column_kwargs={"onupdate": func.now()}
     )
+
     user_doctor_accesses: List["UserDoctorAccess"] = Relationship(back_populates="patient_user")
     voice_informations: List["VoiceInformation"] = Relationship(back_populates="patient")
     doctor_notes_received: List["DoctorNote"] = Relationship(back_populates="patient_for_note")
     calendar_events: List["CalendarEvent"] = Relationship(back_populates="patient")
 
 class UserCreate(UserBase):
-    password: str = Field(max_length=255)
+    password: str
+    @model_validator(mode='before')
+    @classmethod
+    def move_phone_to_phone_number(cls, data):
+        # 입력 데이터(data)가 딕셔너리이고 'phone' 키를 가지고 있다면,
+        if isinstance(data, dict) and 'phone' in data:
+            # 'phone' 키의 값을 'phone_number' 키로 옮기고, 기존 'phone' 키는 제거합니다.
+            data['phone_number'] = data.pop('phone', None)
+        return data
 
 class UserRead(UserBase):
     id: int
@@ -366,6 +375,7 @@ async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
     if result.scalars().first():
         raise HTTPException(status_code=409, detail="Login ID already registered")
 
+# 서비스 계층의 수정된 코드
 async def register_patient(db: AsyncSession, user_data: UserCreate) -> User:
     """
     새로운 환자 사용자를 등록합니다.
@@ -378,6 +388,7 @@ async def register_patient(db: AsyncSession, user_data: UserCreate) -> User:
     await db.commit()
     await db.refresh(db_user)
     return db_user
+
 
 async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> Doctor:
     """
