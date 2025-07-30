@@ -45,7 +45,7 @@ async def signup_patient(payload: PatientCreate, db: AsyncSession = Depends(get_
     """
     환자 회원가입 (Patient Signup)
     """
-    await auth_service.check_id_duplication(db, login_id=payload.user_id, role=auth_service.Role.USER)
+    await auth_service.check_id_duplication(db, login_id=payload.login_id, role=auth_service.Role.PATIENT)
     new_user = await auth_service.register_patient(db=db, user_data=payload)
     return new_user
 
@@ -54,7 +54,7 @@ async def signup_doctor(payload: DoctorCreate, db: AsyncSession = Depends(get_se
     """
     의사 회원가입 (Doctor Signup)
     """
-    await auth_service.check_id_duplication(db, login_id=payload.doctor_login_id, role=auth_service.Role.DOCTOR)
+    await auth_service.check_id_duplication(db, login_id=payload.login_id, role=auth_service.Role.DOCTOR)
     new_doctor = await auth_service.register_doctor(db=db, doctor_data=payload)
     return new_doctor
 

@@ -3,10 +3,8 @@
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 import enum
-
-# SQLAlchemy의 Column, Integer, ForeignKey를 직접 사용하기 위해 임포트합니다.
 from sqlalchemy import Column, Integer, ForeignKey
-
+from sqlalchemy.orm import Mapped
 # 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델 임포트
 if TYPE_CHECKING:
     from .accounts import Account
@@ -40,12 +38,12 @@ class Doctor(DoctorBase, table=True):
     )
 
     # Account 테이블과의 1:1 관계 설정
-    account: "Account" = Relationship(back_populates="doctor")
+    account: Mapped["Account"] = Relationship(back_populates="doctor")
 
     # 다른 테이블과의 관계 설정
-    patient_accesses: List["PatientDoctorAccess"] = Relationship(back_populates="doctor")
-    notes_written: List["DoctorNote"] = Relationship(back_populates="doctor")
-    view_settings: Optional["DoctorPatientViewSetting"] = Relationship(back_populates="doctor")
+    patient_accesses: Mapped[List["PatientDoctorAccess"]] = Relationship(back_populates="doctor")
+    notes_written: Mapped[List["DoctorNote"]] = Relationship(back_populates="doctor")
+    view_setting: Mapped[Optional["DoctorPatientViewSetting"]] = Relationship(back_populates="doctor")
 
 # API에서 의사 계정 생성 시 받을 데이터를 위한 모델
 # Account 정보와 Doctor 정보를 모두 포함
@@ -55,7 +53,7 @@ class DoctorCreate(SQLModel):
     full_name: str
     email: Optional[str] = None
     phone_number: Optional[str] = None
-    
+    is_verified: bool 
     valid_license_id: str
     address: Optional[str] = None
     gender: Optional[Gender] = None

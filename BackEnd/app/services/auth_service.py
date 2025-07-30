@@ -9,7 +9,11 @@ from passlib.context import CryptContext
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional # Optional 임포트 추가
-
+from app.models.accounts import Account
+from app.models.patients import Patient, PatientCreate, PatientRead
+from app.models.doctors import Doctor, DoctorCreate, DoctorRead
+from sqlmodel import select
+from sqlalchemy.orm import selectinload
 from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
 from ..db import get_session
 
@@ -20,7 +24,7 @@ ALGORITHM = "HS256"
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 class Role(str, enum.Enum):
-    USER = "user"
+    PATIENT = "patient"
     DOCTOR = "doctor"
 
 def get_password_hash(password: str) -> str:
@@ -39,38 +43,99 @@ async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
     """
     로그인 ID의 중복 여부를 확인합니다.
     """
-    if role == Role.USER:
-        statement = select(Patient).where(Patient.user_id == login_id)
+    if role == Role.PATIENT:
+        statement = select(Patient).where(Patient.account_id == login_id)
     else: # role == Role.DOCTOR
-        statement = select(Doctor).where(Doctor.doctor_login_id == login_id)
+        statement = select(Doctor).where(Doctor.account_id == login_id)
     
     result = await db.execute(statement)
     if result.scalars().first():
         raise HTTPException(status_code=409, detail="Login ID already registered")
 
-async def register_patient(db: AsyncSession, user_data: PatientCreate) -> Patient:
-    """
-    새로운 환자 사용자를 등록합니다.
-    """
-    hashed_password = get_password_hash(user_data.password)
-    db_user = Patient.model_validate(user_data)
-    db_user.password = hashed_password
-    db.add(db_user)
-    await db.commit()
-    await db.refresh(db_user)
-    return db_user
+async def register_patient(db: AsyncSession, user_data: PatientCreate) -> PatientRead:
+    # 1. Account 객체 생성
+    new_account = Account(
+        login_id=user_data.login_id,
+        password=get_password_hash(user_data.password),
+        full_name=user_data.full_name,
+        email=user_data.email,
+        phone_number=user_data.phone_number,
+        role="patient"  # User_Role.PATIENT 사용을 권장
+    )
 
-async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> Doctor:
-    """
-    새로운 의사 사용자를 등록합니다.
-    """
-    hashed_password = get_password_hash(doctor_data.password)
-    db_doctor = Doctor.model_validate(doctor_data)
-    db_doctor.password = hashed_password
-    db.add(db_doctor)
+    # 2. Patient 객체 생성 및 Account와 연결
+    new_patient = Patient(
+        address=user_data.address,
+        gender=user_data.gender,
+        age=user_data.age,
+        account=new_account
+    )
+    
+    # 3. 한 번에 세션에 추가하고 commit
+    db.add(new_patient)
     await db.commit()
-    await db.refresh(db_doctor)
-    return db_doctor
+    await db.refresh(new_patient)
+    await db.refresh(new_account) # new_account 정보도 최신화
+
+    # 4. PatientRead 응답 모델을 직접 만들어서 반환 (가장 중요!)
+    return PatientRead(
+        account_id=new_patient.account_id,
+        address=new_patient.address,
+        gender=new_patient.gender,
+        age=new_patient.age,
+        login_id=new_account.login_id,
+        full_name=new_account.full_name,
+        email=new_account.email,
+        phone_number=new_account.phone_number,
+        role=new_account.role
+    )
+
+async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> DoctorRead:
+    """
+    새로운 의사 사용자를 등록하고, DoctorRead 모델 형식으로 반환합니다.
+    """
+    # 1. Account 객체 생성
+    new_account = Account(
+        login_id=doctor_data.login_id,
+        password=get_password_hash(doctor_data.password),
+        full_name=doctor_data.full_name,
+        email=doctor_data.email,
+        phone_number=doctor_data.phone_number,
+        role="doctor"  # 의사 역할로 지정
+    )
+
+    # 2. Doctor 객체 생성 및 Account와 연결
+    new_doctor = Doctor(
+        valid_license_id=doctor_data.valid_license_id,
+        address=doctor_data.address,
+        gender=doctor_data.gender,
+        is_verified=doctor_data.is_verified,
+        age=doctor_data.age,
+        account=new_account
+    )
+    
+    # 3. 한 번의 트랜잭션으로 두 객체 모두 저장
+    db.add(new_doctor)
+    await db.commit()
+
+    # 4. DB에 저장된 최신 정보로 객체 새로고침
+    await db.refresh(new_doctor)
+    await db.refresh(new_account)
+
+    # 5. DoctorRead 응답 모델을 직접 만들어서 반환
+    return DoctorRead(
+        account_id=new_doctor.account_id,
+        valid_license_id=new_doctor.valid_license_id,
+        is_verified=new_doctor.is_verified,
+        address=new_doctor.address,
+        gender=new_doctor.gender,
+        age=new_doctor.age,
+        login_id=new_account.login_id,
+        full_name=new_account.full_name,
+        email=new_account.email,
+        phone_number=new_account.phone_number,
+        role=new_account.role
+    )
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     """

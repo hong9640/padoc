@@ -17,17 +17,16 @@ class DoctorNoteBase(SQLModel):
 
 class DoctorNote(DoctorNoteBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.id", ondelete="CASCADE"), nullable=False, index=True))
-    doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.id", ondelete="CASCADE"), nullable=False, index=True))
+    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.account_id", ondelete="CASCADE"), nullable=False, index=True))
+    doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.account_id", ondelete="CASCADE"), nullable=False, index=True))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column_kwargs={"onupdate": func.now()}
     )
 
-    # 2. 모든 Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
-    patient_for_note: Mapped["Patient"] = Relationship(back_populates="doctor_notes_received")
-    doctor_for_note: Mapped["Doctor"] = Relationship(back_populates="doctor_notes_written")
+    patient: Mapped["Patient"] = Relationship(back_populates="notes_about")
+    doctor: Mapped["Doctor"] = Relationship(back_populates="notes_written")
 
 class DoctorNoteCreate(DoctorNoteBase):
     pass

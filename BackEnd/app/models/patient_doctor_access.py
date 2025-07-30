@@ -26,8 +26,8 @@ class PatientDoctorAccessBase(SQLModel):
 
 class PatientDoctorAccess(PatientDoctorAccessBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.id", ondelete="CASCADE"), nullable=False, index=True))
-    doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.id", ondelete="CASCADE"), nullable=False, index=True))
+    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.account_id", ondelete="CASCADE"), nullable=False, index=True))
+    doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.account_id", ondelete="CASCADE"), nullable=False, index=True))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
@@ -36,8 +36,8 @@ class PatientDoctorAccess(PatientDoctorAccessBase, table=True):
     __table_args__ = (UniqueConstraint("patient_id", "doctor_id", name="uq_patient_doctor_access"),)
 
     # 2. 모든 Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
-    patient_user: Mapped["Patient"] = Relationship(back_populates="user_doctor_accesses")
-    doctor_user: Mapped["Doctor"] = Relationship(back_populates="patient_accesses")
+    patient: Mapped["Patient"] = Relationship(back_populates="doctor_accesses")
+    doctor: Mapped["Doctor"] = Relationship(back_populates="patient_accesses")
 
 class PatientDoctorAccessCreate(PatientDoctorAccessBase):
     pass

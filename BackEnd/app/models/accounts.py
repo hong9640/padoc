@@ -3,9 +3,9 @@
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
 import enum
-
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func
+from sqlalchemy.orm import Mapped
 
 # 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델을 임포트합니다.
 if TYPE_CHECKING:
@@ -40,8 +40,8 @@ class Account(AccountBase, table=True):
 
     # ERD를 기반으로 관계를 설정합니다.
     # Account는 하나의 Doctor 또는 Patient 정보를 가질 수 있습니다 (One-to-One).
-    doctor: Optional["Doctor"] = Relationship(back_populates="account")
-    patient: Optional["Patient"] = Relationship(back_populates="account")
+    doctor: Mapped[Optional["Doctor"]] = Relationship(back_populates="account")
+    patient: Mapped[Optional["Patient"]] = Relationship(back_populates="account")
 
 
 # 계정 생성을 위한 Create 모델입니다.
@@ -62,6 +62,6 @@ class AccountRead(AccountBase):
 class AccountUpdate(SQLModel):
     login_id: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
     full_name: Optional[str] = Field(max_length=255, default=None)
-    email: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
+    email: Optional[str] = Field(max_length=255, default=None, index=True)
     phone_number: Optional[str] = Field(max_length=20, default=None)
     password: Optional[str] = Field(max_length=255, default=None)

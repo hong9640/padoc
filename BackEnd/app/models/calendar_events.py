@@ -16,7 +16,7 @@ class CalendarEventBase(SQLModel):
 
 class CalendarEvent(CalendarEventBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.id", ondelete="CASCADE"), nullable=False, index=True))
+    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.account_id", ondelete="CASCADE"), nullable=False, index=True))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),

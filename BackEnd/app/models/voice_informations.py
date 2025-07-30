@@ -40,7 +40,7 @@ class VoiceInformationBase(SQLModel):
 
 class VoiceInformation(VoiceInformationBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.id", ondelete="CASCADE"), nullable=False, index=True))
+    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.account_id", ondelete="CASCADE"), nullable=False, index=True))
     
     # 2. Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
     patient: Mapped["Patient"] = Relationship(back_populates="voice_informations")

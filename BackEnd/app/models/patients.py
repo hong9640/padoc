@@ -3,7 +3,8 @@
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import Column, Integer, ForeignKey
-
+import enum
+from sqlalchemy.orm import Mapped
 # 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델 임포트
 if TYPE_CHECKING:
     from .accounts import Account
@@ -12,7 +13,6 @@ if TYPE_CHECKING:
     from .doctor_notes import DoctorNote
     from .calendar_events import CalendarEvent
     from .advanced_training_informations import AdvancedTrainingInformation
-    import enum
 
 class Gender(str, enum.Enum):
     MALE = "male"
@@ -39,14 +39,14 @@ class Patient(PatientBase, table=True):
     )
 
     # Account 테이블과의 1:1 관계 설정
-    account: "Account" = Relationship(back_populates="patient")
+    account: Mapped["Account"] = Relationship(back_populates="patient")
     
     # 다른 테이블과의 관계 설정
-    doctor_accesses: List["PatientDoctorAccess"] = Relationship(back_populates="patient")
-    voice_informations: List["VoiceInformation"] = Relationship(back_populates="patient")
-    notes_about: List["DoctorNote"] = Relationship(back_populates="patient")
-    calendar_events: List["CalendarEvent"] = Relationship(back_populates="patient")
-    advanced_training: Optional["AdvancedTrainingInformation"] = Relationship(back_populates="patient")
+    doctor_accesses: Mapped[List["PatientDoctorAccess"]] = Relationship(back_populates="patient")
+    voice_informations: Mapped[List["VoiceInformation"]] = Relationship(back_populates="patient")
+    notes_about: Mapped[List["DoctorNote"]] = Relationship(back_populates="patient")
+    calendar_events: Mapped[List["CalendarEvent"]] = Relationship(back_populates="patient")
+    advanced_training: Mapped[Optional["AdvancedTrainingInformation"]] = Relationship(back_populates="patient")
 
 # API에서 환자 계정 생성 시 받을 데이터를 위한 모델
 class PatientCreate(SQLModel):
