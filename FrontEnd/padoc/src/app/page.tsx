@@ -1,7 +1,10 @@
+import Logo from "../components/atoms/logo"
+
 export default function Home() {
   return (
-    <div>
-      <h1>
+    <div style={{ backgroundColor:"#113172" }}>
+      <Logo />
+      <h1 style={{ color:"white" }}>
         Padoc project started
       </h1>
     </div>
