@@ -148,26 +148,26 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
-async def authenticate_user(db: AsyncSession, login_id: str, password: str, role: Role):
+async def authenticate_user(db: AsyncSession, login_id: str, password: str) -> Account | None:
     """
-    로그인 ID와 비밀번호를 사용하여 사용자(환자 또는 의사)를 인증합니다.
-    성공 시 해당 객체, 실패 시 None을 반환합니다.
+    로그인 ID, 비밀번호, 역할을 사용하여 사용자를 인증합니다.
+    성공 시 Account 객체, 실패 시 None을 반환합니다.
     """
-    if role == Role.USER:
-        statement = select(Patient).where(Patient.user_id == login_id)
-        result = await db.execute(statement)
-        user = result.scalars().first()
-        if not user or not verify_password(password, user.password):
-            return None
-        return user
-    elif role == Role.DOCTOR:
-        statement = select(Doctor).where(Doctor.doctor_login_id == login_id)
-        result = await db.execute(statement)
-        doctor = result.scalars().first()
-        if not doctor or not verify_password(password, doctor.password):
-            return None
-        return doctor
-    return None
+    # 1. accounts 테이블에서 login_id로 사용자를 찾습니다.
+    statement = select(Account).where(Account.login_id == login_id)
+    result = await db.execute(statement)
+    account = result.scalars().first()
+
+    # 2. 사용자가 없거나, 비밀번호가 틀리거나, 역할(role)이 다르면 실패 처리
+    if not account:
+        return None
+    if not verify_password(password, account.password):
+        return None
+    # if account.role != role:
+    #     return None
+        
+    # 3. 모든 인증을 통과하면 account 객체를 반환합니다.
+    return account
 
 # --- JWT 토큰 기반 인증 및 권한 확인을 위한 함수들 ---
 

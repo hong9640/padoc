@@ -17,7 +17,7 @@ class LoginRequest(BaseModel):
     """로그인 요청 시 사용자의 ID, 비밀번호, 역할을 받는 스키마."""
     login_id: str
     password: str
-    role: auth_service.Role
+    # role: auth_service.Role
 
 class Token(BaseModel):
     """로그인 성공 시 반환할 JWT 토큰 정보를 담는 스키마."""
@@ -67,7 +67,7 @@ async def login_for_access_token(payload: LoginRequest, db: AsyncSession = Depen
         db,
         login_id=payload.login_id,
         password=payload.password,
-        role=payload.role
+        # role=payload.role
     )
     if not authenticated_entity:
         raise HTTPException(
@@ -76,11 +76,13 @@ async def login_for_access_token(payload: LoginRequest, db: AsyncSession = Depen
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    # 토큰에 subject (sub)와 role 클레임 포함
-    access_token = auth_service.create_access_token(
-        data={"sub": authenticated_entity.user_id if payload.role == auth_service.Role.USER else authenticated_entity.doctor_login_id,
-              "role": payload.role.value} # role.value를 사용하여 문자열로 저장
-    )
+    data_to_encode = {
+    # sub: 사용자를 고유하게 식별하는 값 (DB의 PK인 id를 문자열로 변환하여 사용)
+    "sub": str(authenticated_entity.id),
+    # role: 사용자가 보낸 payload가 아닌, DB에서 확인된 실제 역할 정보 사용
+    # "role": authenticated_entity.role.value
+    }
+    access_token = auth_service.create_access_token(data=data_to_encode)
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.delete("/sessions", status_code=status.HTTP_204_NO_CONTENT)
