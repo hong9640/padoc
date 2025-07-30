@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from typing import Optional
 
 from ..services import auth_service
-from ..models import PatientCreate, PatientRead, DoctorRead, DoctorCreate # DoctorCreate 임포트 확인
+from ..models import PatientCreate, PatientRead, DoctorRead, DoctorCreate
+from app.models.accounts import User_Role
 from ..db import get_session
 
 # --- API 요청/응답 데이터 유효성 검사용 Pydantic 스키마 정의 ---
@@ -17,7 +18,8 @@ class LoginRequest(BaseModel):
     """로그인 요청 시 사용자의 ID, 비밀번호, 역할을 받는 스키마."""
     login_id: str
     password: str
-    # role: auth_service.Role
+    # role: User_Role
+
 
 class Token(BaseModel):
     """로그인 성공 시 반환할 JWT 토큰 정보를 담는 스키마."""
@@ -27,16 +29,14 @@ class Token(BaseModel):
 class CheckIdDuplicateRequest(BaseModel):
     """아이디 중복 확인 요청 시 ID와 역할을 받는 스키마."""
     login_id: str
-    role: auth_service.Role
+    
 
 class VerifyPasswordRequest(BaseModel):
     """비밀번호 재확인 요청 시 비밀번호를 받는 스키마."""
     password: str
 
-class DoctorLicenseVerificationRequest(BaseModel):
-    """의사 면허 인증 요청 시 의사 로그인 ID와 면허 ID를 받는 스키마."""
-    doctor_login_id: str
-    license_id: str
+class DoctorLicenseCheckRequest(BaseModel):
+    valid_license_id: str
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -45,7 +45,7 @@ async def signup_patient(payload: PatientCreate, db: AsyncSession = Depends(get_
     """
     환자 회원가입 (Patient Signup)
     """
-    await auth_service.check_id_duplication(db, login_id=payload.login_id, role=auth_service.Role.PATIENT)
+    await auth_service.check_id_duplication(db, login_id=payload.login_id)
     new_user = await auth_service.register_patient(db=db, user_data=payload)
     return new_user
 
@@ -54,7 +54,7 @@ async def signup_doctor(payload: DoctorCreate, db: AsyncSession = Depends(get_se
     """
     의사 회원가입 (Doctor Signup)
     """
-    await auth_service.check_id_duplication(db, login_id=payload.login_id, role=auth_service.Role.DOCTOR)
+    await auth_service.check_id_duplication(db, login_id=payload.login_id)
     new_doctor = await auth_service.register_doctor(db=db, doctor_data=payload)
     return new_doctor
 
@@ -94,17 +94,17 @@ async def logout_user():
     return
 
 @router.post("/check-duplicate-id", status_code=status.HTTP_200_OK)
-async def check_id_duplication_endpoint(payload: CheckIdDuplicateRequest, db: AsyncSession = Depends(get_session)):
+async def check_id_duplication_endpoint(
+    payload: CheckIdDuplicateRequest, 
+    db: AsyncSession = Depends(get_session)
+):
     """
     아이디 중복 확인
+    - 사용 가능하면 200 OK와 메시지를 반환합니다.
+    - 중복되면 409 Conflict 오류를 발생시킵니다.
     """
-    try:
-        await auth_service.check_id_duplication(db, login_id=payload.login_id, role=payload.role)
-        return {"message": "사용 가능한 아이디입니다."} # 한글 메시지로 변경
-    except HTTPException as e:
-        if e.status_code == status.HTTP_409_CONFLICT:
-            return {"message": "이미 존재하는 아이디입니다."} # 한글 메시지로 변경
-        raise
+    await auth_service.check_id_duplication(db, login_id=payload.login_id)
+    return {"message": "사용 가능한 아이디입니다."}
 
 @router.post("/verify-password", status_code=status.HTTP_200_OK)
 async def verify_password_endpoint(
@@ -113,51 +113,46 @@ async def verify_password_endpoint(
     current_entity_info: dict = Depends(auth_service.get_current_active_entity_info)
 ):
     """
-    현재 로그인된 사용자 (환자 또는 의사)의 비밀번호 재확인
+    현재 로그인된 사용자의 비밀번호 재확인
     """
     entity_id = current_entity_info["id"]
-    entity_role = current_entity_info["role"]
+    # entity_role = current_entity_info["role"] # <- 이 줄을 삭제합니다.
 
+    # 👇 verify_password_for_entity 호출 시 role 인자를 삭제합니다.
     is_valid = await auth_service.verify_password_for_entity(
         db, 
         entity_id=entity_id, 
-        role=entity_role, 
         password=payload.password
     )
+    
     if not is_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="비밀번호가 일치하지 않습니다.", # 한글 메시지로 변경
+            detail="비밀번호가 일치하지 않습니다.",
         )
-    return {"message": "비밀번호가 성공적으로 확인되었습니다."} # 한글 메시지로 변경
+    return {"message": "비밀번호가 성공적으로 확인되었습니다."}
 
 
 @router.post("/verify-doctor-license", status_code=status.HTTP_200_OK)
-async def request_doctor_license_verification(
-    payload: DoctorLicenseVerificationRequest,
-    db: AsyncSession = Depends(get_session),
-    current_entity_info: dict = Depends(auth_service.get_current_active_entity_info)
+async def verify_and_update_doctor_license(
+    payload: DoctorLicenseCheckRequest,
+    db: AsyncSession = Depends(get_session)
 ):
     """
-    의사 면허 인증 요청
-    (요청 시 바로 is_verified = True로 설정)
+    의사 면허 번호를 확인하고, 존재하면 인증 상태를 True로 변경합니다.
     """
-    entity_id = current_entity_info["id"]
-    entity_role = current_entity_info["role"]
+    # is_verified를 True로 변경하는 서비스 함수를 호출합니다.
+    was_successful = await auth_service.request_license_verification(
+        db, valid_license_id=payload.valid_license_id
+    )
 
-    # 현재 로그인된 주체가 의사가 아니라면 권한 없음
-    if entity_role != auth_service.Role.DOCTOR:
+    # 만약 False가 반환되었다면 (즉, 해당하는 의사가 없다면)
+    # 404 Not Found 오류를 발생시킵니다.
+    if not was_successful:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="의사만 면허 인증을 요청할 수 있습니다." # 한글 메시지로 변경
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="해당 면허 번호를 가진 의사를 찾을 수 없습니다."
         )
 
-    # 요청된 doctor_login_id가 현재 인증된 의사의 ID와 일치하는지 확인 (선택적 보안 강화)
-    if payload.doctor_login_id != entity_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="본인의 면허만 인증할 수 있습니다." # 한글 메시지로 변경
-        )
-
-    await auth_service.request_license_verification(db, doctor_login_id=payload.doctor_login_id, license_id=payload.license_id)
-    return {"message": "의사 면허 인증이 성공적으로 처리되었습니다."} # 한글 메시지로 변경
+    # 성공 시, 원하는 메시지를 반환합니다.
+    return {"message": "의사 면허 인증이 성공적으로 처리되었습니다."}

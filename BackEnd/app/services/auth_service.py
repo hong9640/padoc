@@ -39,18 +39,20 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
     return pwd_context.verify(plain_password, hashed_password)
 
-async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
+async def check_id_duplication(db: AsyncSession, login_id: str):
     """
-    로그인 ID의 중복 여부를 확인합니다.
+    모든 사용자를 대상으로 로그인 ID의 중복 여부를 확인합니다.
     """
-    if role == Role.PATIENT:
-        statement = select(Patient).where(Patient.account_id == login_id)
-    else: # role == Role.DOCTOR
-        statement = select(Doctor).where(Doctor.account_id == login_id)
-    
-    result = await db.execute(statement)
-    if result.scalars().first():
-        raise HTTPException(status_code=409, detail="Login ID already registered")
+    # 1. accounts 테이블에서 login_id로 사용자가 있는지 조회합니다.
+    statement = select(Account).where(Account.login_id == login_id)
+    existing_account = (await db.execute(statement)).scalars().first()
+
+    # 2. 만약 사용자가 존재한다면, 409 Conflict 오류를 발생시킵니다.
+    if existing_account:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="이미 등록된 ID입니다.",
+        )
 
 async def register_patient(db: AsyncSession, user_data: PatientCreate) -> PatientRead:
     # 1. Account 객체 생성
@@ -109,7 +111,7 @@ async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> Doctor
         valid_license_id=doctor_data.valid_license_id,
         address=doctor_data.address,
         gender=doctor_data.gender,
-        is_verified=doctor_data.is_verified,
+        is_verified=False,
         age=doctor_data.age,
         account=new_account
     )
@@ -227,83 +229,85 @@ async def get_current_active_entity_info(
     db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)
 ) -> dict:
     """
-    현재 활성화된 사용자(환자 또는 의사)의 ID와 역할을 반환합니다.
-    JWT 토큰을 디코딩하고 해당 주체의 정보를 조회합니다.
+    현재 활성화된 사용자의 ID와 엔티티 객체(Patient 또는 Doctor)를 반환합니다.
+    JWT 토큰을 디코딩하고 DB에서 해당 주체의 정보를 조회합니다.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="자격 증명을 확인할 수 없습니다.", # 한글 메시지로 변경
+        detail="자격 증명을 확인할 수 없습니다.",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        entity_id: str = payload.get("sub")
-        entity_role_str: str = payload.get("role")
-        if entity_id is None or entity_role_str is None:
+        # 토큰에서 account_id를 가져와 숫자로 변환합니다.
+        account_id: int = int(payload.get("sub"))
+        if account_id is None:
             raise credentials_exception
-        
-        # 문자열 역할을 Role Enum으로 변환
-        entity_role = Role(entity_role_str)
-
-    except JWTError:
-        raise credentials_exception
-    except ValueError: # Enum 변환 실패 시 (예: 알 수 없는 역할)
+            
+    except (JWTError, ValueError, TypeError, KeyError):
         raise credentials_exception
 
-    if entity_role == Role.USER:
-        statement = select(Patient).where(Patient.user_id == entity_id)
-        result = await db.execute(statement)
-        entity = result.scalars().first()
-    elif entity_role == Role.DOCTOR:
-        statement = select(Doctor).where(Doctor.doctor_login_id == entity_id)
-        result = await db.execute(statement)
-        entity = result.scalars().first()
-    else:
-        raise credentials_exception # 예상치 못한 역할
+    # DB에서 account_id로 Account 객체를 먼저 조회합니다.
+    # Patient/Doctor 정보를 함께 로드하기 위해 options를 사용합니다.
+    statement = (
+        select(Account)
+        .where(Account.id == account_id)
+        .options(selectinload(Account.patient), selectinload(Account.doctor))
+    )
+    account = (await db.execute(statement)).scalars().first()
+    
+    if account is None:
+        raise credentials_exception
+
+    # Account의 role에 따라 실제 엔티티(Patient 또는 Doctor)를 결정합니다.
+    entity = None
+    if account.role == Role.PATIENT:
+        entity = account.patient
+    elif account.role == Role.DOCTOR:
+        entity = account.doctor
 
     if entity is None:
+        # Account는 있지만 Patient/Doctor 정보가 없는 비정상적인 경우
         raise credentials_exception
     
-    # entity_object는 실제 Patient 또는 Doctor 모델 인스턴스입니다.
-    return {"id": entity_id, "role": entity_role, "entity_object": entity}
+    # 요청대로 role은 반환값에서 제외합니다.
+    return {"id": account.id, "entity_object": entity}
 
-async def verify_password_for_entity(db: AsyncSession, entity_id: str, role: Role, password: str) -> bool:
+async def verify_password_for_entity(db: AsyncSession, entity_id: int, password: str) -> bool:
     """
-    주어진 ID와 역할에 해당하는 주체(환자 또는 의사)의 비밀번호가 일치하는지 확인합니다.
+    주어진 ID에 해당하는 사용자의 비밀번호가 일치하는지 확인합니다.
     """
-    if role == Role.USER:
-        statement = select(Patient).where(Patient.user_id == entity_id)
-        result = await db.execute(statement)
-        entity = result.scalars().first()
-        if not entity:
-            return False
-        return verify_password(password, entity.password)
-    elif role == Role.DOCTOR:
-        statement = select(Doctor).where(Doctor.doctor_login_id == entity_id)
-        result = await db.execute(statement)
-        entity = result.scalars().first()
-        if not entity:
-            return False
-        return verify_password(password, entity.password)
-    return False
+    # 1. accounts 테이블에서 고유 ID(PK)로 사용자를 찾습니다.
+    account = await db.get(Account, entity_id)
+
+    # 2. 사용자가 없거나 비밀번호가 틀리면 False를 반환합니다.
+    if not account:
+        return False
+    
+    if not verify_password(password, account.password):
+        return False
+        
+    # 3. 모든 인증을 통과하면 True를 반환합니다.
+    return True
 
 
-async def request_license_verification(db: AsyncSession, doctor_login_id: str, license_id: str):
+async def request_license_verification(db: AsyncSession, valid_license_id: str) -> bool:
     """
-    의사 면허 인증 요청을 처리합니다.
-    (요청이 성공적으로 접수되면 is_verified를 True로 설정합니다.)
+    의사 면허 번호로 의사를 찾아 인증 상태(is_verified)를 True로 변경합니다.
+    성공 시 True, 의사를 찾지 못하면 False를 반환합니다.
     """
-    statement = select(Doctor).where(Doctor.doctor_login_id == doctor_login_id)
-    result = await db.execute(statement)
-    doctor = result.scalars().first()
+    # 1. 면허 번호로 의사 정보를 조회합니다.
+    statement = select(Doctor).where(Doctor.valid_license_id == valid_license_id)
+    doctor = (await db.execute(statement)).scalars().first()
+
+    # 2. 해당 면허 번호를 가진 의사가 없으면 False를 반환합니다.
     if not doctor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="의사를 찾을 수 없습니다.")
-    
-    doctor.valid_license_id = license_id
-    doctor.is_verified = True # 'OK' 사인에 맞춰 True로 설정
-    
+        return False
+
+    # 3. 의사의 인증 상태를 True로 변경하고 DB에 저장합니다.
+    doctor.is_verified = True
     db.add(doctor)
     await db.commit()
-    await db.refresh(doctor)
     
-    return {"message": "의사 면허 인증 요청이 성공적으로 처리되었습니다."}
+    # 4. 성공적으로 처리되었음을 알리기 위해 True를 반환합니다.
+    return True
