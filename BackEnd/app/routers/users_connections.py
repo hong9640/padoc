@@ -7,7 +7,7 @@ from typing import List, Dict
 
 router = APIRouter(
     prefix="/users/connections",
-    tags=["User Connections (사용자 연결)"],
+    tags=["Patient Connections (사용자 연결)"],
 )
 
 # --- Pydantic 모델 (Request Bodies) ---

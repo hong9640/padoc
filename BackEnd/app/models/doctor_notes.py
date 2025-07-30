@@ -7,7 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Mapped # 1. Mapped 타입을 임포트합니다.
 
 if TYPE_CHECKING:
-    from .users import User
+    from .patients import Patient
     from .doctors import Doctor
 
 class DoctorNoteBase(SQLModel):
@@ -17,7 +17,7 @@ class DoctorNoteBase(SQLModel):
 
 class DoctorNote(DoctorNoteBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True))
+    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.id", ondelete="CASCADE"), nullable=False, index=True))
     doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.id", ondelete="CASCADE"), nullable=False, index=True))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(
@@ -26,7 +26,7 @@ class DoctorNote(DoctorNoteBase, table=True):
     )
 
     # 2. 모든 Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
-    patient_for_note: Mapped["User"] = Relationship(back_populates="doctor_notes_received")
+    patient_for_note: Mapped["Patient"] = Relationship(back_populates="doctor_notes_received")
     doctor_for_note: Mapped["Doctor"] = Relationship(back_populates="doctor_notes_written")
 
 class DoctorNoteCreate(DoctorNoteBase):

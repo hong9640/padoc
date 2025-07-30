@@ -95,7 +95,7 @@ class VoiceClass(str, enum.Enum):
 
 # --- Base and Schema Models ---
 
-class UserBase(SQLModel):
+class PatientBase(SQLModel):
     user_id: str = Field(max_length=255, unique=True, index=True)
     full_name: str = Field(max_length=255)
     email: Optional[str] = Field(max_length=255, default=None, index=True)
@@ -104,7 +104,7 @@ class UserBase(SQLModel):
     gender: Optional[Gender] = Field(default=None)
     age: Optional[int] = Field(default=None)
 
-class User(UserBase, table=True):
+class Patient(PatientBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     password: str = Field(max_length=255)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -113,12 +113,12 @@ class User(UserBase, table=True):
         sa_column_kwargs={"onupdate": func.now()}
     )
 
-    user_doctor_accesses: List["UserDoctorAccess"] = Relationship(back_populates="patient_user")
+    user_doctor_accesses: List["PatientDoctorAccess"] = Relationship(back_populates="patient_user")
     voice_informations: List["VoiceInformation"] = Relationship(back_populates="patient")
     doctor_notes_received: List["DoctorNote"] = Relationship(back_populates="patient_for_note")
     calendar_events: List["CalendarEvent"] = Relationship(back_populates="patient")
 
-class UserCreate(UserBase):
+class PatientCreate(PatientBase):
     password: str
     @model_validator(mode='before')
     @classmethod
@@ -129,13 +129,13 @@ class UserCreate(UserBase):
             data['phone_number'] = data.pop('phone', None)
         return data
 
-class UserRead(UserBase):
+class PatientRead(PatientBase):
     id: int
     created_at: datetime
     updated_at: datetime
     model_config = {"from_attributes": True}
 
-class UserUpdate(SQLModel):
+class PatientUpdate(SQLModel):
     full_name: Optional[str] = Field(max_length=255, default=None)
     email: Optional[str] = Field(max_length=255, default=None)
     phone_number: Optional[str] = Field(alias='phone', max_length=20, default=None)
@@ -161,9 +161,9 @@ class Doctor(DoctorBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column_kwargs={"onupdate": func.now()}
     )
-    patient_accesses: List["UserDoctorAccess"] = Relationship(back_populates="doctor_user")
+    patient_accesses: List["PatientDoctorAccess"] = Relationship(back_populates="doctor_user")
     doctor_notes_written: List["DoctorNote"] = Relationship(back_populates="doctor_for_note")
-    user_view_settings: Optional["DoctorUserViewSetting"] = Relationship(back_populates="doctor_settings")
+    user_view_settings: Optional["DoctorPatientViewSetting"] = Relationship(back_populates="doctor_settings")
 
 class DoctorCreate(DoctorBase):
     password: str = Field(max_length=255)
@@ -182,12 +182,12 @@ class DoctorUpdate(SQLModel):
     address: Optional[str] = Field(max_length=500, default=None)
     password: Optional[str] = Field(max_length=255, default=None)
 
-class UserDoctorAccessBase(SQLModel):
+class PatientDoctorAccessBase(SQLModel):
     patient_id: int
     doctor_id: int
     status: ConnectionStatus = Field(default=ConnectionStatus.PENDING)
 
-class UserDoctorAccess(UserDoctorAccessBase, table=True):
+class PatientDoctorAccess(PatientDoctorAccessBase, table=True):
     __tablename__ = "user_doctor_access"
     id: Optional[int] = Field(default=None, primary_key=True)
     patient_id: int = Field(sa_column=Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True))
@@ -198,19 +198,19 @@ class UserDoctorAccess(UserDoctorAccessBase, table=True):
         sa_column_kwargs={"onupdate": func.now()}
     )
     __table_args__ = (UniqueConstraint("patient_id", "doctor_id", name="uq_patient_doctor_access"),)
-    patient_user: "User" = Relationship(back_populates="user_doctor_accesses")
+    patient_user: "Patient" = Relationship(back_populates="user_doctor_accesses")
     doctor_user: "Doctor" = Relationship(back_populates="patient_accesses")
 
-class UserDoctorAccessCreate(UserDoctorAccessBase):
+class PatientDoctorAccessCreate(PatientDoctorAccessBase):
     pass
 
-class UserDoctorAccessRead(UserDoctorAccessBase):
+class PatientDoctorAccessRead(PatientDoctorAccessBase):
     id: int
     created_at: datetime
     updated_at: datetime
     model_config = {"from_attributes": True}
 
-class UserDoctorAccessUpdate(SQLModel):
+class PatientDoctorAccessUpdate(SQLModel):
     status: ConnectionStatus
 
 class CalendarEventBase(SQLModel):
@@ -225,7 +225,7 @@ class CalendarEvent(CalendarEventBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column_kwargs={"onupdate": func.now()}
     )
-    patient: "User" = Relationship(back_populates="calendar_events")
+    patient: "Patient" = Relationship(back_populates="calendar_events")
 
 class CalendarEventCreate(CalendarEventBase):
     pass
@@ -253,7 +253,7 @@ class DoctorNote(DoctorNoteBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column_kwargs={"onupdate": func.now()}
     )
-    patient_for_note: "User" = Relationship(back_populates="doctor_notes_received")
+    patient_for_note: "Patient" = Relationship(back_populates="doctor_notes_received")
     doctor_for_note: "Doctor" = Relationship(back_populates="doctor_notes_written")
 
 class DoctorNoteCreate(DoctorNoteBase):
@@ -268,14 +268,14 @@ class DoctorNoteRead(DoctorNoteBase):
 class DoctorNoteUpdate(SQLModel):
     note_content: Optional[str] = Field(default=None)
 
-class DoctorUserViewSettingBase(SQLModel):
+class DoctorPatientViewSettingBase(SQLModel):
     doctor_id: int
     connected_patient_order: List[int] = Field(default_factory=list)
     pending_patient_order: List[int] = Field(default_factory=list)
     unconnected_patient_order: List[int] = Field(default_factory=list)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class DoctorUserViewSetting(DoctorUserViewSettingBase, table=True):
+class DoctorPatientViewSetting(DoctorPatientViewSettingBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.id", ondelete="CASCADE"), unique=True, nullable=False))
     connected_patient_order: List[int] = Field(default_factory=list, sa_column=Column(JSON))
@@ -284,14 +284,14 @@ class DoctorUserViewSetting(DoctorUserViewSettingBase, table=True):
     updated_at: datetime = Field(sa_column_kwargs={"onupdate": func.now()})
     doctor_settings: "Doctor" = Relationship(back_populates="user_view_settings")
 
-class DoctorUserViewSettingCreate(DoctorUserViewSettingBase):
+class DoctorPatientViewSettingCreate(DoctorPatientViewSettingBase):
     pass
 
-class DoctorUserViewSettingRead(DoctorUserViewSettingBase):
+class DoctorPatientViewSettingRead(DoctorPatientViewSettingBase):
     id: int
     model_config = {"from_attributes": True}
 
-class DoctorUserViewSettingUpdate(SQLModel):
+class DoctorPatientViewSettingUpdate(SQLModel):
     connected_patient_order: Optional[List[int]] = Field(default=None)
     pending_patient_order: Optional[List[int]] = Field(default=None)
     unconnected_patient_order: Optional[List[int]] = Field(default=None)
@@ -321,7 +321,7 @@ class VoiceInformationBase(SQLModel):
 class VoiceInformation(VoiceInformationBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     patient_id: int = Field(sa_column=Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True))
-    patient: "User" = Relationship(back_populates="voice_informations")
+    patient: "Patient" = Relationship(back_populates="voice_informations")
 
 class VoiceInformationCreate(SQLModel):
     patient_id: int
@@ -367,7 +367,7 @@ async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
     로그인 ID의 중복 여부를 확인합니다.
     """
     if role == Role.USER:
-        statement = select(User).where(User.user_id == login_id)
+        statement = select(Patient).where(Patient.user_id == login_id)
     else: # role == Role.DOCTOR
         statement = select(Doctor).where(Doctor.doctor_login_id == login_id)
     
@@ -376,13 +376,13 @@ async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
         raise HTTPException(status_code=409, detail="Login ID already registered")
 
 # 서비스 계층의 수정된 코드
-async def register_patient(db: AsyncSession, user_data: UserCreate) -> User:
+async def register_patient(db: AsyncSession, user_data: PatientCreate) -> Patient:
     """
     새로운 환자 사용자를 등록합니다.
     """
     hashed_password = get_password_hash(user_data.password)
     # model_validate is preferred over from_orm for pydantic v2+
-    db_user = User.model_validate(user_data)
+    db_user = Patient.model_validate(user_data)
     db_user.password = hashed_password
     db.add(db_user)
     await db.commit()
@@ -419,7 +419,7 @@ async def authenticate_user(db: AsyncSession, login_id: str, password: str, role
     성공 시 해당 객체, 실패 시 None을 반환합니다.
     """
     if role == Role.USER:
-        statement = select(User).where(User.user_id == login_id)
+        statement = select(Patient).where(Patient.user_id == login_id)
         result = await db.execute(statement)
         user = result.scalars().first()
         if not user or not verify_password(password, user.password):
@@ -456,7 +456,7 @@ async def get_current_user(db: AsyncSession = Depends(get_session), token: str =
     except JWTError:
         raise credentials_exception
     
-    statement = select(User).where(User.user_id == user_id)
+    statement = select(Patient).where(Patient.user_id == user_id)
     result = await db.execute(statement)
     user = result.scalars().first()
     if user is None:
@@ -512,7 +512,7 @@ async def get_current_active_entity_info(
         raise credentials_exception
 
     if entity_role == Role.USER:
-        statement = select(User).where(User.user_id == entity_id)
+        statement = select(Patient).where(Patient.user_id == entity_id)
         result = await db.execute(statement)
         entity = result.scalars().first()
     elif entity_role == Role.DOCTOR:
@@ -532,7 +532,7 @@ async def verify_password_for_entity(db: AsyncSession, entity_id: str, role: Rol
     주어진 ID와 역할에 해당하는 주체(환자 또는 의사)의 비밀번호가 일치하는지 확인합니다.
     """
     if role == Role.USER:
-        statement = select(User).where(User.user_id == entity_id)
+        statement = select(Patient).where(Patient.user_id == entity_id)
         result = await db.execute(statement)
         entity = result.scalars().first()
         if not entity:
@@ -609,12 +609,12 @@ async def lifespan(app: FastAPI):
     await create_db_and_tables()
     # 모든 모델 클래스가 정의된 후에 관계를 재설정합니다.
     print("--- Rebuilding model relationships... ---")
-    User.model_rebuild()
+    Patient.model_rebuild()
     Doctor.model_rebuild()
     CalendarEvent.model_rebuild()
     DoctorNote.model_rebuild()
-    DoctorUserViewSetting.model_rebuild()
-    UserDoctorAccess.model_rebuild()
+    DoctorPatientViewSetting.model_rebuild()
+    PatientDoctorAccess.model_rebuild()
     VoiceInformation.model_rebuild()
     print("--- Model relationships rebuilt successfully. ---")
     yield
@@ -645,8 +645,8 @@ app.add_middleware(
 # --- Auth Router ---
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@auth_router.post("/patients", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-async def signup_patient_route(payload: UserCreate, db: AsyncSession = Depends(get_session)):
+@auth_router.post("/patients", response_model=PatientRead, status_code=status.HTTP_201_CREATED)
+async def signup_patient_route(payload: PatientCreate, db: AsyncSession = Depends(get_session)):
     """
     환자 회원가입 (Patient Signup)
     """

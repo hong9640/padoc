@@ -25,7 +25,7 @@ class DoctorRegister(BaseModel):
     phone_number: str
     license_code: str  # 의사 인증 번호
 
-class UserLogin(BaseModel):
+class PatientLogin(BaseModel):
     username: str
     password: str
 
@@ -47,7 +47,7 @@ async def register_doctor(doctor_data: DoctorRegister):
     return {"message": "Doctor registered successfully"}
 
 @router.post("/login", summary="로그인")
-async def login(user_data: UserLogin):
+async def login(user_data: PatientLogin):
     """계정 로그인 기능 입니다."""
     # TODO: 로그인 로직 구현 및 JWT 토큰 반환
     return {"access_token": "your_jwt_token", "token_type": "bearer"}

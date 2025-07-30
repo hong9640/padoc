@@ -1,62 +1,84 @@
 # app/models/doctors.py
 
-
 from typing import Optional, List, TYPE_CHECKING
-from datetime import datetime, timezone
-import enum
 from sqlmodel import Field, Relationship, SQLModel
-from sqlalchemy import func
-from sqlalchemy.orm import Mapped # 1. Mapped 타입을 임포트합니다.
+import enum
 
+# SQLAlchemy의 Column, Integer, ForeignKey를 직접 사용하기 위해 임포트합니다.
+from sqlalchemy import Column, Integer, ForeignKey
+
+# 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델 임포트
 if TYPE_CHECKING:
-    from .user_doctor_access import UserDoctorAccess
+    from .accounts import Account
+    from .patient_doctor_access import PatientDoctorAccess
     from .doctor_notes import DoctorNote
-    from .doctor_user_view_settings import DoctorUserViewSetting
+    from .doctor_patient_view_settings import DoctorPatientViewSetting
 
 class Gender(str, enum.Enum):
     MALE = "male"
     FEMALE = "female"
     OTHER = "other"
 
+# 의사 고유 정보만 포함하는 DoctorBase 모델
 class DoctorBase(SQLModel):
-    doctor_login_id: str = Field(max_length=255, unique=True, index=True)
-    full_name: str = Field(max_length=255)
     valid_license_id: str = Field(max_length=255, unique=True)
-    is_verified: bool = Field(default=False)
-    email: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
-    phone_number: Optional[str] = Field(max_length=20, default=None)
-    address: Optional[str] = Field(max_length=500, default=None)
+    is_verified: bool = Field(default=False, nullable=False)
+    address: Optional[str] = Field(default=None, max_length=500)
     gender: Optional[Gender] = Field(default=None)
     age: Optional[int] = Field(default=None)
 
+# 데이터베이스 테이블과 매핑되는 Doctor 모델
 class Doctor(DoctorBase, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
-    password: str = Field(max_length=255)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
-        sa_column_kwargs={"onupdate": func.now()}
+    account_id: int = Field(
+        default=None,
+        sa_column=Column(
+            Integer,
+            ForeignKey("account.id", ondelete="CASCADE"),
+            primary_key=True,
+            nullable=False
+        )
     )
+
+    # Account 테이블과의 1:1 관계 설정
+    account: "Account" = Relationship(back_populates="doctor")
+
+    # 다른 테이블과의 관계 설정
+    patient_accesses: List["PatientDoctorAccess"] = Relationship(back_populates="doctor")
+    notes_written: List["DoctorNote"] = Relationship(back_populates="doctor")
+    view_settings: Optional["DoctorPatientViewSetting"] = Relationship(back_populates="doctor")
+
+# API에서 의사 계정 생성 시 받을 데이터를 위한 모델
+# Account 정보와 Doctor 정보를 모두 포함
+class DoctorCreate(SQLModel):
+    login_id: str
+    password: str
+    full_name: str
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
     
-    # 2. 모든 Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
-    patient_accesses: Mapped[List["UserDoctorAccess"]] = Relationship(back_populates="doctor_user")
-    doctor_notes_written: Mapped[List["DoctorNote"]] = Relationship(back_populates="doctor_for_note")
-    user_view_settings: Mapped[Optional["DoctorUserViewSetting"]] = Relationship(back_populates="doctor_settings")
+    valid_license_id: str
+    address: Optional[str] = None
+    gender: Optional[Gender] = None
+    age: Optional[int] = None
 
-
-class DoctorCreate(DoctorBase):
-    password: str = Field(max_length=255)
-
+# API에서 의사 정보를 반환할 때 사용할 모델
+# Account 정보와 Doctor 정보를 통합하여 제공
 class DoctorRead(DoctorBase):
-    id: int
-    created_at: datetime
-    updated_at: datetime
-    model_config = {"from_attributes": True}
+    account_id: int
+    login_id: str
+    full_name: str
+    email: Optional[str]
+    phone_number: Optional[str]
+    role: str
 
+# 의사 정보 수정을 위한 모델
+# Account와 Doctor 정보 중 수정 가능한 필드를 Optional로 정의
 class DoctorUpdate(SQLModel):
-    doctor_login_id: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
-    full_name: Optional[str] = Field(max_length=255, default=None)
-    email: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
-    phone_number: Optional[str] = Field(max_length=20, default=None)
-    address: Optional[str] = Field(max_length=500, default=None)
-    password: Optional[str] = Field(max_length=255, default=None)
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    password: Optional[str] = None # 비밀번호 변경 시 사용
+    
+    address: Optional[str] = None
+    gender: Optional[Gender] = None
+    age: Optional[int] = None

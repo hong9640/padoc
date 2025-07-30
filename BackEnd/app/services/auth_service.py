@@ -10,7 +10,7 @@ from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional # Optional 임포트 추가
 
-from ..models import User, UserCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
+from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
 from ..db import get_session
 
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -40,7 +40,7 @@ async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
     로그인 ID의 중복 여부를 확인합니다.
     """
     if role == Role.USER:
-        statement = select(User).where(User.user_id == login_id)
+        statement = select(Patient).where(Patient.user_id == login_id)
     else: # role == Role.DOCTOR
         statement = select(Doctor).where(Doctor.doctor_login_id == login_id)
     
@@ -48,12 +48,12 @@ async def check_id_duplication(db: AsyncSession, login_id: str, role: Role):
     if result.scalars().first():
         raise HTTPException(status_code=409, detail="Login ID already registered")
 
-async def register_patient(db: AsyncSession, user_data: UserCreate) -> User:
+async def register_patient(db: AsyncSession, user_data: PatientCreate) -> Patient:
     """
     새로운 환자 사용자를 등록합니다.
     """
     hashed_password = get_password_hash(user_data.password)
-    db_user = User.model_validate(user_data)
+    db_user = Patient.model_validate(user_data)
     db_user.password = hashed_password
     db.add(db_user)
     await db.commit()
@@ -89,7 +89,7 @@ async def authenticate_user(db: AsyncSession, login_id: str, password: str, role
     성공 시 해당 객체, 실패 시 None을 반환합니다.
     """
     if role == Role.USER:
-        statement = select(User).where(User.user_id == login_id)
+        statement = select(Patient).where(Patient.user_id == login_id)
         result = await db.execute(statement)
         user = result.scalars().first()
         if not user or not verify_password(password, user.password):
@@ -128,7 +128,7 @@ async def get_current_user(db: AsyncSession = Depends(get_session), token: str =
     except JWTError:
         raise credentials_exception
     
-    statement = select(User).where(User.user_id == user_id)
+    statement = select(Patient).where(Patient.user_id == user_id)
     result = await db.execute(statement)
     user = result.scalars().first()
     if user is None:
@@ -186,7 +186,7 @@ async def get_current_active_entity_info(
         raise credentials_exception
 
     if entity_role == Role.USER:
-        statement = select(User).where(User.user_id == entity_id)
+        statement = select(Patient).where(Patient.user_id == entity_id)
         result = await db.execute(statement)
         entity = result.scalars().first()
     elif entity_role == Role.DOCTOR:
@@ -199,7 +199,7 @@ async def get_current_active_entity_info(
     if entity is None:
         raise credentials_exception
     
-    # entity_object는 실제 User 또는 Doctor 모델 인스턴스입니다.
+    # entity_object는 실제 Patient 또는 Doctor 모델 인스턴스입니다.
     return {"id": entity_id, "role": entity_role, "entity_object": entity}
 
 async def verify_password_for_entity(db: AsyncSession, entity_id: str, role: Role, password: str) -> bool:
@@ -207,7 +207,7 @@ async def verify_password_for_entity(db: AsyncSession, entity_id: str, role: Rol
     주어진 ID와 역할에 해당하는 주체(환자 또는 의사)의 비밀번호가 일치하는지 확인합니다.
     """
     if role == Role.USER:
-        statement = select(User).where(User.user_id == entity_id)
+        statement = select(Patient).where(Patient.user_id == entity_id)
         result = await db.execute(statement)
         entity = result.scalars().first()
         if not entity:

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from typing import Optional
 
 from ..services import auth_service
-from ..models import UserCreate, UserRead, DoctorRead, DoctorCreate # DoctorCreate 임포트 확인
+from ..models import PatientCreate, PatientRead, DoctorRead, DoctorCreate # DoctorCreate 임포트 확인
 from ..db import get_session
 
 # --- API 요청/응답 데이터 유효성 검사용 Pydantic 스키마 정의 ---
@@ -40,8 +40,8 @@ class DoctorLicenseVerificationRequest(BaseModel):
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/patients", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-async def signup_patient(payload: UserCreate, db: AsyncSession = Depends(get_session)):
+@router.post("/patients", response_model=PatientRead, status_code=status.HTTP_201_CREATED)
+async def signup_patient(payload: PatientCreate, db: AsyncSession = Depends(get_session)):
     """
     환자 회원가입 (Patient Signup)
     """

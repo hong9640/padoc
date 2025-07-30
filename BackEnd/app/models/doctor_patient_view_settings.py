@@ -12,14 +12,14 @@ from sqlalchemy.orm import Mapped # 1. Mapped 타입을 임포트합니다.
 if TYPE_CHECKING:
     from .doctors import Doctor
 
-class DoctorUserViewSettingBase(SQLModel):
+class DoctorPatientViewSettingBase(SQLModel):
     doctor_id: int
     connected_patient_order: List[int] = Field(default_factory=list)
     pending_patient_order: List[int] = Field(default_factory=list)
     unconnected_patient_order: List[int] = Field(default_factory=list)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class DoctorUserViewSetting(DoctorUserViewSettingBase, table=True):
+class DoctorPatientViewSetting(DoctorPatientViewSettingBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     doctor_id: int = Field(sa_column=Column(Integer, ForeignKey("doctor.id", ondelete="CASCADE"), unique=True, nullable=False))
     connected_patient_order: List[int] = Field(default_factory=list, sa_column=Column(JSON))
@@ -30,14 +30,14 @@ class DoctorUserViewSetting(DoctorUserViewSettingBase, table=True):
     # 2. Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
     doctor_settings: Mapped["Doctor"] = Relationship(back_populates="user_view_settings")
 
-class DoctorUserViewSettingCreate(DoctorUserViewSettingBase):
+class DoctorPatientViewSettingCreate(DoctorPatientViewSettingBase):
     pass
 
-class DoctorUserViewSettingRead(DoctorUserViewSettingBase):
+class DoctorPatientViewSettingRead(DoctorPatientViewSettingBase):
     id: int
     model_config = {"from_attributes": True}
 
-class DoctorUserViewSettingUpdate(SQLModel):
+class DoctorPatientViewSettingUpdate(SQLModel):
     connected_patient_order: Optional[List[int]] = Field(default=None)
     pending_patient_order: Optional[List[int]] = Field(default=None)
     unconnected_patient_order: Optional[List[int]] = Field(default=None)

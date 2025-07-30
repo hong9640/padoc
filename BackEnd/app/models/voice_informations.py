@@ -9,7 +9,7 @@ import enum
 from sqlalchemy.orm import Mapped # 1. Mapped 타입을 임포트합니다.
 
 if TYPE_CHECKING:
-    from .users import User
+    from .patients import Patient
 
 class VoiceClass(str, enum.Enum):
     NONE = "None"
@@ -40,10 +40,10 @@ class VoiceInformationBase(SQLModel):
 
 class VoiceInformation(VoiceInformationBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True))
+    patient_id: int = Field(sa_column=Column(Integer, ForeignKey("patient.id", ondelete="CASCADE"), nullable=False, index=True))
     
     # 2. Relationship의 타입 힌트를 Mapped[...]로 감싸줍니다.
-    patient: Mapped["User"] = Relationship(back_populates="voice_informations")
+    patient: Mapped["Patient"] = Relationship(back_populates="voice_informations")
 
 class VoiceInformationCreate(SQLModel):
     patient_id: int

@@ -11,7 +11,7 @@ router = APIRouter(
 )
 
 # --- Pydantic Models ---
-class UserProfileUpdate(BaseModel):
+class PatientProfileUpdate(BaseModel):
     full_name: Optional[str] = None
     phone_number: Optional[str] = None
     email: Optional[EmailStr] = None
@@ -24,7 +24,7 @@ async def get_my_profile(current_user: dict = Depends(lambda: {})):
     return {"username": "testuser", "full_name": "테스트", "phone_number": "010-1234-5678"}
 
 @router.put("/me", summary="내 프로필 정보 수정")
-async def update_my_profile(profile_data: UserProfileUpdate, current_user: dict = Depends(lambda: {})):
+async def update_my_profile(profile_data: PatientProfileUpdate, current_user: dict = Depends(lambda: {})):
     """현재 로그인된 사용자의 개인 정보(전화번호 등)를 수정합니다."""
     # TODO: 내 프로필 정보 수정 로직 구현
     return {"message": "Profile updated successfully", "updated_data": profile_data.dict(exclude_unset=True)}
