@@ -441,7 +441,7 @@
             ],
             "example": "voice_a"
           },
-          "acoustic_features": {
+          "a_features": {
             "nullable": true,
             "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_a'일 때 사용됩니다.",
             "$ref": "#/components/schemas/VoiceAFeatures"

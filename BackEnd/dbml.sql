@@ -35,11 +35,17 @@ CREATE TABLE `patient_doctor_access` (
   `updated_at` timestamp DEFAULT (now())
 );
 
-CREATE TABLE `voice_informations` (
+CREATE TABLE `voice_records` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
   `patient_id` integer NOT NULL,
+  `related_voice_record_id` integer,
   `file_path` varchar(255) NOT NULL,
-  `status` ENUM ('None', 'voice_a', 'voice_sentence') NOT NULL DEFAULT 'None',
+  `type` ENUM ('None', 'voice_a', 'voice_sentence') NOT NULL DEFAULT 'None',
+  `created_at` timestamp DEFAULT (now())
+);
+
+CREATE TABLE `a_features` (
+  `record_id` integer PRIMARY KEY,
   `jitter_local` float,
   `jitter_rap` float,
   `jitter_ppq5` float,
@@ -53,10 +59,14 @@ CREATE TABLE `voice_informations` (
   `nhr` float,
   `f0` float,
   `max_f0` float,
-  `min_f0` float,
+  `min_f0` float
+);
+
+CREATE TABLE `sentence_features` (
+  `record_id` integer PRIMARY KEY,
   `cpp` float,
   `csid` float,
-  `created_at` timestamp DEFAULT (now())
+  `sampling_data` jsonb
 );
 
 CREATE TABLE `doctor_notes` (
@@ -85,9 +95,9 @@ CREATE TABLE `doctor_patient_view_settings` (
   `updated_at` timestamp DEFAULT (now())
 );
 
-CREATE TABLE `advanced_training_Information` (
+CREATE TABLE `advanced_training_information` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
-  `petient_id` integer UNIQUE NOT NULL,
+  `patient_id` integer UNIQUE NOT NULL,
   `avg_score` integer,
   `progress` ENUM ('level1', 'level2', 'level3', 'level4'),
   `created_at` timestamp DEFAULT (now())
@@ -103,7 +113,13 @@ ALTER TABLE `patient_doctor_access` ADD FOREIGN KEY (`doctor_id`) REFERENCES `do
 
 ALTER TABLE `patient_doctor_access` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
 
-ALTER TABLE `voice_informations` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
+ALTER TABLE `voice_records` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
+
+ALTER TABLE `voice_records` ADD FOREIGN KEY (`related_voice_record_id`) REFERENCES `voice_records` (`id`);
+
+ALTER TABLE `a_features` ADD FOREIGN KEY (`record_id`) REFERENCES `voice_records` (`id`);
+
+ALTER TABLE `sentence_features` ADD FOREIGN KEY (`record_id`) REFERENCES `voice_records` (`id`);
 
 ALTER TABLE `doctor_notes` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`account_id`);
 
@@ -113,4 +129,4 @@ ALTER TABLE `calendar_events` ADD FOREIGN KEY (`patient_id`) REFERENCES `patient
 
 ALTER TABLE `doctor_patient_view_settings` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`account_id`);
 
-ALTER TABLE `advanced_training_Information` ADD FOREIGN KEY (`petient_id`) REFERENCES `patients` (`account_id`);
+ALTER TABLE `advanced_training_information` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
