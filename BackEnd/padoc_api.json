@@ -87,60 +87,85 @@
             "example": "요청한 리소스를 찾을 수 없습니다."
           }
         },
-        "required": ["timestamp", "status", "error", "message"]
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "message"
+        ]
       },
-      "BaseUserProfile": {
+      "AccountProfile": {
         "type": "object",
-        "description": "사용자의 공통 프로필 정보 (이름, 연락처 등)",
+        "description": "사용자의 공통 계정 정보",
         "properties": {
-          "user_id":{
+          "login_id": {
             "type": "string",
-            "description": "사용자 ID",
+            "description": "로그인 ID",
             "example": "user123"
           },
           "full_name": {
             "type": "string",
-            "description": "사용자 이름",
+            "description": "사용자 전체 이름",
             "example": "홍길동"
-          },
-          "gender": {
-            "type": "string",
-            "description": "성별",
-            "enum": ["male", "female"],
-            "example": "male"
-          },
-          "age": {
-            "type": "integer",
-            "description": "나이",
-            "example": 32
-          },   
-          "phone": {
-            "type": "string",
-            "description": "휴대폰 번호",
-            "example": "010-1234-5678"
           },
           "email": {
             "type": "string",
             "format": "email",
-            "description": "이메일 주소 (의사는 필수, 환자는 선택)",
+            "description": "이메일 주소 (고유)",
             "example": "user@example.com"
           },
-          "address": {
+          "phone_number": {
             "type": "string",
-            "description": "주소 (의사는 병원 주소, 환자는 거주지 주소)",
-            "example": "서울시 강남구"
+            "description": "휴대폰 번호",
+            "example": "010-1234-5678"
+          },
+          "role": {
+            "type": "string",
+            "description": "사용자 역할",
+            "enum": [
+              "patient",
+              "doctor",
+              "admin"
+            ],
+            "example": "patient"
           }
         },
-        "required": ["user_id", "full_name"]
+        "required": [
+          "login_id",
+          "full_name",
+          "role"
+        ]
       },
       "DoctorProfile": {
         "description": "의사 프로필 정보",
         "allOf": [
-          { "$ref": "#/components/schemas/BaseUserProfile" },
+          {
+            "$ref": "#/components/schemas/AccountProfile"
+          },
           {
             "type": "object",
             "properties": {
-              "license_number": {
+              "address": {
+                "type": "string",
+                "description": "병원 주소",
+                "example": "서울시 서초구"
+              },
+              "gender": {
+                "type": "string",
+                "description": "성별",
+                "enum": [
+                  "male",
+                  "female",
+                  "other"
+                ],
+                "example": "male"
+              },
+              "age": {
+                "type": "integer",
+                "description": "나이",
+                "example": 45
+              },
+              "valid_license_id": {
                 "type": "string",
                 "description": "의료면허 번호",
                 "example": "123456"
@@ -148,16 +173,21 @@
               "is_verified": {
                 "type": "boolean",
                 "description": "의료면허 유효성 여부",
-                "example": "true"
+                "example": true
               }
             },
-            "required": ["license_number", "is_verified"]
+            "required": [
+              "valid_license_id",
+              "is_verified"
+            ]
           }
         ]
       },
       "DoctorSignup": {
         "allOf": [
-          { "$ref": "#/components/schemas/DoctorProfile" },
+          {
+            "$ref": "#/components/schemas/DoctorProfile"
+          },
           {
             "type": "object",
             "properties": {
@@ -168,20 +198,50 @@
                 "example": "strongpassword123!"
               }
             },
-            "required": ["password"]
+            "required": [
+              "password"
+            ]
           }
         ]
-      }
-      ,
+      },
       "PatientProfile": {
         "description": "환자/보호자 프로필 정보",
         "allOf": [
-          { "$ref": "#/components/schemas/BaseUserProfile" }
+          {
+            "$ref": "#/components/schemas/AccountProfile"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "address": {
+                "type": "string",
+                "description": "거주지 주소",
+                "example": "서울시 강남구"
+              },
+              "gender": {
+                "type": "string",
+                "description": "성별",
+                "enum": [
+                  "male",
+                  "female",
+                  "other"
+                ],
+                "example": "male"
+              },
+              "age": {
+                "type": "integer",
+                "description": "나이",
+                "example": 32
+              }
+            }
+          }
         ]
       },
       "PatientSignup": {
         "allOf": [
-          { "$ref": "#/components/schemas/PatientProfile" },
+          {
+            "$ref": "#/components/schemas/PatientProfile"
+          },
           {
             "type": "object",
             "properties": {
@@ -192,13 +252,14 @@
                 "example": "securepassword123!"
               }
             },
-            "required": ["password"]
+            "required": [
+              "password"
+            ]
           }
         ]
-      }
-      ,
-      "PatientWithDbId": {
-        "description": "DB ID가 포함된 환자 정보",
+      },
+      "PatientWithAccoutId": {
+        "description": "Account ID가 포함된 환자 정보",
         "allOf": [
           {
             "$ref": "#/components/schemas/PatientProfile"
@@ -206,7 +267,7 @@
           {
             "type": "object",
             "properties": {
-              "id": {
+              "account_id": {
                 "type": "integer",
                 "description": "DB 내의 환자 고유 ID",
                 "readOnly": true,
@@ -216,10 +277,10 @@
           }
         ],
         "required": [
-          "id"
+          "account_id"
         ]
       },
-      "DoctorWithDbId": {
+      "DoctorWithAccountId": {
         "description": "DB ID가 포함된 의사 정보",
         "allOf": [
           {
@@ -228,7 +289,7 @@
           {
             "type": "object",
             "properties": {
-              "id": {
+              "account_id": {
                 "type": "integer",
                 "description": "DB 내의 의사 고유 ID",
                 "readOnly": true,
@@ -238,29 +299,28 @@
           }
         ],
         "required": [
-          "id"
+          "account_id"
         ]
       },
       "DoctorList": {
         "type": "array",
         "description": "의사 프로필 정보 목록",
         "items": {
-          "$ref": "#/components/schemas/DoctorWithDbId"
+          "$ref": "#/components/schemas/DoctorWithAccountId"
         }
       },
       "PatientList": {
         "type": "array",
         "description": "환자 프로필 정보 목록",
         "items": {
-          "$ref": "#/components/schemas/PatientWithDbId"
+          "$ref": "#/components/schemas/PatientWithAccoutId"
         }
-      }
-      ,
+      },
       "LoginRequest": {
         "type": "object",
         "description": "로그인 요청 데이터",
         "properties": {
-          "user_id": {
+          "login_id": {
             "type": "string",
             "description": "사용자 ID",
             "example": "patient123"
@@ -272,7 +332,10 @@
             "example": "securepassword123!"
           }
         },
-        "required": ["user_id", "password"]
+        "required": [
+          "login_id",
+          "password"
+        ]
       },
       "LoginResponse": {
         "type": "object",
@@ -282,15 +345,18 @@
             "description": "JWT 또는 Bearer Token",
             "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
           },
-          "user_type": {
+          "role": {
             "type": "string",
             "description": "사용자 유형",
-            "enum": ["patient", "doctor"],
+            "enum": [
+              "patient",
+              "doctor"
+            ],
             "example": "patient"
           },
-          "user_id": {
+          "account_id": {
             "type": "string",
-            "description": "고유 사용자 ID"
+            "description": "계정의 고유 ID"
           }
         }
       },
@@ -298,7 +364,13 @@
         "type": "object",
         "description": "병원 방문 스케줄 날짜 데이터",
         "properties": {
-          "user_id": {
+          "patient_id": {
+            "type": "integer",
+            "description": "DB 내의 스케줄 고유 ID",
+            "readOnly": true,
+            "example": 1
+          },
+          "login_id": {
             "type": "string",
             "description": "스케줄을 등록한 사용자 id",
             "example": "testuser"
@@ -310,28 +382,9 @@
             "example": "2025-08-10"
           }
         },
-        "required": ["user_id", "date"]
-      },
-      "ScheduleDateWithDbId": {
-        "description": "DB ID가 포함된 병원 방문 스케줄 날짜 데이터",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/ScheduleDate"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "description": "DB 내의 스케줄 고유 ID",
-                "readOnly": true,
-                "example": 1
-              }
-            }
-          }
-        ],
         "required": [
-          "id"
+          "login_id",
+          "date"
         ]
       },
       "ScheduleListResponse": {
@@ -340,7 +393,7 @@
           "appointment_dates": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ScheduleDateWithDbId"
+              "$ref": "#/components/schemas/ScheduleDate"
             }
           }
         }
@@ -367,14 +420,20 @@
             "description": "환자 고유 ID",
             "example": 101
           },
+          "related_voice_info_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "관련된 다른 음성 정보의 ID (예: 훈련 전/후 데이터 연결)",
+            "example": 5
+          },
           "file_path": {
             "type": "string",
             "description": "저장된 음성 파일 경로",
             "example": "/voices/patient101/voice_a_20240517.wav"
           },
-          "status": {
+          "recording_type": {
             "type": "string",
-            "description": "음성 녹음 상태 ('a' 발음, 문장 발음 등)",
+            "description": "음성 데이터의 종류 ('a' 발음, 문장 발음 등)",
             "enum": [
               "None",
               "voice_a",
@@ -382,6 +441,29 @@
             ],
             "example": "voice_a"
           },
+          "acoustic_features": {
+            "nullable": true,
+            "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_a'일 때 사용됩니다.",
+            "$ref": "#/components/schemas/VoiceAFeatures"
+          },
+          "sentence_features": {
+            "nullable": true,
+            "description": "문장 발음에 대한 분석 데이터입니다. 음성 종류(recording_type)가 'voice_sentence'일 때 사용됩니다.",
+            "$ref": "#/components/schemas/VoiceSentenceFeatures"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "생성 일시",
+            "readOnly": true,
+            "example": "2024-05-17T14:30:00Z"
+          }
+        }
+      },
+      "VoiceAFeatures": {
+        "type": "object",
+        "description": "'아(a)' 발음 등 단일 모음 음성에 대한 음향 분석 데이터 지표",
+        "properties": {
           "jitter": {
             "$ref": "#/components/schemas/JitterMetrics"
           },
@@ -398,12 +480,75 @@
             "format": "float",
             "description": "NHR (Noise-to-Harmonics Ratio)"
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "생성 일시",
-            "readOnly": true,
-            "example": "2024-05-17T14:30:00Z"
+          "f0": {
+            "type": "number",
+            "format": "float",
+            "description": "기본 주파수"
+          },
+          "max_f0": {
+            "type": "number",
+            "format": "float",
+            "description": "최대 기본 주파수"
+          },
+          "min_f0": {
+            "type": "number",
+            "format": "float",
+            "description": "최소 기본 주파수"
+          }
+        }
+      },
+      "VoiceSentenceFeatures": {
+        "type": "object",
+        "description": "문장 발음에 대한 분석 데이터 지표",
+        "properties": {
+          "cpp": {
+            "type": "number",
+            "format": "float",
+            "description": "CPP (Cepstral Peak Prominence)"
+          },
+          "csid": {
+            "type": "number",
+            "format": "float",
+            "description": "CSID (Cepstral Spectral Index of Dysphonia)"
+          },
+          "sampling_data": {
+            "nullable": true,
+            "description": "음성의 시간-주파수-에너지 샘플링 데이터",
+            "$ref": "#/components/schemas/VoiceSamplingData"
+          }
+        }
+      },
+      "VoiceSamplingData": {
+        "type": "object",
+        "description": "음성의 샘플링 데이터",
+        "properties": {
+          "sampling_rate": {
+            "type": "integer",
+            "description": "샘플링 레이트 (Hz)",
+            "example": 44100
+          },
+          "data_points": {
+            "type": "array",
+            "description": "샘플링된 데이터 포인트 배열",
+            "items": {
+              "$ref": "#/components/schemas/SampledDataPoint"
+            }
+          }
+        }
+      },
+      "SampledDataPoint": {
+        "type": "object",
+        "description": "샘플링된 음성 데이터 포인트 (에너지 및 주파수)",
+        "properties": {
+          "energy": {
+            "type": "number",
+            "format": "float",
+            "description": "에너지 (dB)"
+          },
+          "frequency": {
+            "type": "number",
+            "format": "float",
+            "description": "주파수 (Hz)"
           }
         }
       },
@@ -470,7 +615,7 @@
           "avg_score": {
             "type": "integer"
           },
-          "progress":{
+          "progress": {
             "type": "string",
             "description": "훈련 진행 상태",
             "enum": [
@@ -481,7 +626,7 @@
             ],
             "example": "level3"
           },
-          "date":{
+          "date": {
             "type": "string",
             "format": "date-time",
             "description": "심화 훈련 완료 일시 (YYYY-MM-DDTHH:MM:SSZ)",
@@ -492,14 +637,14 @@
       "CheckDuplicateIdRequest": {
         "type": "object",
         "properties": {
-          "user_id": {
+          "login_id": {
             "type": "string",
             "description": "중복 확인할 아이디",
             "example": "testuser"
           }
         },
         "required": [
-          "user_id"
+          "login_id"
         ]
       },
       "VerifyPasswordRequest": {
@@ -519,14 +664,14 @@
       "VerifyDoctorLicenseRequest": {
         "type": "object",
         "properties": {
-          "license_number": {
+          "valid_license_id": {
             "type": "string",
             "description": "의료 면허 번호",
             "example": "12345678"
           }
         },
         "required": [
-          "license_number"
+          "valid_license_id"
         ]
       },
       "ScreeningRequest": {
@@ -558,32 +703,60 @@
       "ConnectionRequestPayload": {
         "type": "object",
         "properties": {
-          "user_id": {
+          "login_id": {
             "type": "string",
             "description": "요청을 보낼 환자의 아이디",
             "example": "patient789"
           }
         },
         "required": [
-          "user_id"
+          "login_id"
         ]
       },
       "UpdateProfileRequest": {
         "type": "object",
         "description": "수정할 사용자 프로필 정보",
         "properties": {
-          "phone": {
+          "login_id": {
             "type": "string",
-            "example": "010-8765-4321"
+            "description": "로그인 ID",
+            "example": "user123"
+          },
+          "full_name": {
+            "type": "string",
+            "description": "사용자 전체 이름",
+            "example": "홍길동"
           },
           "email": {
             "type": "string",
             "format": "email",
-            "example": "new.patient@example.com"
+            "description": "이메일 주소 (고유)",
+            "example": "user@example.com"
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "휴대폰 번호",
+            "example": "010-1234-5678"
           },
           "address": {
             "type": "string",
-            "example": "서울시 서초구"
+            "description": "거주지 주소",
+            "example": "서울시 강남구"
+          },
+          "gender": {
+            "type": "string",
+            "description": "성별",
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "example": "male"
+          },
+          "age": {
+            "type": "integer",
+            "description": "나이",
+            "example": 32
           }
         }
       },
@@ -777,7 +950,7 @@
       }
     },
     "requestBodies": {
-      "AdvTrainingResult":{
+      "AdvTrainingResult": {
         "description": "심화 훈련 결과",
         "required": true,
         "content": {
@@ -1014,7 +1187,9 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/VerifyPassword" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/VerifyPassword"
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
@@ -1077,7 +1252,9 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/VerifyDoctorLicense" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/VerifyDoctorLicense"
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
@@ -1095,7 +1272,9 @@
         ],
         "summary": "음성 진단 기능",
         "description": "음성 파일을 입력 받으면 내부 기능을 통해 특징 추출 및 진단 수행합니다.",
-        "requestBody": { "$ref": "#/components/requestBodies/Screening" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Screening"
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/ScreeningResponse"
@@ -1115,9 +1294,13 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/BasicTraining" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/BasicTraining"
+        },
         "responses": {
-          "200": { "$ref": "#/components/responses/BasicTrainingResponse" }
+          "200": {
+            "$ref": "#/components/responses/BasicTrainingResponse"
+          }
         }
       }
     },
@@ -1287,9 +1470,13 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/UpdateProfile" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UpdateProfile"
+        },
         "responses": {
-          "200": { "$ref": "#/components/responses/ProfileResponse" }
+          "200": {
+            "$ref": "#/components/responses/ProfileResponse"
+          }
         }
       }
     },
@@ -1420,7 +1607,9 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/ConnectionRequest" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ConnectionRequest"
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"
@@ -1466,7 +1655,9 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/ApproveConnection" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ApproveConnection"
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"
@@ -1549,7 +1740,9 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": { "$ref": "#/components/requestBodies/UpdatePatientOrder" },
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UpdatePatientOrder"
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"

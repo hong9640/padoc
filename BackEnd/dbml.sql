@@ -1,34 +1,32 @@
-CREATE TABLE `users` (
+CREATE TABLE `accounts` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
-  `username` varchar(255) UNIQUE NOT NULL,
+  `login_id` varchar(255) UNIQUE NOT NULL,
   `password` varchar(255) NOT NULL,
   `full_name` varchar(255) NOT NULL,
-  `email` varchar(255),
+  `email` varchar(255) UNIQUE,
   `phone_number` varchar(20),
-  `address` text,
-  `gender` ENUM ('male', 'female', 'other'),
-  `age` integer,
+  `role` ENUM ('patient', 'doctor', 'admin') NOT NULL,
   `created_at` timestamp DEFAULT (now()),
   `updated_at` timestamp DEFAULT (now())
+);
+
+CREATE TABLE `patients` (
+  `account_id` integer PRIMARY KEY,
+  `address` text,
+  `gender` ENUM ('male', 'female', 'other'),
+  `age` integer
 );
 
 CREATE TABLE `doctors` (
-  `id` integer PRIMARY KEY AUTO_INCREMENT,
-  `doctor_login_id` varchar(255) UNIQUE NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `full_name` varchar(255) NOT NULL,
-  `valid_license_id` varchar(255) UNIQUE NOT NULL,
-  `is_verified` boolean NOT NULL DEFAULT false,
-  `email` varchar(255) UNIQUE,
-  `phone_number` varchar(20),
+  `account_id` integer PRIMARY KEY,
   `address` text,
   `gender` ENUM ('male', 'female', 'other'),
   `age` integer,
-  `created_at` timestamp DEFAULT (now()),
-  `updated_at` timestamp DEFAULT (now())
+  `valid_license_id` varchar(255) UNIQUE NOT NULL,
+  `is_verified` boolean NOT NULL DEFAULT false
 );
 
-CREATE TABLE `user_doctor_access` (
+CREATE TABLE `patient_doctor_access` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
   `doctor_id` integer NOT NULL,
   `patient_id` integer NOT NULL,
@@ -78,7 +76,7 @@ CREATE TABLE `calendar_events` (
   `updated_at` timestamp DEFAULT (now())
 );
 
-CREATE TABLE `doctor_user_view_settings` (
+CREATE TABLE `doctor_patient_view_settings` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
   `doctor_id` integer UNIQUE NOT NULL,
   `connected_patient_order` json,
@@ -87,7 +85,7 @@ CREATE TABLE `doctor_user_view_settings` (
   `updated_at` timestamp DEFAULT (now())
 );
 
-CREATE TABLE `advanced_training_result` (
+CREATE TABLE `advanced_training_Information` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
   `petient_id` integer UNIQUE NOT NULL,
   `avg_score` integer,
@@ -95,20 +93,24 @@ CREATE TABLE `advanced_training_result` (
   `created_at` timestamp DEFAULT (now())
 );
 
-CREATE UNIQUE INDEX `user_doctor_access_index_0` ON `user_doctor_access` (`patient_id`, `doctor_id`);
+CREATE UNIQUE INDEX `patient_doctor_access_index_0` ON `patient_doctor_access` (`patient_id`, `doctor_id`);
 
-ALTER TABLE `user_doctor_access` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`id`);
+ALTER TABLE `patients` ADD FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`);
 
-ALTER TABLE `user_doctor_access` ADD FOREIGN KEY (`patient_id`) REFERENCES `users` (`id`);
+ALTER TABLE `doctors` ADD FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`);
 
-ALTER TABLE `voice_informations` ADD FOREIGN KEY (`patient_id`) REFERENCES `users` (`id`);
+ALTER TABLE `patient_doctor_access` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`account_id`);
 
-ALTER TABLE `doctor_notes` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`id`);
+ALTER TABLE `patient_doctor_access` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
 
-ALTER TABLE `doctor_notes` ADD FOREIGN KEY (`patient_id`) REFERENCES `users` (`id`);
+ALTER TABLE `voice_informations` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
 
-ALTER TABLE `calendar_events` ADD FOREIGN KEY (`patient_id`) REFERENCES `users` (`id`);
+ALTER TABLE `doctor_notes` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`account_id`);
 
-ALTER TABLE `doctor_user_view_settings` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`id`);
+ALTER TABLE `doctor_notes` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
 
-ALTER TABLE `advanced_training_result` ADD FOREIGN KEY (`petient_id`) REFERENCES `users` (`id`);
+ALTER TABLE `calendar_events` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients` (`account_id`);
+
+ALTER TABLE `doctor_patient_view_settings` ADD FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`account_id`);
+
+ALTER TABLE `advanced_training_Information` ADD FOREIGN KEY (`petient_id`) REFERENCES `patients` (`account_id`);
