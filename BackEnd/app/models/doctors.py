@@ -2,16 +2,15 @@
 
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
-import enum
 from sqlalchemy import Column, Integer, ForeignKey
 from sqlalchemy.orm import Mapped
-
+from .enums import GenderEnum
 if TYPE_CHECKING:
     from .accounts import Account
     from .patient_doctor_access import PatientDoctorAccess
     from .doctor_notes import DoctorNote
     from .doctor_patient_view_settings import DoctorPatientViewSetting
-    from .enums import GenderEnum
+    
 
 
 # 의사 고유 정보만 포함하는 DoctorBase 모델

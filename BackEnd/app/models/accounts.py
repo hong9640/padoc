@@ -6,12 +6,12 @@ from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func
 from sqlalchemy.orm import Mapped
+from .enums import UserRoleEnum
 
 # 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델을 임포트합니다.
 if TYPE_CHECKING:
     from .doctors import Doctor
     from .patients import Patient
-    from .enums import UserRoleEnum
 
 # 공통 필드를 정의하는 AccountBase 모델입니다.
 class AccountBase(SQLModel):

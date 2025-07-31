@@ -2,9 +2,10 @@
 
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
-from sqlalchemy import Column, Integer, ForeignKey
+from sqlalchemy import Column, Integer, ForeignKey, Enum as SAEnum
 from sqlalchemy.orm import Mapped
 # 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델 임포트
+from .enums import GenderEnum
 if TYPE_CHECKING:
     from .accounts import Account
     from .patient_doctor_access import PatientDoctorAccess
@@ -12,12 +13,11 @@ if TYPE_CHECKING:
     from .doctor_notes import DoctorNote
     from .calendar_events import CalendarEvent
     from .advanced_training_informations import AdvancedTrainingInformation
-    from .enums import Gender
 
 # 환자 고유 정보만 포함하는 PatientBase 모델
 class PatientBase(SQLModel):
     address: Optional[str] = Field(default=None, max_length=500)
-    gender: Optional["Gender"] = Field(default=None)
+    gender: Optional["GenderEnum"] = Field(default=None)
     age: Optional[int] = Field(default=None)
 
 # 데이터베이스 테이블과 매핑되는 Patient 모델
@@ -52,7 +52,7 @@ class PatientCreate(SQLModel):
     phone_number: Optional[str] = None
     
     address: Optional[str] = None
-    gender: Optional["Gender"] = None
+    gender: Optional["GenderEnum"] = None
     age: Optional[int] = None
 
 # API에서 환자 정보를 반환할 때 사용할 모델
@@ -72,5 +72,5 @@ class PatientUpdate(SQLModel):
     password: Optional[str] = None
 
     address: Optional[str] = None
-    gender: Optional["Gender"] = None
+    gender: Optional["GenderEnum"] = None
     age: Optional[int] = None

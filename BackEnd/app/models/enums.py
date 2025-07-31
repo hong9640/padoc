@@ -18,7 +18,7 @@ class ConnectionStatusEnum(str, enum.Enum):
     TERMINATED = "terminated"
 
 class RecordingTypeEnum(str, enum.Enum):
-    none = "None"
+    none_ = "None"
     voice_a = "voice_a"
     voice_sentence = "voice_sentence"
 

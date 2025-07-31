@@ -33,7 +33,7 @@ class AccountProfile(BaseModel):
 class PatientProfile(AccountProfile):
     """환자/보호자 프로필 정보 (공통 정보 상속)"""
 
-    role: UserRoleEnum = Field(UserRoleEnum.patient, frozen=True)
+    role: UserRoleEnum = Field(UserRoleEnum.PATIENT, frozen=True)
     address: Optional[str] = None
     gender: Optional[GenderEnum] = None
     age: Optional[int] = None
@@ -42,7 +42,7 @@ class PatientProfile(AccountProfile):
 class DoctorProfile(AccountProfile):
     """의사 프로필 정보 (공통 정보 상속)"""
 
-    role: UserRoleEnum = Field(UserRoleEnum.doctor, frozen=True)
+    role: UserRoleEnum = Field(UserRoleEnum.DOCTOR, frozen=True)
     address: Optional[str] = None
     gender: Optional[GenderEnum] = None
     age: Optional[int] = None

@@ -7,17 +7,17 @@ from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func, UniqueConstraint
 from sqlalchemy import Column, ForeignKey, Integer
 from sqlalchemy.orm import Mapped # 1. Mapped 타입을 임포트합니다.
+from .enums import ConnectionStatusEnum
 
 if TYPE_CHECKING:
     from .patients import Patient
     from .doctors import Doctor
-    from .enums import ConnectionStatusEnum
 
 
 class PatientDoctorAccessBase(SQLModel):
     patient_id: int
     doctor_id: int
-    status: "ConnectionStatusEnum" = Field(default="ConnectionStatusEnum".PENDING)
+    status: "ConnectionStatusEnum" = Field(default=ConnectionStatusEnum.PENDING)
 
 class PatientDoctorAccess(PatientDoctorAccessBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)

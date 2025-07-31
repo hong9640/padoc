@@ -7,10 +7,10 @@ import enum
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import Column, Integer, ForeignKey, func
 from sqlalchemy.orm import Mapped
+from .enums import AdvTrainingProgressEnum
 
 if TYPE_CHECKING:
     from .patients import Patient
-    from .enums import AdvTrainingProgressEnum
 
 
 

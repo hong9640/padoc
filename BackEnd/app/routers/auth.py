@@ -3,14 +3,15 @@
 
 from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi.responses import JSONResponse
 from typing import Optional
-
 from ..services import auth_service
 from ..models import PatientCreate, PatientRead, DoctorRead, DoctorCreate
 from app.schemas.auth import PatientSignup, DoctorSignup
 from app.schemas.base import SuccessResponse, ErrorResponse
 from ..db import get_session
 from app.schemas import auth
+from datetime import datetime
 
 # --- API 요청/응답 데이터 유효성 검사용 Pydantic 스키마 정의 ---
 # 이 스키마들은 데이터베이스 모델이 아닌, API 통신을 위한 데이터 형식을 정의하고 유효성을 검사합니다.
@@ -41,30 +42,91 @@ from app.schemas import auth
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/patients", response_model=SuccessResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+        "/patients", 
+        response_model=SuccessResponse, 
+        status_code=status.HTTP_201_CREATED,
+        responses={
+        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"}
+            }
+        )
 async def signup_patient(payload: PatientSignup, db: AsyncSession = Depends(get_session)):
     """
     환자 회원가입 (Patient Signup)
     """
     if await auth_service.is_id_duplicate(db, login_id=payload.login_id):
-        await auth_service.register_patient(db=db, patient_data=payload)
-    else:
-        # 중복 예외처리 확인 필요
-        pass
+        error_content = ErrorResponse(
+            timestamp=datetime.now(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message="이미 사용 중인 아이디입니다."
+        )
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=error_content.model_dump(mode='json')
+        )
+    
+    new_patient = await auth_service.register_patient(db=db, patient_data=payload)
 
-    return SuccessResponse(message="환자 회원가입이 성공적으로 완료되었습니다.")
+    if not new_patient:
+        error_content = ErrorResponse(
+            timestamp=datetime.now(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message={"아이디가 중복되거나 회원가입 중 오류가 발생했습니다."}
+        )
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=error_content.model_dump(mode='json')
+        )
 
-@router.post("/doctors", response_model=SuccessResponse, status_code=status.HTTP_201_CREATED)
-async def signup_doctor(payload: DoctorSignup, db: AsyncSession = Depends(get_session)):
+    # 모든 과정이 성공하면 성공 응답을 반환합니다.
+    return SuccessResponse(message="회원가입이 성공적으로 완료되었습니다.")
+
+
+@router.post(
+    "/doctors", 
+    response_model=SuccessResponse, 
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": ErrorResponse, "description": "ID가 중복될 경우"}}
+)
+async def signup_doctor(
+    payload: DoctorSignup, 
+    db: AsyncSession = Depends(get_session)
+):
     """
     의사 회원가입 (Doctor Signup)
     """
+    # 아이디가 중복 "될 경우" 에러를 먼저 처리합니다.
     if await auth_service.is_id_duplicate(db, login_id=payload.login_id):
-        await auth_service.register_doctor(db=db, doctor_data=payload)
-    else:
-        # 중복 예외처리 확인 필요
-        pass
-    return SuccessResponse(message="의사 회원가입이 성공적으로 완료되었습니다.")
+        error_content = ErrorResponse(
+            timestamp=datetime.now(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message="이미 사용 중인 아이디입니다."
+        )
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=error_content.model_dump(mode='json')
+        )
+    
+    new_doctor = await auth_service.register_doctor(db=db, doctor_data=payload)
+
+    if not new_doctor:
+        error_content = ErrorResponse(
+            timestamp=datetime.now(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message="회원가입 중 오류가 발생했습니다."
+        )
+
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=error_content.model_dump(mode='json')
+        )
+
+    # 모든 과정이 성공하면 성공 응답을 반환합니다.
+    return SuccessResponse(message="회원가입이 성공적으로 완료되었습니다.")
 
 @router.post("/sessions", response_model=auth.LoginResponse, status_code=status.HTTP_200_OK)
 async def login_for_access_token(payload: auth.LoginRequest, db: AsyncSession = Depends(get_session)):
@@ -89,15 +151,22 @@ async def login_for_access_token(payload: auth.LoginRequest, db: AsyncSession = 
         role=authenticated_entity.role.value
     )
     access_token = auth_service.create_access_token(data=token_payload.model_dump())
-    return {"access_token": access_token, "token_type": "bearer"}
+    return {
+        "access_token": access_token, 
+        "account_id": authenticated_entity.id,
+        "role": authenticated_entity.role
+    }
 
-@router.delete("/sessions", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+        "/sessions", 
+        response_model=SuccessResponse,
+        status_code=status.HTTP_200_OK)
 async def logout_user():
     """
     사용자 로그아웃 (클라이언트 측에서 JWT 토큰 삭제 안내)
     참고: 토큰 만료가 없으므로, 클라이언트가 토큰을 삭제하는 것이 유일한 '로그아웃' 방식입니다.
     """
-    return
+    return SuccessResponse()
 
 @router.post("/check-duplicate-id", status_code=status.HTTP_200_OK)
 async def check_id_duplication_endpoint(
@@ -109,7 +178,7 @@ async def check_id_duplication_endpoint(
     - 사용 가능하면 200 OK와 메시지를 반환합니다.
     - 중복되면 409 Conflict 오류를 발생시킵니다.
     """
-    await auth_service.check_id_duplication(db, login_id=payload.login_id)
+    await auth_service.is_id_duplicate(db, login_id=payload.login_id)
     return {"message": "사용 가능한 아이디입니다."}
 
 @router.post("/verify-password", status_code=status.HTTP_200_OK)
@@ -141,7 +210,7 @@ async def verify_password_endpoint(
 
 @router.post("/verify-doctor-license", status_code=status.HTTP_200_OK)
 async def verify_and_update_doctor_license(
-    payload: auth.DoctorLicenseCheckRequest,
+    payload: auth.DoctorProfile,
     db: AsyncSession = Depends(get_session)
 ):
     """

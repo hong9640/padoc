@@ -8,7 +8,7 @@ from jose import jwt, JWTError
 from passlib.context import CryptContext
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional # Optional 임포트 추가
+from typing import Optional, Union
 from app.models.accounts import Account
 from app.models.patients import Patient, PatientCreate, PatientRead
 from app.models.doctors import Doctor, DoctorCreate, DoctorRead
@@ -16,7 +16,9 @@ from sqlmodel import select
 from sqlalchemy.orm import selectinload
 from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
 from ..db import get_session
-from app.models import UserRoleEnum
+from app.schemas.profile import UpdateProfileRequest
+from app.models.enums import UserRoleEnum
+from sqlalchemy.exc import IntegrityError
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY: raise ValueError("SECRET_KEY not set")
@@ -51,7 +53,7 @@ async def is_id_duplicate(db: AsyncSession, login_id: str) -> bool:
     else:
         return False
 
-async def register_patient(db: AsyncSession, patient_data: PatientCreate) -> PatientRead:
+async def register_patient(db: AsyncSession, patient_data: PatientCreate) -> PatientRead | None:
     # 1. Account 객체 생성
     new_account = Account(
         login_id=patient_data.login_id,
@@ -72,9 +74,14 @@ async def register_patient(db: AsyncSession, patient_data: PatientCreate) -> Pat
     
     # 3. 한 번에 세션에 추가하고 commit
     db.add(new_patient)
-    await db.commit()
-    await db.refresh(new_patient)
-    await db.refresh(new_account) # new_account 정보도 최신화
+    try:
+        await db.commit()
+        await db.refresh(new_patient)
+        await db.refresh(new_account)
+    except IntegrityError:
+        # DB의 UNIQUE 제약 조건 위반 시 (ID 중복 등)
+        await db.rollback() # 트랜잭션을 롤백합니다.
+        return None
 
     # 4. PatientRead 응답 모델을 직접 만들어서 반환 (가장 중요!)
     return PatientRead(
@@ -89,7 +96,7 @@ async def register_patient(db: AsyncSession, patient_data: PatientCreate) -> Pat
         role=new_account.role
     )
 
-async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> DoctorRead:
+async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> DoctorRead | None:
     """
     새로운 의사 사용자를 등록하고, DoctorRead 모델 형식으로 반환합니다.
     """
@@ -115,11 +122,14 @@ async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> Doctor
     
     # 3. 한 번의 트랜잭션으로 두 객체 모두 저장
     db.add(new_doctor)
-    await db.commit()
-
-    # 4. DB에 저장된 최신 정보로 객체 새로고침
-    await db.refresh(new_doctor)
-    await db.refresh(new_account)
+    try:
+        await db.commit()
+        await db.refresh(new_doctor)
+        await db.refresh(new_account)
+    except IntegrityError:
+        # DB의 UNIQUE 제약 조건 위반 시 (ID 중복 등) 500 에러 대신
+        await db.rollback() # 트랜잭션을 롤백합니다.
+        return None
 
     # 5. DoctorRead 응답 모델을 직접 만들어서 반환
     return DoctorRead(
@@ -311,3 +321,50 @@ async def request_license_verification(db: AsyncSession, valid_license_id: str) 
     
     # 4. 성공적으로 처리되었음을 알리기 위해 True를 반환합니다.
     return True
+
+async def get_profile(
+    entity_object: Optional[Union[Patient, Doctor]]
+) -> Optional[Union[Patient, Doctor]]:
+    """
+    인증 과정에서 조회된 사용자 프로필 객체를 반환합니다.
+    만약 객체가 없다면 None을 반환합니다.
+    """
+    # 서비스는 전달받은 객체의 유효성만 확인하고 그대로 반환합니다.
+    if not entity_object:
+        return None
+    return entity_object
+
+async def update_profile(
+    db: AsyncSession,
+    entity_object: Union[Patient, Doctor],
+    update_data: UpdateProfileRequest
+) -> Optional[Union[Patient, Doctor]]:
+    """
+    사용자의 프로필 정보를 수정하고, 성공 시 업데이트된 객체를, 실패 시 None을 반환합니다.
+    """
+    # 1. entity_object에 연결된 Account 객체를 가져옵니다.
+    account = entity_object.account
+    if not account:
+        # 계정 정보를 찾을 수 없으면 None을 반환하여 실패를 알립니다.
+        return None
+
+    # 2. 업데이트할 데이터를 사전(dict) 형태로 변환합니다.
+    update_dict = update_data.model_dump(exclude_unset=True)
+
+    # 3. 공통 정보(Account)와 역할별 정보(Patient/Doctor)를 순회하며 업데이트합니다.
+    for key, value in update_dict.items():
+        if hasattr(account, key):
+            setattr(account, key, value)
+        elif hasattr(entity_object, key):
+            setattr(entity_object, key, value)
+
+    # 4. 변경된 내용을 세션에 추가하고 DB에 커밋합니다.
+    db.add(account)
+    db.add(entity_object)
+    await db.commit()
+
+    # 5. DB의 최신 정보로 객체를 갱신합니다.
+    await db.refresh(account)
+    await db.refresh(entity_object)
+
+    return entity_object
