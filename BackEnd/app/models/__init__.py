@@ -4,7 +4,9 @@ from .calendar_events import CalendarEvent, CalendarEventCreate, CalendarEventRe
 from .doctor_notes import DoctorNote, DoctorNoteCreate, DoctorNoteUpdate, DoctorNoteRead
 from .doctor_patient_view_settings import DoctorPatientViewSetting, DoctorPatientViewSettingCreate, DoctorPatientViewSettingRead, DoctorPatientViewSettingUpdate
 from .patient_doctor_access import PatientDoctorAccess, PatientDoctorAccessCreate, PatientDoctorAccessRead, PatientDoctorAccessUpdate
-from .voice_informations import VoiceInformation, VoiceInformationCreate, VoiceInformationRead, VoiceInformationUpdate
+from .voice_records import VoiceRecord, VoiceRecordCreate, VoiceRecordRead, VoiceRecordUpdate
+from .a_features import AFeatureCreate, AFeatureRead, AFeatureUpdate, AFeature
+from .sentence_features import SentenceFeature, SentenceFeatureCreate, SentenceFeatureRead, SentenceFeatureUpdate
 from .advanced_training_informations import AdvancedTrainingInformation, AdvancedTrainingInformationCreate, AdvancedTrainingInformationRead, AdvancedTrainingInformationUpdate
 from .accounts import AccountCreate, AccountRead, AccountUpdate, Account 
 # 모든 테이블 모델의 관계를 재설정합니다.
@@ -39,12 +41,6 @@ PatientDoctorAccessCreate.model_rebuild()
 PatientDoctorAccessRead.model_rebuild()
 PatientDoctorAccessUpdate.model_rebuild()
 
-# VoiceInformation 모델 그룹
-VoiceInformation.model_rebuild()
-VoiceInformationCreate.model_rebuild()
-VoiceInformationRead.model_rebuild()
-VoiceInformationUpdate.model_rebuild()
-
 AdvancedTrainingInformation.model_rebuild()
 AdvancedTrainingInformationCreate.model_rebuild()
 AdvancedTrainingInformationRead.model_rebuild()
@@ -54,5 +50,20 @@ Account.model_rebuild()
 AccountCreate.model_rebuild()
 AccountRead.model_rebuild()
 AccountUpdate.model_rebuild()
+
+VoiceRecord.model_rebuild()
+VoiceRecordRead.model_rebuild()
+VoiceRecordCreate.model_rebuild()
+VoiceRecordUpdate.model_rebuild()
+
+AFeatureCreate.model_rebuild()
+AFeatureRead.model_rebuild()
+AFeatureUpdate.model_rebuild()
+AFeature.model_rebuild()
+
+SentenceFeature.model_rebuild()
+SentenceFeatureRead.model_rebuild()
+SentenceFeatureCreate.model_rebuild()
+SentenceFeatureUpdate.model_rebuild()
 
 print("--- All separated model files initialized and rebuilt successfully. ---")
