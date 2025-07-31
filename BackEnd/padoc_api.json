@@ -258,8 +258,8 @@
           }
         ]
       },
-      "PatientWithAccoutId": {
-        "description": "Account ID가 포함된 환자 정보",
+      "PatientWithAccountId": {
+        "description": "DB ID가 포함된 환자 정보",
         "allOf": [
           {
             "$ref": "#/components/schemas/PatientProfile"
@@ -269,7 +269,7 @@
             "properties": {
               "account_id": {
                 "type": "integer",
-                "description": "DB 내의 환자 고유 ID",
+                "description": "계정의 고유 DB ID",
                 "readOnly": true,
                 "example": 1
               }
@@ -291,7 +291,7 @@
             "properties": {
               "account_id": {
                 "type": "integer",
-                "description": "DB 내의 의사 고유 ID",
+                "description": "계정의 고유 DB ID",
                 "readOnly": true,
                 "example": 1
               }
@@ -313,7 +313,7 @@
         "type": "array",
         "description": "환자 프로필 정보 목록",
         "items": {
-          "$ref": "#/components/schemas/PatientWithAccoutId"
+          "$ref": "#/components/schemas/PatientWithAccountId"
         }
       },
       "LoginRequest": {
@@ -920,11 +920,18 @@
         }
       },
       "ProfileResponse": {
-        "description": "사용자 프로필 정보",
+        "description": "사용자 프로필 정보. 로그인한 사용자의 역할(role)에 따라 환자 또는 의사 프로필이 반환됩니다.",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/PatientProfile"
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PatientWithAccountId"
+                },
+                {
+                  "$ref": "#/components/schemas/DoctorWithAccountId"
+                }
+              ]
             }
           }
         }

@@ -16,6 +16,11 @@ class GenderEnum(str, Enum):
     female = "female"
     other = "other"
 
+# --- 인증 토큰 ---
+class Token(BaseModel):
+    """로그인 성공 시 반환할 JWT 토큰 정보를 담는 스키마."""
+    access_token: str
+    token_type: str = "bearer"
 
 # --- 기본 프로필 ---
 class AccountProfile(BaseModel):
