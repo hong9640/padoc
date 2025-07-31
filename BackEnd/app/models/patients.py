@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped
 if TYPE_CHECKING:
     from .accounts import Account
     from .patient_doctor_access import PatientDoctorAccess
-    from .voice_informations import VoiceInformation
+    from .voice_records import VoiceRecord
     from .doctor_notes import DoctorNote
     from .calendar_events import CalendarEvent
     from .advanced_training_informations import AdvancedTrainingInformation
@@ -43,7 +43,7 @@ class Patient(PatientBase, table=True):
     
     # 다른 테이블과의 관계 설정
     doctor_accesses: Mapped[List["PatientDoctorAccess"]] = Relationship(back_populates="patient")
-    voice_informations: Mapped[List["VoiceInformation"]] = Relationship(back_populates="patient")
+    voice_records: Mapped[List["VoiceRecord"]] = Relationship(back_populates="patient")
     notes_about: Mapped[List["DoctorNote"]] = Relationship(back_populates="patient")
     calendar_events: Mapped[List["CalendarEvent"]] = Relationship(back_populates="patient")
     advanced_training: Mapped[Optional["AdvancedTrainingInformation"]] = Relationship(back_populates="patient")
