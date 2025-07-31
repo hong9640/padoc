@@ -3,7 +3,6 @@
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import Column, Integer, ForeignKey
-import enum
 from sqlalchemy.orm import Mapped
 # 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델 임포트
 if TYPE_CHECKING:
@@ -13,16 +12,12 @@ if TYPE_CHECKING:
     from .doctor_notes import DoctorNote
     from .calendar_events import CalendarEvent
     from .advanced_training_informations import AdvancedTrainingInformation
-
-class Gender(str, enum.Enum):
-    MALE = "male"
-    FEMALE = "female"
-    OTHER = "other"
+    from .enums import Gender
 
 # 환자 고유 정보만 포함하는 PatientBase 모델
 class PatientBase(SQLModel):
     address: Optional[str] = Field(default=None, max_length=500)
-    gender: Optional[Gender] = Field(default=None)
+    gender: Optional["Gender"] = Field(default=None)
     age: Optional[int] = Field(default=None)
 
 # 데이터베이스 테이블과 매핑되는 Patient 모델

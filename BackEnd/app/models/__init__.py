@@ -9,6 +9,7 @@ from .a_features import AFeatureCreate, AFeatureRead, AFeatureUpdate, AFeature
 from .sentence_features import SentenceFeature, SentenceFeatureCreate, SentenceFeatureRead, SentenceFeatureUpdate
 from .advanced_training_informations import AdvancedTrainingInformation, AdvancedTrainingInformationCreate, AdvancedTrainingInformationRead, AdvancedTrainingInformationUpdate
 from .accounts import AccountCreate, AccountRead, AccountUpdate, Account 
+
 # 모든 테이블 모델의 관계를 재설정합니다.
 Patient.model_rebuild()
 PatientCreate.model_rebuild()

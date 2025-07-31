@@ -6,23 +6,18 @@ from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func, UniqueConstraint
 from sqlalchemy import Column, ForeignKey, Integer
-import enum
 from sqlalchemy.orm import Mapped # 1. Mapped 타입을 임포트합니다.
 
 if TYPE_CHECKING:
     from .patients import Patient
     from .doctors import Doctor
+    from .enums import ConnectionStatusEnum
 
-class ConnectionStatus(str, enum.Enum):
-    PENDING = "pending"
-    APPROVED = "approved"
-    REJECTED = "rejected"
-    TERMINATED = "terminated"
 
 class PatientDoctorAccessBase(SQLModel):
     patient_id: int
     doctor_id: int
-    status: ConnectionStatus = Field(default=ConnectionStatus.PENDING)
+    status: "ConnectionStatusEnum" = Field(default="ConnectionStatusEnum".PENDING)
 
 class PatientDoctorAccess(PatientDoctorAccessBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -49,4 +44,4 @@ class PatientDoctorAccessRead(PatientDoctorAccessBase):
     model_config = {"from_attributes": True}
 
 class PatientDoctorAccessUpdate(SQLModel):
-    status: ConnectionStatus
+    status: "ConnectionStatusEnum"

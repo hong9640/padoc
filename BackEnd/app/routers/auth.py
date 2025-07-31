@@ -3,12 +3,12 @@
 
 from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from pydantic import BaseModel
 from typing import Optional
 
 from ..services import auth_service
 from ..models import PatientCreate, PatientRead, DoctorRead, DoctorCreate
-from app.models.accounts import User_Role
+from app.schemas.auth import PatientSignup, DoctorSignup
+from app.schemas.base import SuccessResponse, ErrorResponse
 from ..db import get_session
 from app.schemas import auth
 
@@ -41,25 +41,32 @@ from app.schemas import auth
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/patients", response_model=PatientRead, status_code=status.HTTP_201_CREATED)
-async def signup_patient(payload: PatientCreate, db: AsyncSession = Depends(get_session)):
+@router.post("/patients", response_model=SuccessResponse, status_code=status.HTTP_201_CREATED)
+async def signup_patient(payload: PatientSignup, db: AsyncSession = Depends(get_session)):
     """
     환자 회원가입 (Patient Signup)
     """
-    await auth_service.check_id_duplication(db, login_id=payload.login_id)
-    new_user = await auth_service.register_patient(db=db, user_data=payload)
-    return new_user
+    if await auth_service.is_id_duplicate(db, login_id=payload.login_id):
+        await auth_service.register_patient(db=db, patient_data=payload)
+    else:
+        # 중복 예외처리 확인 필요
+        pass
 
-@router.post("/doctors", response_model=DoctorRead, status_code=status.HTTP_201_CREATED)
-async def signup_doctor(payload: DoctorCreate, db: AsyncSession = Depends(get_session)):
+    return SuccessResponse(message="환자 회원가입이 성공적으로 완료되었습니다.")
+
+@router.post("/doctors", response_model=SuccessResponse, status_code=status.HTTP_201_CREATED)
+async def signup_doctor(payload: DoctorSignup, db: AsyncSession = Depends(get_session)):
     """
     의사 회원가입 (Doctor Signup)
     """
-    await auth_service.check_id_duplication(db, login_id=payload.login_id)
-    new_doctor = await auth_service.register_doctor(db=db, doctor_data=payload)
-    return new_doctor
+    if await auth_service.is_id_duplicate(db, login_id=payload.login_id):
+        await auth_service.register_doctor(db=db, doctor_data=payload)
+    else:
+        # 중복 예외처리 확인 필요
+        pass
+    return SuccessResponse(message="의사 회원가입이 성공적으로 완료되었습니다.")
 
-@router.post("/sessions", response_model=auth.Token)
+@router.post("/sessions", response_model=auth.LoginResponse, status_code=status.HTTP_200_OK)
 async def login_for_access_token(payload: auth.LoginRequest, db: AsyncSession = Depends(get_session)):
     """
     사용자 로그인 (환자/의사) 및 JWT 토큰 발급
@@ -68,7 +75,6 @@ async def login_for_access_token(payload: auth.LoginRequest, db: AsyncSession = 
         db,
         login_id=payload.login_id,
         password=payload.password,
-        # role=payload.role
     )
     if not authenticated_entity:
         raise HTTPException(
@@ -77,13 +83,12 @@ async def login_for_access_token(payload: auth.LoginRequest, db: AsyncSession = 
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    data_to_encode = {
-    # sub: 사용자를 고유하게 식별하는 값 (DB의 PK인 id를 문자열로 변환하여 사용)
-    "sub": str(authenticated_entity.id),
-    # role: 사용자가 보낸 payload가 아닌, DB에서 확인된 실제 역할 정보 사용
-    # "role": authenticated_entity.role.value
-    }
-    access_token = auth_service.create_access_token(data=data_to_encode)
+    # Pydantic 모델을 사용하여 토큰 페이로드를 명확하게 정의
+    token_payload = auth.TokenPayload(
+        sub=str(authenticated_entity.id),
+        role=authenticated_entity.role.value
+    )
+    access_token = auth_service.create_access_token(data=token_payload.model_dump())
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.delete("/sessions", status_code=status.HTTP_204_NO_CONTENT)
@@ -96,7 +101,7 @@ async def logout_user():
 
 @router.post("/check-duplicate-id", status_code=status.HTTP_200_OK)
 async def check_id_duplication_endpoint(
-    payload: CheckIdDuplicateRequest, 
+    payload: auth.CheckDuplicateIdRequest, 
     db: AsyncSession = Depends(get_session)
 ):
     """
@@ -109,7 +114,7 @@ async def check_id_duplication_endpoint(
 
 @router.post("/verify-password", status_code=status.HTTP_200_OK)
 async def verify_password_endpoint(
-    payload: VerifyPasswordRequest,
+    payload: auth.VerifyPasswordRequest,
     db: AsyncSession = Depends(get_session),
     current_entity_info: dict = Depends(auth_service.get_current_active_entity_info)
 ):
@@ -136,7 +141,7 @@ async def verify_password_endpoint(
 
 @router.post("/verify-doctor-license", status_code=status.HTTP_200_OK)
 async def verify_and_update_doctor_license(
-    payload: DoctorLicenseCheckRequest,
+    payload: auth.DoctorLicenseCheckRequest,
     db: AsyncSession = Depends(get_session)
 ):
     """

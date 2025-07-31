@@ -2,7 +2,7 @@
 
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
-import enum
+
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy import func
 from sqlalchemy.orm import Mapped
@@ -11,12 +11,7 @@ from sqlalchemy.orm import Mapped
 if TYPE_CHECKING:
     from .doctors import Doctor
     from .patients import Patient
-
-# Role 필드를 Enum으로 정의하여 실수를 방지하고 코드 가독성을 높입니다.
-class User_Role(str, enum.Enum):
-    DOCTOR = "doctor"
-    PATIENT = "patient"
-    ADMIN = "admin"
+    from .enums import UserRoleEnum
 
 # 공통 필드를 정의하는 AccountBase 모델입니다.
 class AccountBase(SQLModel):
@@ -24,7 +19,7 @@ class AccountBase(SQLModel):
     full_name: Optional[str] = Field(max_length=255, default=None)
     email: Optional[str] = Field(max_length=255, default=None, index=True)
     phone_number: Optional[str] = Field(max_length=20, default=None)
-    role: User_Role = Field(max_length=20)
+    role: "UserRoleEnum" = Field(max_length=20)
 
 
 # 데이터베이스 테이블과 직접 매핑되는 Account 모델입니다.

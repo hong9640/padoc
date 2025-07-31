@@ -1,7 +1,7 @@
 # app/services/auth_service.py
 # 개별 모델 파일에서 필요한 테이블 모델과 스키마를 직접 불러옵니다.
 
-import os, enum
+import os
 from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, Depends, status
 from jose import jwt, JWTError
@@ -16,16 +16,14 @@ from sqlmodel import select
 from sqlalchemy.orm import selectinload
 from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
 from ..db import get_session
+from app.models import UserRoleEnum
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY: raise ValueError("SECRET_KEY not set")
 ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30 # 토큰 만료 시간 (예: 30분)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-class Role(str, enum.Enum):
-    PATIENT = "patient"
-    DOCTOR = "doctor"
 
 def get_password_hash(password: str) -> str:
     """
@@ -39,7 +37,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
     return pwd_context.verify(plain_password, hashed_password)
 
-async def check_id_duplication(db: AsyncSession, login_id: str):
+async def is_id_duplicate(db: AsyncSession, login_id: str) -> bool:
     """
     모든 사용자를 대상으로 로그인 ID의 중복 여부를 확인합니다.
     """
@@ -47,29 +45,28 @@ async def check_id_duplication(db: AsyncSession, login_id: str):
     statement = select(Account).where(Account.login_id == login_id)
     existing_account = (await db.execute(statement)).scalars().first()
 
-    # 2. 만약 사용자가 존재한다면, 409 Conflict 오류를 발생시킵니다.
+    # 2. 만약 사용자가 존재한다면, True를 반환합니다.
     if existing_account:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="이미 등록된 ID입니다.",
-        )
+        return True
+    else:
+        return False
 
-async def register_patient(db: AsyncSession, user_data: PatientCreate) -> PatientRead:
+async def register_patient(db: AsyncSession, patient_data: PatientCreate) -> PatientRead:
     # 1. Account 객체 생성
     new_account = Account(
-        login_id=user_data.login_id,
-        password=get_password_hash(user_data.password),
-        full_name=user_data.full_name,
-        email=user_data.email,
-        phone_number=user_data.phone_number,
+        login_id=patient_data.login_id,
+        password=get_password_hash(patient_data.password),
+        full_name=patient_data.full_name,
+        email=patient_data.email,
+        phone_number=patient_data.phone_number,
         role="patient"  # User_Role.PATIENT 사용을 권장
     )
 
     # 2. Patient 객체 생성 및 Account와 연결
     new_patient = Patient(
-        address=user_data.address,
-        gender=user_data.gender,
-        age=user_data.age,
+        address=patient_data.address,
+        gender=patient_data.gender,
+        age=patient_data.age,
         account=new_account
     )
     
@@ -141,12 +138,14 @@ async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> Doctor
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     """
-    JWT 액세스 토큰을 생성합니다. (만료 시간 없음)
-    경고: 토큰 만료 시간을 지정하지 않으면 보안에 심각한 취약점이 발생할 수 있습니다.
-    팀 결정에 따라 'exp' 클레임을 추가하지 않습니다.
+    JWT 액세스 토큰을 생성합니다.
     """
     to_encode = data.copy()
-    # 팀 결정에 따라 'exp' (expiration time) 클레임을 추가하지 않음
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire, "iat": datetime.now(timezone.utc)})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
@@ -159,6 +158,7 @@ async def authenticate_user(db: AsyncSession, login_id: str, password: str) -> A
     statement = select(Account).where(Account.login_id == login_id)
     result = await db.execute(statement)
     account = result.scalars().first()
+
 
     # 2. 사용자가 없거나, 비밀번호가 틀리거나, 역할(role)이 다르면 실패 처리
     if not account:
@@ -190,7 +190,7 @@ async def get_current_user(db: AsyncSession = Depends(get_session), token: str =
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
         user_role: str = payload.get("role")
-        if user_id is None or user_role != Role.USER:
+        if user_id is None or user_role != UserRoleEnum.USER:
             raise credentials_exception
     except JWTError:
         raise credentials_exception
@@ -212,7 +212,7 @@ async def get_current_doctor(db: AsyncSession = Depends(get_session), token: str
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         doctor_login_id: str = payload.get("sub")
         user_role: str = payload.get("role")
-        if doctor_login_id is None or user_role != Role.DOCTOR:
+        if doctor_login_id is None or user_role != UserRoleEnum.DOCTOR:
             raise credentials_exception
     except JWTError:
         raise credentials_exception
@@ -261,9 +261,9 @@ async def get_current_active_entity_info(
 
     # Account의 role에 따라 실제 엔티티(Patient 또는 Doctor)를 결정합니다.
     entity = None
-    if account.role == Role.PATIENT:
+    if account.role == UserRoleEnum.PATIENT:
         entity = account.patient
-    elif account.role == Role.DOCTOR:
+    elif account.role == UserRoleEnum.DOCTOR:
         entity = account.doctor
 
     if entity is None:

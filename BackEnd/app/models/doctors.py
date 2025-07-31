@@ -5,24 +5,21 @@ from sqlmodel import Field, Relationship, SQLModel
 import enum
 from sqlalchemy import Column, Integer, ForeignKey
 from sqlalchemy.orm import Mapped
-# 순환 참조 방지를 위해 TYPE_CHECKING 블록 내에서 모델 임포트
+
 if TYPE_CHECKING:
     from .accounts import Account
     from .patient_doctor_access import PatientDoctorAccess
     from .doctor_notes import DoctorNote
     from .doctor_patient_view_settings import DoctorPatientViewSetting
+    from .enums import GenderEnum
 
-class Gender(str, enum.Enum):
-    MALE = "male"
-    FEMALE = "female"
-    OTHER = "other"
 
 # 의사 고유 정보만 포함하는 DoctorBase 모델
 class DoctorBase(SQLModel):
     valid_license_id: str = Field(max_length=255, unique=True)
     is_verified: bool = Field(default=False, nullable=False)
     address: Optional[str] = Field(default=None, max_length=500)
-    gender: Optional[Gender] = Field(default=None)
+    gender: Optional["GenderEnum"] = Field(default=None)
     age: Optional[int] = Field(default=None)
 
 # 데이터베이스 테이블과 매핑되는 Doctor 모델
@@ -56,7 +53,7 @@ class DoctorCreate(SQLModel):
     is_verified: bool 
     valid_license_id: str
     address: Optional[str] = None
-    gender: Optional[Gender] = None
+    gender: Optional["GenderEnum"] = None
     age: Optional[int] = None
 
 # API에서 의사 정보를 반환할 때 사용할 모델
@@ -78,5 +75,5 @@ class DoctorUpdate(SQLModel):
     password: Optional[str] = None # 비밀번호 변경 시 사용
     
     address: Optional[str] = None
-    gender: Optional[Gender] = None
+    gender: Optional["GenderEnum"] = None
     age: Optional[int] = None

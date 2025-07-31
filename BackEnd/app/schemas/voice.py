@@ -1,15 +1,8 @@
 # app/schemas/base.py
 from datetime import date, datetime
-from enum import Enum
 from typing import Any, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
-
-class RecordingTypeEnum(str, Enum):
-    none = "None"
-    voice_a = "voice_a"
-    voice_sentence = "voice_sentence"
-
 
 class JitterMetrics(BaseModel):
     local: float
@@ -69,12 +62,6 @@ class ScreeningRequest(BaseModel):
 
 class BasicTrainingRequest(BaseModel):
     file: bytes
-
-class AdvTrainingProgressEnum(str, Enum):
-    level1 = "level 1"
-    level2 = "level 2"
-    level3 = "level 3"
-    level4 = "level 4"
 
 class AdvTrainingInformation(BaseModel):
     """심화 훈련 결과 정보"""

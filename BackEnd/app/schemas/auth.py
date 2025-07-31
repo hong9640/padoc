@@ -1,26 +1,23 @@
 # app/schemas/auth.py
-from enum import Enum
 from typing import List, Optional
-
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.models.enums import UserRoleEnum, GenderEnum
 
-class RoleEnum(str, Enum):
-    patient = "patient"
-    doctor = "doctor"
-    admin = "admin"
-
-
-class GenderEnum(str, Enum):
-    male = "male"
-    female = "female"
-    other = "other"
 
 # --- 인증 토큰 ---
+
 class Token(BaseModel):
     """로그인 성공 시 반환할 JWT 토큰 정보를 담는 스키마."""
     access_token: str
     token_type: str = "bearer"
+
+class TokenPayload(BaseModel):
+    """JWT 토큰에 담길 데이터 (페이로드)"""
+    sub: str  # 토큰 주체 (사용자 ID)
+    role: UserRoleEnum # 사용자 역할
+    # exp: Optional[int] = None # 만료 시간 (보안을 위해 추가하는 것을 강력히 권장)
+
 
 # --- 기본 프로필 ---
 class AccountProfile(BaseModel):
@@ -30,13 +27,13 @@ class AccountProfile(BaseModel):
     full_name: str
     email: Optional[EmailStr] = None
     phone_number: Optional[str] = None
-    role: RoleEnum
+    role: UserRoleEnum
 
 
 class PatientProfile(AccountProfile):
     """환자/보호자 프로필 정보 (공통 정보 상속)"""
 
-    role: RoleEnum = Field(RoleEnum.patient, frozen=True)
+    role: UserRoleEnum = Field(UserRoleEnum.patient, frozen=True)
     address: Optional[str] = None
     gender: Optional[GenderEnum] = None
     age: Optional[int] = None
@@ -45,7 +42,7 @@ class PatientProfile(AccountProfile):
 class DoctorProfile(AccountProfile):
     """의사 프로필 정보 (공통 정보 상속)"""
 
-    role: RoleEnum = Field(RoleEnum.doctor, frozen=True)
+    role: UserRoleEnum = Field(UserRoleEnum.doctor, frozen=True)
     address: Optional[str] = None
     gender: Optional[GenderEnum] = None
     age: Optional[int] = None
@@ -78,7 +75,7 @@ class LoginResponse(BaseModel):
     """로그인 응답"""
 
     access_token: str
-    role: RoleEnum
+    role: UserRoleEnum
     account_id: int
 
 
@@ -127,4 +124,3 @@ class PatientList(BaseModel):
 
 class DoctorList(BaseModel):
     doctors: List[DoctorWithAccountId]
-

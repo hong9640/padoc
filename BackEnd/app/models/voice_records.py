@@ -5,21 +5,14 @@ from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy.orm import Mapped
 from sqlalchemy import Column, Integer, ForeignKey
-import enum
 
 # --- 순환 참조 방지를 위한 타입 체킹 ---
 if TYPE_CHECKING:
     from .patients import Patient
     from .a_features import AFeature, AFeatureRead
     from .sentence_features import SentenceFeature, SentenceFeatureRead
+    from .enums import RecordingTypeEnum
 
-# --- Enums ---
-# DBML과 일치하도록 Enum 이름과 멤버를 수정합니다.
-class recording_type(str, enum.Enum):
-    """음성 녹음의 종류"""
-    None_ = "None"  # 'None'은 Python 예약어이므로 'None_'으로 사용
-    voice_a = "voice_a"
-    voice_sentence = "voice_sentence"
 
 # =================================================================
 # 1. Voice Record (음성 녹음 원본 정보 - 부모 테이블)
@@ -38,7 +31,7 @@ class VoiceRecordBase(SQLModel):
     )
     
     file_path: str = Field(max_length=255)
-    type: recording_type = Field(default=recording_type.None_)
+    type: "RecordingTypeEnum" = Field(default="RecordingTypeEnum".None_)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class VoiceRecord(VoiceRecordBase, table=True):
@@ -76,7 +69,7 @@ class VoiceRecordCreate(SQLModel):
     """VoiceRecord 생성용 스키마"""
     patient_id: int
     file_path: str
-    type: recording_type
+    type: "RecordingTypeEnum"
     related_voice_record_id: Optional[int] = None
 
 class VoiceRecordRead(VoiceRecordBase):
@@ -85,5 +78,5 @@ class VoiceRecordRead(VoiceRecordBase):
 
 class VoiceRecordUpdate(SQLModel):
     """VoiceRecord 업데이트용 스키마"""
-    type: Optional[recording_type] = None
+    type: Optional["RecordingTypeEnum"] = None
 
