@@ -1,24 +1,25 @@
+# app/routers/users/profile.py
+from datetime import datetime
 from typing import Union
+
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, EmailStr
-from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-from ..db import get_session
-from app.models.enums import UserRoleEnum
-from app.schemas.profile import PatientWithAccountId, DoctorWithAccountId, UpdateProfileRequest
+
+from app.db import get_session
 from app.schemas.base import ErrorResponse
-from datetime import datetime
-from app.services import users_service, auth_service
+from app.schemas.profile import (DoctorWithAccountId, PatientWithAccountId,
+                                 UpdateProfileRequest)
+from app.services import auth_service
 from app.services.users_service import profile_service
 
 router = APIRouter(
-    prefix="/users",
-    tags=["users"],
+    prefix="/profile",
+    tags=["profile"],
 )
 
 @router.get(
-    "/profile",
+    "/",
     response_model=Union[PatientWithAccountId, DoctorWithAccountId],
     status_code=status.HTTP_200_OK,
     # API 문서에 커스텀 에러 응답을 명시합니다.
@@ -54,7 +55,7 @@ async def get_my_profile(
 
 
 @router.put(
-    "/profile",
+    "/",
     response_model=Union[PatientWithAccountId, DoctorWithAccountId],
     summary="내 프로필 정보 수정",
     responses={
@@ -92,23 +93,3 @@ async def update_my_profile(
         )
         
     return updated_profile
-
-
-@router.get("/patients", summary="(의사용) 연결된 환자 목록 조회")
-async def get_connected_patients(current_user: dict = Depends(lambda: {})):
-    """의사가 자신과 연결이 승인된 환자 목록 전체를 조회합니다."""
-    # TODO: 의사와 연결된 환자 목록 조회 로직
-    return [
-        {"patient_id": 1, "full_name": "김환자", "last_visit": "2024-05-10"},
-        {"patient_id": 2, "full_name": "이보호", "last_visit": "2024-05-12"},
-    ]
-
-
-@router.get("/doctors", summary="(환자용) 연결된 의사 목록 조회")
-async def get_connected_doctors(current_user: dict = Depends(lambda: {})):
-    """환자가 자신과 연결된 의사 목록을 조회합니다."""
-    # TODO: 환자와 연결된 의사 목록 조회 로직 구현
-    return [
-        {"doctor_id": 101, "full_name": "김의사", "hospital": "서울대병원"},
-        {"doctor_id": 102, "full_name": "박의사", "hospital": "연세세브란스병원"},
-    ]
