@@ -15,7 +15,7 @@ export default function Text({
   color = 'black',
   textAlign = 'start',
   fontSize = '1rem',
-  fontFamily = 'ariel',
+  fontFamily = 'Arial',
   fontStyle = 'normal',
   children = 'text area'
 }: TextProps) {
