@@ -16,6 +16,7 @@ from app.db import get_session
 from app.schemas.profile import UpdateProfileRequest
 from app.models.enums import UserRoleEnum
 from sqlalchemy.exc import IntegrityError
+from app.schemas.profile import PatientWithAccountId, DoctorWithAccountId
 
 async def get_profile(
     entity_object: Optional[Union[Patient, Doctor]]

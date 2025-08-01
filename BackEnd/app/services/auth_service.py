@@ -3,23 +3,22 @@
 
 import os
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Union
-
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+from fastapi import HTTPException, Depends, status
+from jose import jwt, JWTError
 from passlib.context import CryptContext
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 from sqlmodel import select
-
-from app.db import get_session
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Optional, Union
 from app.models.accounts import Account
-from app.models.doctors import Doctor, DoctorCreate, DoctorRead
-from app.models.enums import UserRoleEnum
 from app.models.patients import Patient, PatientCreate, PatientRead
+from app.models.doctors import Doctor, DoctorCreate, DoctorRead
+from sqlmodel import select
+from sqlalchemy.orm import selectinload
+from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
+from ..db import get_session
 from app.schemas.profile import UpdateProfileRequest
+from app.models.enums import UserRoleEnum
+from sqlalchemy.exc import IntegrityError
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY: raise ValueError("SECRET_KEY not set")
@@ -184,6 +183,8 @@ async def authenticate_user(db: AsyncSession, login_id: str, password: str) -> A
 
 # --- JWT 토큰 기반 인증 및 권한 확인을 위한 함수들 ---
 
+from fastapi.security import OAuth2PasswordBearer
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/sessions")
 
 # get_current_user 및 get_current_doctor 함수는 이전과 동일하게 유지됩니다.
@@ -238,50 +239,44 @@ async def get_current_active_entity_info(
     db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)
 ) -> dict:
     """
-    JWT 토큰을 검증하여 현재 로그인된 사용자의 상세 정보(Patient/Doctor 객체)를 반환합니다.
+    현재 활성화된 사용자의 ID와 엔티티 객체(Patient 또는 Doctor)를 반환합니다.
+    JWT 토큰을 디코딩하고 DB에서 해당 주체의 정보를 조회합니다.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="자격 증명을 확인할 수 없습니다.",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    
     try:
-        # 1. 토큰을 디코딩하고 사용자 ID (sub)를 추출합니다.
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        account_id = int(payload.get("sub"))
+        # 토큰에서 account_id를 가져와 숫자로 변환합니다.
+        account_id: int = int(payload.get("sub")) 
+        role: str = payload.get("role")     
     except (JWTError, ValueError, TypeError, KeyError):
-        # 토큰이 유효하지 않으면 401 에러를 발생시킵니다.
         raise credentials_exception
 
-    # 2. DB에서 account_id로 Account 객체를 조회합니다.
-    #    selectinload를 사용하여 연관된 Patient/Doctor 정보를 한 번의 추가 쿼리로 미리 로드합니다.
-    statement = (
-        select(Account)
-        .where(Account.id == account_id)
-        .options(selectinload(Account.patient), selectinload(Account.doctor))
-    )
-    account = (await db.execute(statement)).scalars().first()
+    if role == UserRoleEnum.PATIENT:
+        statement = (
+            select(Patient)
+            .where(Patient.account_id == account_id)
+            .options(selectinload(Patient.account))
+        )
+    elif role == UserRoleEnum.DOCTOR:
+        statement = (
+            select(Doctor)
+            .where(Doctor.account_id == account_id)
+            .options(selectinload(Doctor.account))
+        )
+    else:
+        raise credentials_exception
     
-    # DB에 해당 계정이 없으면 401 에러를 발생시킵니다.
-    if account is None:
-        raise credentials_exception
-
-    # 3. Account의 역할(role)에 따라 실제 프로필 객체(entity)를 할당합니다.
-    entity = None
-    if account.role == UserRoleEnum.PATIENT:
-        entity = account.patient
-    elif account.role == UserRoleEnum.DOCTOR:
-        entity = account.doctor
-
-    # 4. [가장 중요한 예외 처리]
-    # Account 정보는 있지만, 연결된 Patient/Doctor 정보가 없는 데이터 불일치 상황을 방지합니다.
-    # 이 코드가 없으면 라우터에서 404 에러가 발생합니다.
+    entity = (await db.execute(statement)).scalars().first()
+    
     if entity is None:
         raise credentials_exception
     
-    # 5. 모든 검증을 통과하면, 라우터에서 사용할 수 있도록 id와 프로필 객체를 반환합니다.
-    return {"id": account.id, "entity_object": entity}
+    # 요청대로 role은 반환값에서 제외합니다.
+    return {"id": entity.account_id, "entity_object": entity}
 
 async def verify_password_for_entity(db: AsyncSession, entity_id: int, password: str) -> bool:
     """
