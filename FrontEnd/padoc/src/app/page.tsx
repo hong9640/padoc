@@ -40,7 +40,7 @@ export default function Home() {
       </div>
       <RecordButton />
       <div>
-        <WaveformVisualizer isRecording={false}/>
+        <WaveformVisualizer isRecording={true}/>
         <WaveformVisualizer isRecording={false}/>
       </div>
       <Container backgroundColor="gray">
