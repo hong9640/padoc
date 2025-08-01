@@ -945,6 +945,23 @@
             }
           }
         }
+      },
+      "ListResponse": {
+        "description": "리스트 요청에서 대한 리스트 응답 데이터입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DoctorList"
+                },
+                {
+                  "$ref": "#/components/schemas/PatientList"
+                }
+              ]
+            }
+          }
+        }
       }
     },
     "requestBodies": {
@@ -1549,13 +1566,13 @@
         }
       }
     },
-    "/users/connections/patients": {
+    "/users/connections": {
       "get": {
         "tags": [
           "사용자 - 연결 관리"
         ],
-        "summary": "(의사용) 연결된 환자 목록 조회",
-        "description": "의사가 자신과 연결이 승인된 환자 목록 전체를 조회합니다.",
+        "summary": "연결된 사용자 및 연결 대기 중인 사용자 목록 조회",
+        "description": "자신과 연결이 승인된 사용자 및 대기 중인 사용자 목록 전체를 조회합니다.",
         "security": [
           {
             "bearerAuth": []
@@ -1563,29 +1580,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/PatientListResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          }
-        }
-      }
-    },
-    "/users/connections/doctors": {
-      "get": {
-        "tags": [
-          "사용자 - 연결 관리"
-        ],
-        "summary": "(환자용) 연결된 의사 목록 조회",
-        "description": "환자가 자신과 연결된 의사 목록을 조회합니다.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/DoctorListResponse"
+            "$ref": "#/components/responses/ListResponse"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -1616,26 +1611,6 @@
             "$ref": "#/components/responses/Error"
           },
           "404": {
-            "$ref": "#/components/responses/Error"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "사용자 - 연결 관리"
-        ],
-        "summary": "(환자용) 받은 데이터 열람 요청 목록 조회",
-        "description": "환자에게 온 승인/거절하지 않은 데이터 열람 요청 목록을 조회합니다.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/DoctorListResponse"
-          },
-          "401": {
             "$ref": "#/components/responses/Error"
           }
         }
