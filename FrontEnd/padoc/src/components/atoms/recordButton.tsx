@@ -15,17 +15,17 @@ export default function RecordButton() {
       onClick={handleClick}
       style={{
         width: '140px',
-        height: '50px',
+        height: '140px',
         backgroundColor: isRecording ? '#d93025' : '#113172',
         color: 'white',
         fontSize: '1rem',
-        borderRadius: '8px',
-        border: 'none',
+        borderRadius: '100%',
+        border: 'solid white 2px',
         cursor: 'pointer',
         transition: 'all 0.2s'
       }}
     >
-      {isRecording ? '🔴 녹음 중' : '🎙️ 녹음 시작'}
+      {isRecording ? '🔴 Recording' : '🎙️ Click to Record'}
     </button>
   );
 }
