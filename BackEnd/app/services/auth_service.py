@@ -239,26 +239,24 @@ async def get_current_active_entity_info(
     db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)
 ) -> dict:
     """
-    현재 활성화된 사용자의 ID와 엔티티 객체(Patient 또는 Doctor)를 반환합니다.
-    JWT 토큰을 디코딩하고 DB에서 해당 주체의 정보를 조회합니다.
+    JWT 토큰을 검증하여 현재 로그인된 사용자의 상세 정보(Patient/Doctor 객체)를 반환합니다.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="자격 증명을 확인할 수 없습니다.",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    
     try:
+        # 1. 토큰을 디코딩하고 사용자 ID (sub)를 추출합니다.
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        # 토큰에서 account_id를 가져와 숫자로 변환합니다.
-        account_id: int = int(payload.get("sub"))
-        if account_id is None:
-            raise credentials_exception
-            
+        account_id = int(payload.get("sub"))
     except (JWTError, ValueError, TypeError, KeyError):
+        # 토큰이 유효하지 않으면 401 에러를 발생시킵니다.
         raise credentials_exception
 
-    # DB에서 account_id로 Account 객체를 먼저 조회합니다.
-    # Patient/Doctor 정보를 함께 로드하기 위해 options를 사용합니다.
+    # 2. DB에서 account_id로 Account 객체를 조회합니다.
+    #    selectinload를 사용하여 연관된 Patient/Doctor 정보를 한 번의 추가 쿼리로 미리 로드합니다.
     statement = (
         select(Account)
         .where(Account.id == account_id)
@@ -266,21 +264,24 @@ async def get_current_active_entity_info(
     )
     account = (await db.execute(statement)).scalars().first()
     
+    # DB에 해당 계정이 없으면 401 에러를 발생시킵니다.
     if account is None:
         raise credentials_exception
 
-    # Account의 role에 따라 실제 엔티티(Patient 또는 Doctor)를 결정합니다.
+    # 3. Account의 역할(role)에 따라 실제 프로필 객체(entity)를 할당합니다.
     entity = None
     if account.role == UserRoleEnum.PATIENT:
         entity = account.patient
     elif account.role == UserRoleEnum.DOCTOR:
         entity = account.doctor
 
+    # 4. [가장 중요한 예외 처리]
+    # Account 정보는 있지만, 연결된 Patient/Doctor 정보가 없는 데이터 불일치 상황을 방지합니다.
+    # 이 코드가 없으면 라우터에서 404 에러가 발생합니다.
     if entity is None:
-        # Account는 있지만 Patient/Doctor 정보가 없는 비정상적인 경우
         raise credentials_exception
     
-    # 요청대로 role은 반환값에서 제외합니다.
+    # 5. 모든 검증을 통과하면, 라우터에서 사용할 수 있도록 id와 프로필 객체를 반환합니다.
     return {"id": account.id, "entity_object": entity}
 
 async def verify_password_for_entity(db: AsyncSession, entity_id: int, password: str) -> bool:
@@ -321,50 +322,3 @@ async def request_license_verification(db: AsyncSession, valid_license_id: str) 
     
     # 4. 성공적으로 처리되었음을 알리기 위해 True를 반환합니다.
     return True
-
-async def get_profile(
-    entity_object: Optional[Union[Patient, Doctor]]
-) -> Optional[Union[Patient, Doctor]]:
-    """
-    인증 과정에서 조회된 사용자 프로필 객체를 반환합니다.
-    만약 객체가 없다면 None을 반환합니다.
-    """
-    # 서비스는 전달받은 객체의 유효성만 확인하고 그대로 반환합니다.
-    if not entity_object:
-        return None
-    return entity_object
-
-async def update_profile(
-    db: AsyncSession,
-    entity_object: Union[Patient, Doctor],
-    update_data: UpdateProfileRequest
-) -> Optional[Union[Patient, Doctor]]:
-    """
-    사용자의 프로필 정보를 수정하고, 성공 시 업데이트된 객체를, 실패 시 None을 반환합니다.
-    """
-    # 1. entity_object에 연결된 Account 객체를 가져옵니다.
-    account = entity_object.account
-    if not account:
-        # 계정 정보를 찾을 수 없으면 None을 반환하여 실패를 알립니다.
-        return None
-
-    # 2. 업데이트할 데이터를 사전(dict) 형태로 변환합니다.
-    update_dict = update_data.model_dump(exclude_unset=True)
-
-    # 3. 공통 정보(Account)와 역할별 정보(Patient/Doctor)를 순회하며 업데이트합니다.
-    for key, value in update_dict.items():
-        if hasattr(account, key):
-            setattr(account, key, value)
-        elif hasattr(entity_object, key):
-            setattr(entity_object, key, value)
-
-    # 4. 변경된 내용을 세션에 추가하고 DB에 커밋합니다.
-    db.add(account)
-    db.add(entity_object)
-    await db.commit()
-
-    # 5. DB의 최신 정보로 객체를 갱신합니다.
-    await db.refresh(account)
-    await db.refresh(entity_object)
-
-    return entity_object

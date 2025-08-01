@@ -4,12 +4,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-from db import get_session
+from ..db import get_session
 from app.models.enums import UserRoleEnum
 from app.schemas.profile import PatientWithAccountId, DoctorWithAccountId, UpdateProfileRequest
 from app.schemas.base import ErrorResponse
 from datetime import datetime
 from app.services import users_service, auth_service
+from app.services.users_service import profile_service
 
 router = APIRouter(
     prefix="/users",
@@ -19,7 +20,7 @@ router = APIRouter(
 @router.get(
     "/profile",
     response_model=Union[PatientWithAccountId, DoctorWithAccountId],
-    summary="내 프로필 정보 조회",
+    status_code=status.HTTP_200_OK,
     # API 문서에 커스텀 에러 응답을 명시합니다.
     responses={
         404: {"model": ErrorResponse, "description": "사용자를 찾을 수 없음"}
@@ -34,7 +35,7 @@ async def get_my_profile(
     entity_object = current_user_data.get("entity_object")
     
     # 서비스 호출
-    profile = await users_service.get_profile(entity_object=entity_object)
+    profile = await profile_service.get_profile(entity_object=entity_object)
 
     # 라우터에서 결과 확인 및 에러 처리
     if not profile:
@@ -46,7 +47,7 @@ async def get_my_profile(
         )
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
-            content=error_content.model_dump()
+            content=error_content.model_dump(mode='json')
         )
     
     return profile
@@ -71,7 +72,7 @@ async def update_my_profile(
     entity_object = current_user_data.get("entity_object")
     
     # 서비스 호출
-    updated_profile = await users_service.update_profile(
+    updated_profile = await profile_service.update_profile(
         db=db,
         entity_object=entity_object,
         update_data=payload
@@ -87,7 +88,7 @@ async def update_my_profile(
         )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=error_content.model_dump()
+            content=error_content.model_dump(mode='json')
         )
         
     return updated_profile
