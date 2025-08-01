@@ -3,6 +3,7 @@ from datetime import date, datetime
 from typing import Any, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
+from app.models.enums import RecordingTypeEnum, AdvTrainingProgressEnum
 
 class JitterMetrics(BaseModel):
     local: float

@@ -4,41 +4,12 @@
 from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.responses import JSONResponse
-from typing import Optional
 from ..services import auth_service
-from ..models import PatientCreate, PatientRead, DoctorRead, DoctorCreate
 from app.schemas.auth import PatientSignup, DoctorSignup
 from app.schemas.base import SuccessResponse, ErrorResponse
 from ..db import get_session
 from app.schemas import auth
 from datetime import datetime
-
-# --- API 요청/응답 데이터 유효성 검사용 Pydantic 스키마 정의 ---
-# 이 스키마들은 데이터베이스 모델이 아닌, API 통신을 위한 데이터 형식을 정의하고 유효성을 검사합니다.
-
-# class LoginRequest(BaseModel):
-#     """로그인 요청 시 사용자의 ID, 비밀번호, 역할을 받는 스키마."""
-#     login_id: str
-#     password: str
-#     # role: User_Role
-
-
-# class Token(BaseModel):
-#     """로그인 성공 시 반환할 JWT 토큰 정보를 담는 스키마."""
-#     access_token: str
-#     token_type: str = "bearer"
-
-# class CheckIdDuplicateRequest(BaseModel):
-#     """아이디 중복 확인 요청 시 ID와 역할을 받는 스키마."""
-#     login_id: str
-    
-
-# class VerifyPasswordRequest(BaseModel):
-#     """비밀번호 재확인 요청 시 비밀번호를 받는 스키마."""
-#     password: str
-
-# class DoctorLicenseCheckRequest(BaseModel):
-#     valid_license_id: str
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
