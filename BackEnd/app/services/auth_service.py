@@ -3,22 +3,23 @@
 
 import os
 from datetime import datetime, timedelta, timezone
-from fastapi import HTTPException, Depends, status
-from jose import jwt, JWTError
-from passlib.context import CryptContext
-from sqlmodel import select
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional, Union
-from app.models.accounts import Account
-from app.models.patients import Patient, PatientCreate, PatientRead
-from app.models.doctors import Doctor, DoctorCreate, DoctorRead
-from sqlmodel import select
-from sqlalchemy.orm import selectinload
-from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
-from ..db import get_session
-from app.schemas.profile import UpdateProfileRequest
-from app.models.enums import UserRoleEnum
+
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from passlib.context import CryptContext
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from sqlmodel import select
+
+from app.db import get_session
+from app.models.accounts import Account
+from app.models.doctors import Doctor, DoctorCreate, DoctorRead
+from app.models.enums import UserRoleEnum
+from app.models.patients import Patient, PatientCreate, PatientRead
+from app.schemas.profile import UpdateProfileRequest
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY: raise ValueError("SECRET_KEY not set")
@@ -182,8 +183,6 @@ async def authenticate_user(db: AsyncSession, login_id: str, password: str) -> A
     return account
 
 # --- JWT 토큰 기반 인증 및 권한 확인을 위한 함수들 ---
-
-from fastapi.security import OAuth2PasswordBearer
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/sessions")
 
