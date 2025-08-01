@@ -110,6 +110,7 @@ async def login_for_access_token(payload: auth.LoginRequest, db: AsyncSession = 
         password=payload.password,
     )
     if not authenticated_entity:
+        # TODO: 에러 응답 형식에 맞게 수정하기
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="잘못된 로그인 ID 또는 비밀번호입니다.", # 한글 메시지로 변경
