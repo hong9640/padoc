@@ -12,6 +12,7 @@ import RecordButton from "@/components/atoms/recordButton";
 import WaveformVisualizer from "@/components/atoms/waveformVisualizer";
 import FileUpload from "@/components/atoms/fileUpload";
 import CheckSending from "@/components/atoms/checkSending";
+import RadarChart from "@/components/atoms/radarChart";
 
 export default function Home() {
   return (
@@ -41,14 +42,48 @@ export default function Home() {
       </div>
       <RecordButton />
       <div>
-        <WaveformVisualizer isRecording={false}/>
-        <WaveformVisualizer isRecording={false}/>
+        <WaveformVisualizer isRecording={false} />
+        <WaveformVisualizer isRecording={false} />
       </div>
       <FileUpload apiUrl="" />
       <div>
         <CheckSending sendingStatus="" />
         <CheckSending sendingStatus="sending" />
         <CheckSending sendingStatus="done" />
+      </div>
+      <div>
+        <RadarChart
+          data1={{
+            date: '2025-08-01',
+            jitter: 0.007,
+            shimmer: 0.07,
+            NHR: 0.0045,
+            f0: 200,
+            max_f0: 250,
+            min_f0: 150,
+          }}
+        />
+
+        <RadarChart
+          data1={{
+            date: '2025-08-01',
+            jitter: 0.007,
+            shimmer: 0.07,
+            NHR: 0.0045,
+            f0: 200,
+            max_f0: 250,
+            min_f0: 150,
+          }}
+          data2={{
+            date: '2025-07-15',
+            jitter: 0.0069,
+            shimmer: 0.069,
+            NHR: 0.0040,
+            f0: 200,
+            max_f0: 255,
+            min_f0: 160,
+          }}
+        />
       </div>
     </div>
   );
