@@ -796,6 +796,67 @@
         "required": [
           "patient_order"
         ]
+      },
+      "Connection": {
+        "type": "object",
+        "description": "의사-환자 간 데이터 열람 연결 정보 (patient_doctor_access 테이블)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "연결의 고유 ID (PK)",
+            "readOnly": true,
+            "example": 1
+          },
+          "doctor_id": {
+            "type": "integer",
+            "description": "의사의 계정 ID (FK to accounts.id)",
+            "example": 2
+          },
+          "patient_id": {
+            "type": "integer",
+            "description": "환자의 계정 ID (FK to accounts.id)",
+            "example": 101
+          },
+          "status": {
+            "type": "string",
+            "description": "연결 상태",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "disconnected"
+            ],
+            "default": "pending",
+            "example": "pending"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "레코드 생성 일시",
+            "readOnly": true,
+            "example": "2024-05-20T10:00:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "레코드 마지막 수정 일시",
+            "readOnly": true,
+            "example": "2024-05-20T10:05:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "doctor_id",
+          "patient_id",
+          "status"
+        ]
+      },
+      "ConnectionList": {
+        "type": "array",
+        "description": "연결 목록",
+        "items": {
+          "$ref": "#/components/schemas/Connection"
+        }
       }
     },
     "responses": {
@@ -946,19 +1007,12 @@
           }
         }
       },
-      "ListResponse": {
+      "ConnectionListResponse": {
         "description": "리스트 요청에서 대한 리스트 응답 데이터입니다.",
         "content": {
           "application/json": {
             "schema": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/DoctorList"
-                },
-                {
-                  "$ref": "#/components/schemas/PatientList"
-                }
-              ]
+              "$ref": "#/components/schemas/ConnectionList"
             }
           }
         }
@@ -1495,7 +1549,7 @@
         }
       }
     },
-    "/users/schedule": {
+    "/users/schedules": {
       "get": {
         "tags": [
           "사용자 - 스케줄 관리"
@@ -1580,7 +1634,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/ListResponse"
+            "$ref": "#/components/responses/ConnectionListResponse"
           },
           "401": {
             "$ref": "#/components/responses/Error"
