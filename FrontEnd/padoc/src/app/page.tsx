@@ -14,8 +14,70 @@ import FileUpload from "@/components/atoms/fileUpload";
 import PlayButton from "@/components/atoms/playButton";
 import AudioWaveformPlayer from "@/components/atoms/audioWaveformPlayer";
 import AudioWaveformController from "@/components/molecules/audioWaveformController";
+import PatientVoiceTrainingTable from "@/components/molecules/patientVoiceTrainingTable";
+
 
 export default function Home() {
+  // 예시용 더미 데이터
+  const voiceDataArray = [
+  {
+    voice_id: 1,
+    patient_id: 101,
+    file_path: "/voices/patient101/voice_a_20240517.wav",
+    created_at: "2024-05-17T14:30:00Z",
+    a_features: {
+      jitter: { local: 0.4 },
+      shimmer: { local: 0.5 },
+      hnr: 12.3,
+      nhr: 0.1,
+      f0: 110,
+      max_f0: 120,
+      min_f0: 100,
+    },
+    sentence_features: {
+      cpp: 18.2,
+      csid: 3.4,
+    },
+  },
+  {
+    voice_id: 2,
+    patient_id: 101,
+    file_path: "/voices/patient101/voice_a_20240519.wav",
+    created_at: "2024-05-19T10:20:00Z",
+    a_features: {
+      jitter: { local: 0.3 },
+      shimmer: { local: 0.4 },
+      hnr: 13.1,
+      nhr: 0.15,
+      f0: 120,
+      max_f0: 130,
+      min_f0: 110,
+    },
+    sentence_features: {
+      cpp: 19.1,
+      csid: 2.8,
+    },
+  },
+  {
+    voice_id: 3,
+    patient_id: 101,
+    file_path: "/voices/patient101/voice_a_20240521.wav",
+    created_at: "2024-05-21T09:15:00Z",
+    a_features: {
+      jitter: { local: 0.5 },
+      shimmer: { local: 0.6 },
+      hnr: 11.5,
+      nhr: 0.2,
+      f0: 100,
+      max_f0: 115,
+      min_f0: 95,
+    },
+    sentence_features: {
+      cpp: 17.6,
+      csid: 4.2,
+    },
+  },
+];
   return (
     <div style={{ backgroundColor: "#113172" }}>
       <Logo />
@@ -50,6 +112,10 @@ export default function Home() {
         <FileUpload />
       </Container>
       <AudioWaveformController src="/img/normal.wav" />
+      <div style={{ padding: "2rem" }}>
+      <h2 style={{ color: "white" }}>환자 음성 훈련 기록 테이블</h2>
+      <PatientVoiceTrainingTable data={voiceDataArray} />
+    </div>
     </div>
   );
 }
