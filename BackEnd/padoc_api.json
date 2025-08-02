@@ -1221,8 +1221,12 @@
           "$ref": "#/components/requestBodies/PatientSignup"
         },
         "responses": {
-          "200": {
+          "201": {
             "$ref": "#/components/responses/Success"
+          },
+          "409": {
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1238,8 +1242,16 @@
           "$ref": "#/components/requestBodies/DoctorSignup"
         },
         "responses": {
-          "200": {
+          "201": {
             "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "description": "의사 면허증이 유효하지 않을 경우",
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1305,6 +1317,10 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"
+          },
+          "409": {
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1415,7 +1431,7 @@
         }
       }
     },
-    "/dashboard": {
+    "/dashboard/patient": {
       "get": {
         "tags": [
           "대시보드"
@@ -1454,6 +1470,14 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/SimpleDashboardResponse"
+          },
+          "400": {
+            "description": "잘못된 기간 요청",
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "description": "권한 없음",
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1506,6 +1530,18 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/DetailDashboardResponse"
+          },
+          "400": {
+            "description": "잘못된 기간 요청",
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "description": "권한 없음",
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "description": "환자 정보를 찾을 수 없음",
+            "$ref": "#/components/responses/Error"
           }
         }
       }
