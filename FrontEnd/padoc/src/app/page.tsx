@@ -14,7 +14,7 @@ import FileUpload from "@/components/atoms/fileUpload";
 
 export default function Home() {
   return (
-    <div style={{ backgroundColor: "#113172" }}>
+    <div style={{ backgroundColor: "white" }}>
       <Logo />
       <Container height="300px" width="300px" backgroundColor="lightgray">
         <p>여긴 컨테이너 내부이다</p>
@@ -40,12 +40,10 @@ export default function Home() {
       </div>
       <RecordButton />
       <div>
-        <WaveformVisualizer isRecording={true}/>
+        <WaveformVisualizer isRecording={false}/>
         <WaveformVisualizer isRecording={false}/>
       </div>
-      <Container backgroundColor="gray">
-        <FileUpload />
-      </Container>
+        <FileUpload apiUrl="" />
     </div>
   );
 }
