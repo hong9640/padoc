@@ -1,0 +1,43 @@
+import React from 'react';
+
+export interface LabelProps {
+  htmlFor?: string;
+  height?: string;
+  width?: string;
+  color?: string;
+  textAlign?: React.CSSProperties['textAlign'];
+  fontSize?: string;
+  fontFamily?: string;
+  fontStyle?: React.CSSProperties['fontStyle'];
+  children?: React.ReactNode;
+}
+
+export default function Label({
+  htmlFor,
+  height = 'auto',
+  width = '100%',
+  color = 'black',
+  textAlign = 'start',
+  fontSize = '1rem',
+  fontFamily = 'Arial',
+  fontStyle = 'normal',
+  children = 'Label'
+}: LabelProps) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      style={{
+        display: 'inline-block',
+        height,
+        width,
+        color,
+        textAlign,
+        fontSize,
+        fontFamily,
+        fontStyle
+      }}
+    >
+      {children}
+    </label>
+  );
+}
