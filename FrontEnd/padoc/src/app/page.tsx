@@ -11,6 +11,7 @@ import RadioButton from "@/components/atoms/radioButton";
 import RecordButton from "@/components/atoms/recordButton";
 import WaveformVisualizer from "@/components/atoms/waveformVisualizer";
 import FileUpload from "@/components/atoms/fileUpload";
+import CheckSending from "@/components/atoms/checkSending";
 
 export default function Home() {
   return (
@@ -43,7 +44,12 @@ export default function Home() {
         <WaveformVisualizer isRecording={false}/>
         <WaveformVisualizer isRecording={false}/>
       </div>
-        <FileUpload apiUrl="" />
+      <FileUpload apiUrl="" />
+      <div>
+        <CheckSending sendingStatus="" />
+        <CheckSending sendingStatus="sending" />
+        <CheckSending sendingStatus="done" />
+      </div>
     </div>
   );
 }
