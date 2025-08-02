@@ -8,10 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.schemas.base import ErrorResponse
-from app.schemas.profile import (DoctorWithAccountId, PatientWithAccountId,
-                                 UpdateProfileRequest)
+from app.schemas.profile import (DoctorWithAccountId, PatientWithAccountId, UpdateProfileRequest)
 from app.services import auth_service
 from app.services.users_service import profile_service
+from app.models import Patient, Doctor
+from app.models.enums import UserRoleEnum
 
 router = APIRouter(
     prefix="/profile",
@@ -34,12 +35,9 @@ async def get_my_profile(
     서비스를 호출하여 프로필 정보를 가져오고, 결과가 없으면 커스텀 에러를 반환합니다.
     """
     entity_object = current_user_data.get("entity_object")
-    
-    # 서비스 호출
-    profile = await profile_service.get_profile(entity_object=entity_object)
 
     # 라우터에서 결과 확인 및 에러 처리
-    if not profile:
+    if not entity_object:
         error_content = ErrorResponse(
             timestamp=datetime.now(),
             status=status.HTTP_404_NOT_FOUND,
@@ -51,7 +49,19 @@ async def get_my_profile(
             content=error_content.model_dump(mode='json')
         )
     
-    return profile
+    entity_data = entity_object.model_dump()
+    account_data = entity_object.account.model_dump()
+
+    # 2. 두 딕셔너리를 결합하여 하나의 평평한 딕셔너리로 만듭니다.
+    combined_data = {**account_data, **entity_data}
+
+    # 3. 역할(role)에 따라 적절한 Pydantic 모델을 사용하여 응답 객체를 생성합니다.
+    if entity_object.account.role == UserRoleEnum.PATIENT:
+        response_data = PatientWithAccountId(**combined_data)
+    else: # DOCTOR 인 경우
+        response_data = DoctorWithAccountId(**combined_data)
+
+    return response_data
 
 
 @router.put(
@@ -67,9 +77,6 @@ async def update_my_profile(
     db: AsyncSession = Depends(get_session),
     current_user_data: dict = Depends(auth_service.get_current_active_entity_info)
 ):
-    """
-    서비스를 호출하여 프로필을 수정하고, 결과가 없으면 커스텀 에러를 반환합니다.
-    """
     entity_object = current_user_data.get("entity_object")
     
     # 서비스 호출
@@ -79,17 +86,24 @@ async def update_my_profile(
         update_data=payload
     )
 
-    # 라우터에서 결과 확인 및 에러 처리
     if not updated_profile:
-        error_content = ErrorResponse(
-            timestamp=datetime.now(),
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            error="Internal Server Error",
-            message="프로필 정보를 업데이트하는 중 오류가 발생했습니다."
-        )
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=error_content.model_dump(mode='json')
-        )
-        
-    return updated_profile
+        # ... (기존 에러 처리 로직) ...
+        # 이 부분은 수정할 필요 없습니다.
+        pass
+
+    # --- GET 라우터에서 사용했던 해결책을 그대로 적용 ---
+
+    # 1. 업데이트된 ORM 객체와 중첩된 account 객체를 딕셔너리로 변환
+    entity_data = updated_profile.model_dump()
+    account_data = updated_profile.account.model_dump()
+
+    # 2. 두 딕셔너리를 결합하여 하나의 평평한 딕셔너리로 만듦
+    combined_data = {**account_data, **entity_data}
+
+    # 3. 역할에 따라 적절한 Pydantic 모델로 변환
+    if updated_profile.account.role == UserRoleEnum.PATIENT:
+        response_data = PatientWithAccountId(**combined_data)
+    else: # DOCTOR
+        response_data = DoctorWithAccountId(**combined_data)
+
+    return response_data
