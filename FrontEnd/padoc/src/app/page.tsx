@@ -13,6 +13,7 @@ import WaveformVisualizer from "@/components/atoms/waveformVisualizer";
 import FileUpload from "@/components/atoms/fileUpload";
 import CheckSending from "@/components/atoms/checkSending";
 import RadarChart from "@/components/atoms/radarChart";
+import CalendarPage from "@/components/molecules/calenderMolecule";
 
 export default function Home() {
   return (
@@ -85,6 +86,7 @@ export default function Home() {
           }}
         />
       </div>
+      <CalendarPage />
     </div>
   );
 }
