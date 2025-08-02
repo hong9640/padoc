@@ -11,6 +11,7 @@ import RadioButton from "@/components/atoms/radioButton";
 import RecordButton from "@/components/atoms/recordButton";
 import WaveformVisualizer from "@/components/atoms/waveformVisualizer";
 import FileUpload from "@/components/atoms/fileUpload";
+import PlayButton from "@/components/atoms/PlayButton";
 
 export default function Home() {
   return (
@@ -46,6 +47,8 @@ export default function Home() {
       <Container backgroundColor="gray">
         <FileUpload />
       </Container>
+
+      <PlayButton src='/voices/patient101/voice_a_20240517.wav' size={60} />
     </div>
   );
 }
