@@ -1549,7 +1549,7 @@
         }
       }
     },
-    "/users/schedule": {
+    "/users/schedules": {
       "get": {
         "tags": [
           "사용자 - 스케줄 관리"
