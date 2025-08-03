@@ -61,11 +61,13 @@ async def update_my_profile(
     db: AsyncSession = Depends(get_session),
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
-    entity_object = session_info.get("entity_object")
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
+    accout_id = session_info.get("accout_id")
+    role = session_info.get("role")
 
     # 서비스 호출
-    updated_profile = await profile_service.update_profile(
-        db=db, entity_object=entity_object, update_data=payload
+    await profile_service.update_profile(
+        db=db, account_id=accout_id, role=role, update_data=payload
     )
 
     return SuccessResponse(message="프로필이 성공적으로 업데이트되었습니다.")
