@@ -14,6 +14,7 @@ import FileUpload from "@/components/atoms/fileUpload";
 import CheckSending from "@/components/atoms/checkSending";
 import RadarChart from "@/components/atoms/radarChart";
 import CalendarPage from "@/components/molecules/calenderMolecule";
+import PatientGraphMolecule from "@/components/molecules/patientGraphMolecule";
 
 export default function Home() {
   return (
@@ -22,12 +23,12 @@ export default function Home() {
       <Container height="300px" width="300px" backgroundColor="lightgray">
         <p>여긴 컨테이너 내부이다</p>
       </Container>
-      <Text color="white" textAlign="center">this is text component</Text>
+      <Text color="black" textAlign="center">this is text component</Text>
       <Text color="gray">this is another text component</Text>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Label htmlFor="labeltest" color="white">this is label component</Label>
+        <Label htmlFor="labeltest" color="black">this is label component</Label>
         <TextInputForm id="labeltest" />
-        <Label htmlFor="passwordtest" color="white">this is password label</Label>
+        <Label htmlFor="passwordtest" color="black">this is password label</Label>
         <PasswordInputForm id="passwordtest" />
         <SubmitButton value="제출 컴포넌트" border="black solid 1px" borderRadius="4px" backgroundColor="gray" color="black" />
       </div>
@@ -87,6 +88,9 @@ export default function Home() {
         />
       </div>
       <CalendarPage />
+      <Container height="auto" width="400px">
+        <PatientGraphMolecule />
+      </Container>
     </div>
   );
 }
