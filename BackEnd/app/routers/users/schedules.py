@@ -1,21 +1,23 @@
 # app/routers/users/schedules.py
 from typing import List
-
+from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from datetime import datetime
 from app.db import get_session
 from app.schemas.base import ErrorResponse
-from app.schemas.schedule import ScheduleDate, ScheduleListResponse
+from app.schemas.schedule import ScheduleDate, ScheduleListResponse, ScheduleCreate, PermissionDeniedError, ScheduleNotFoundError
 from app.schemas.base import SuccessResponse
 from app.services import auth_service
 from app.services.users_service import schedules_service
+from app.models.enums import UserRoleEnum
+from app.models import Account
+
 
 router = APIRouter(
     prefix="/schedules",
     tags=["schedules"],
 )
-
 
 @router.get(
     "/",
@@ -30,33 +32,15 @@ async def get_schedules(
     current_user_data: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
-    """
-    현재 로그인된 환자의 스케줄 목록을 조회합니다.
-    """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
-    account_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
+    patient_id = current_user_data.get("id")
+    entity = current_user_data.get("entity_object")
+    
+    if entity.account.role != UserRoleEnum.PATIENT:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="환자만 스케줄을 조회할 수 있습니다.")
 
-    # 예외: 환자가 아닌 경우
-    if role != auth_service.Role.USER:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="환자만 스케줄을 조회할 수 있습니다.",
-        )
-
-    try:
-        # 2. 요청한 환자 id로 작성된 스케줄 튜플 조회
-        schedules = await schedules_service.get_schedules_by_patient_id(
-            db, patient_id=account_id
-        )
-        # 3. 스케줄 튜플 리스트를 응답 형식에 맞춰 전송
-        return {"schedules": schedules}
-    except Exception as e:
-        # 예외: 기타 시스템 에러
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"시스템 에러: {e}",
-        )
+    # 서비스는 이제 ORM 객체 리스트를 반환합니다. try/except가 필요 없습니다.
+    schedules = await schedules_service.get_schedules_by_patient_id(db, patient_id=patient_id)
+    return {"appointment_dates": schedules}
 
 
 @router.post(
@@ -75,38 +59,31 @@ async def create_schedule(
     current_user_data: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
-    """
-    새로운 스케줄을 생성합니다.
-    """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
-    account_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
+    patient_id = current_user_data.get("id")
+    entity = current_user_data.get("entity_object")
 
-    # 2. 요청한 환자 id와 연결된 튜플 조회 및 상태 변경
-    try:
-        new_schedule = await schedules_service.create_schedule(
-            db, patient_id=account_id, schedule_data=payload
+    if entity.account.role != UserRoleEnum.PATIENT:
+       raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="환자만 스케줄을 생성할 수 있습니다."
         )
-        # 3. 연결 성공 여부를 응답 형식에 맞춰 전송
-        return new_schedule
-    except schedules_service.ConnectionRequestNotFoundError as e:
-        # 예외: 요청 자체가 존재하지 않는 경우
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except schedules_service.InvalidConnectionStatusError as e:
-        # 예외: 튜플 상태가 연결 중이 아닌 경우
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
-    except Exception as e:
-        # 예외: 기타 시스템 에러
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"시스템 에러: {e}",
-        )
+
+    new_schedule = await schedules_service.create_schedule(
+        db, patient_id=patient_id, schedule_data=payload
+    )
+
+    # 서비스단에서 생성에 실패하면 None을 반환하도록 하고, 라우터에서 에러를 처리합니다.
+    if not new_schedule:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="스케줄 생성에 실패했습니다.")
+        
+    return SuccessResponse(message="스케줄이 성공적으로 생성되었습니다.")
 
 
 @router.delete(
-    "/{schedule_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
+    "/",
+    status_code=status.HTTP_200_OK,
     summary="스케줄 삭제",
+    response_model=SuccessResponse,
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
         404: {"model": ErrorResponse, "description": "스케줄을 찾을 수 없음"},
@@ -119,29 +96,20 @@ async def delete_schedule(
     current_user_data: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
-    """
-    스케줄을 삭제합니다.
-    """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
-    account_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
-
-    # 2. 요청한 환자 id와 연결된 튜플 조회 및 상태 변경
-    try:
-        await schedules_service.delete_schedule(
-            db, schedule_id=schedule_id, requester_id=account_id, requester_role=role
-        )
-        # 3. 연결 성공 여부를 응답 형식에 맞춰 전송 (204 No Content)
-        return
-    except schedules_service.ScheduleNotFoundError as e:
-        # 예외: 요청 자체가 존재하지 않는 경우
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except schedules_service.InvalidScheduleStatusError as e:
-        # 예외: 튜플 상태가 연결 중이 아닌 경우
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
-    except Exception as e:
-        # 예외: 기타 시스템 에러
+    patient_id = current_user_data.get("id")
+    result_status = await schedules_service.delete_schedule(
+        db, patient_id=patient_id
+    )
+    
+    if result_status == "NOT_FOUND":
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"시스템 에러: {e}",
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="삭제할 스케줄을 찾을 수 없습니다."
         )
+    
+    if result_status == "FORBIDDEN":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="이 스케줄을 삭제할 권한이 없습니다."
+        )
+    return SuccessResponse(message="요청이 성공적으로 처리 되었습니다.")
