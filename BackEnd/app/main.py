@@ -72,7 +72,7 @@ async def duplicate_id_exception_handler(request: Request, exc: DuplicateIdError
             status=status.HTTP_409_CONFLICT,
             error="Conflict",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 @app.exception_handler(PermissionDeniedError)
@@ -158,7 +158,6 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(users.router)
-
 
 # 기본 루트 엔드포인트
 @app.get("/")

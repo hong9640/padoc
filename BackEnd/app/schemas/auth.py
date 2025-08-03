@@ -14,9 +14,10 @@ class Token(BaseModel):
 
 class TokenPayload(BaseModel):
     """JWT 토큰에 담길 데이터 (페이로드)"""
-    sub: str  # 토큰 주체 (사용자 ID)
+    accout_id: str  # 토큰 주체 (사용자 ID)
     role: UserRoleEnum # 사용자 역할
     # exp: Optional[int] = None # 만료 시간 (보안을 위해 추가하는 것을 강력히 권장)
+    model_config =  ConfigDict(from_attributes=True)
 
 
 # --- 기본 프로필 ---
