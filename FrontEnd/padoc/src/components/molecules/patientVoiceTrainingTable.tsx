@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import AudioWaveformController from "@/components/molecules/audioWaveformController";
 import { format } from "date-fns";
+import { useRouter } from "next/navigation";
 
 interface VoiceData {
   voice_id: number;
@@ -29,7 +30,7 @@ interface PatientVoiceTrainingTableProps {
 }
 
 const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ data }) => {
-  const [selectedAudio, setSelectedAudio] = useState<string | null>(null);
+  const router = useRouter();
 
   // 날짜 리스트 추출
   const uniqueDates = Array.from(
@@ -45,11 +46,20 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
     voiceMap[date] = voice ?? null;
   });
 
-  // 지표 목록 정의
+  // 지표 목록 정의 (재생 버튼을 맨 위로 이동)
   const metrics: {
     label: string;
     getValue: (voice: VoiceData | null) => React.ReactNode;
   }[] = [
+    {
+      label: "재생",
+      getValue: (v) =>
+        v ? (
+          <button onClick={() => router.push(`/play/${v.voice_id}`)} style= {{ cursor: 'pointer' }}>▶️</button>
+        ) : (
+          "-"
+        ),
+    },
     { label: "Jitter", getValue: (v) => v?.a_features.jitter.local ?? "-" },
     { label: "Shimmer", getValue: (v) => v?.a_features.shimmer.local ?? "-" },
     { label: "HNR", getValue: (v) => v?.a_features.hnr ?? "-" },
@@ -59,15 +69,6 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
     { label: "Min F0", getValue: (v) => v?.a_features.min_f0 ?? "-" },
     { label: "CPP", getValue: (v) => v?.sentence_features.cpp ?? "-" },
     { label: "CSID", getValue: (v) => v?.sentence_features.csid ?? "-" },
-    {
-      label: "재생",
-      getValue: (v) =>
-        v ? (
-          <button onClick={() => setSelectedAudio(v.file_path)}>▶️</button>
-        ) : (
-          "-"
-        ),
-    },
   ];
 
   return (
@@ -96,13 +97,6 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
           ))}
         </tbody>
       </table>
-
-      {selectedAudio && (
-        <div style={{ marginTop: "2rem" }}>
-          <h4>재생 중인 파일: {selectedAudio}</h4>
-          <AudioWaveformController src={selectedAudio} />
-        </div>
-      )}
     </div>
   );
 };
@@ -112,6 +106,7 @@ const thStyle: React.CSSProperties = {
   padding: "8px",
   backgroundColor: "#113172",
   textAlign: "center",
+  color: "black",
 };
 
 const tdStyle: React.CSSProperties = {
