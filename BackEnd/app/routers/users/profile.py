@@ -34,7 +34,7 @@ async def get_my_profile(
     """
     서비스를 호출하여 프로필 정보를 가져오고, 결과가 없으면 커스텀 에러를 반환합니다.
     """
-    entity_object = current_user_data.get("entity_object")
+    entity_object = current_user_data
 
     # 라우터에서 결과 확인 및 에러 처리
     if not entity_object:
@@ -79,7 +79,7 @@ async def update_my_profile(
     db: AsyncSession = Depends(get_session),
     current_user_data: dict = Depends(auth_service.get_current_active_session_info)
 ):
-    entity_object = current_user_data.get("entity_object")
+    entity_object = current_user_data
     
     # 서비스 호출
     updated_profile = await profile_service.update_profile(

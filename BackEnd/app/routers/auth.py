@@ -76,6 +76,17 @@ async def login_for_access_token(
         role=account.role,
     )
 
+@router.delete(
+    "/sessions",
+    response_model=SuccessResponse,
+    status_code=status.HTTP_200_OK
+)
+async def logout_user():
+    """
+    사용자 로그아웃
+    """
+    # 참고: 실제 로그아웃 로직은 클라이언트에서 토큰을 삭제하는 것입니다.
+    return SuccessResponse()
 
 @router.post(
     "/check-duplicate-id",

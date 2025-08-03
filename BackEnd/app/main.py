@@ -14,7 +14,7 @@ load_dotenv()
 
 # 이제 다른 모듈들을 상대 경로로 안전하게 임포트합니다.
 from app.db import create_db_and_tables
-from app.routers import auth, dashboard
+from app.routers import auth, dashboard, users
 from app.exceptions import (
     InvalidCredentialsError, 
     LicenseVerificationError, 
@@ -157,6 +157,8 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(dashboard.router)
+app.include_router(users.router)
+
 
 # 기본 루트 엔드포인트
 @app.get("/")
