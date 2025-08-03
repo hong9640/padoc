@@ -17,7 +17,12 @@ const ConnectedDoctorItem: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
       <span>{doctorName}</span>
-      <button onClick={() => onDisconnect(doctorId)}>❌</button>
+      <button onClick={() => onDisconnect(doctorId)} style={{
+          cursor: "pointer",
+          backgroundColor: "transparent",
+          border: "none",
+          fontSize: "1rem",
+        }}>❌</button>
     </div>
   );
 };
