@@ -2,25 +2,32 @@
 # app 폴더의 메인 실행 파일
 
 import uvicorn
-from fastapi import FastAPI
+from datetime import datetime
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from contextlib import asynccontextmanager
-from fastapi.middleware.cors import CORSMiddleware # 1. CORSMiddleware를 임포트합니다.
-
+from fastapi.middleware.cors import CORSMiddleware
 
 # .env 파일 로드
 load_dotenv()
 
-# ======================================================================
-# 중요: 다른 어떤 코드보다 먼저 models 패키지를 임포트합니다.
-# 이 한 줄이 app/models/__init__.py 파일의 모든 코드를 실행시킵니다.
-# main.py가 app 폴더 안에 있으므로 상대 경로(.)를 사용합니다.
-# ======================================================================
-
-
 # 이제 다른 모듈들을 상대 경로로 안전하게 임포트합니다.
 from app.db import create_db_and_tables
-from app.routers import auth, users
+from app.routers import auth, dashboard
+from app.exceptions import (
+    InvalidCredentialsError, 
+    LicenseVerificationError, 
+    DuplicateIdError,
+    PermissionDeniedError,
+    BadRequestError,
+    InsufficientPermissionsError,
+    AlreadyConnectedError,
+    ConnectionCreationError
+)
+from app.schemas.base import ErrorResponse
+
+# Lifespan 컨텍스트 매니저 정의
 
 # Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager
@@ -34,34 +41,128 @@ async def lifespan(app: FastAPI):
 # FastAPI 앱 인스턴스 생성
 app = FastAPI(lifespan=lifespan)
 
-# 2. 허용할 출처 목록을 정의합니다.
-#    Swagger UI, 프론트엔드 개발 서버, 배포된 도메인 등을 추가해야 합니다.
+# --- 전역 예외 핸들러 --- 
+
+@app.exception_handler(InvalidCredentialsError)
+async def invalid_credentials_exception_handler(request: Request, exc: InvalidCredentialsError):
+    return JSONResponse(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        content={"detail": exc.message},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+@app.exception_handler(LicenseVerificationError)
+async def license_verification_exception_handler(request: Request, exc: LicenseVerificationError):
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_400_BAD_REQUEST,
+            error="Bad Request",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(DuplicateIdError)
+async def duplicate_id_exception_handler(request: Request, exc: DuplicateIdError):
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(PermissionDeniedError)
+async def permission_denied_exception_handler(request: Request, exc: PermissionDeniedError):
+    return JSONResponse(
+        status_code=status.HTTP_403_FORBIDDEN,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_403_FORBIDDEN,
+            error="Forbidden",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(BadRequestError)
+async def bad_request_exception_handler(request: Request, exc: BadRequestError):
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_400_BAD_REQUEST,
+            error="Bad Request",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(InsufficientPermissionsError)
+async def insufficient_permissions_exception_handler(request: Request, exc: InsufficientPermissionsError):
+    return JSONResponse(
+        status_code=status.HTTP_403_FORBIDDEN,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_403_FORBIDDEN,
+            error="Forbidden",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(AlreadyConnectedError)
+async def already_connected_exception_handler(request: Request, exc: AlreadyConnectedError):
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(ConnectionCreationError)
+async def connection_creation_exception_handler(request: Request, exc: ConnectionCreationError):
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error="Internal Server Error",
+            message=exc.message
+        ).model_dump()
+    )
+
+
+# --- 미들웨어 설정 --- 
+
+# CORS 미들웨어 설정
 origins = [
     "http://localhost",
     "http://localhost:8080",
-    "http://i13a106.p.ssafy.io:8080", # 예시: 실제 서비스 도메인
-    # 필요한 다른 출처들을 여기에 추가
+    "http://i13a106.p.ssafy.io:8080",
 ]
 
-# 3. CORS 미들웨어를 앱에 추가합니다.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],       # origins 목록에 있는 출처의 요청을 허용
-    allow_credentials=True,      # 쿠키를 포함한 요청을 허용
-    allow_methods=["*"],         # 모든 HTTP 메서드 허용 (GET, POST, OPTIONS 등)
-    allow_headers=["*"],         # 모든 HTTP 헤더 허용
+    allow_origins=["*"],  # 실제 운영 환경에서는 origins 변수 사용 권장
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-# 라우터 등록
+# --- 라우터 등록 --- 
+
 app.include_router(auth.router)
-app.include_router(users.router)
+app.include_router(dashboard.router)
 
 # 기본 루트 엔드포인트
 @app.get("/")
 def read_root():
     return {"message": "Server is running successfully!"}
 
-# 이 파일을 직접 실행할 때를 위한 코드 (선택 사항)
-# 프로젝트 루트에서 uvicorn app.main:app --reload 로 실행하는 것이 일반적입니다.
+# 이 파일을 직접 실행할 때를 위한 코드
 if __name__ == "__main__":
     uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

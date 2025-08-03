@@ -1,318 +1,320 @@
 # app/services/auth_service.py
-# 개별 모델 파일에서 필요한 테이블 모델과 스키마를 직접 불러옵니다.
+"""인증 및 인가 서비스 계층입니다."""
 
 import os
 from datetime import datetime, timedelta, timezone
-from fastapi import HTTPException, Depends, status
-from jose import jwt, JWTError
-from passlib.context import CryptContext
-from sqlmodel import select
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional, Union
-from app.models.accounts import Account
-from app.models.patients import Patient, PatientCreate, PatientRead
-from app.models.doctors import Doctor, DoctorCreate, DoctorRead
+
+from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 from sqlalchemy.orm import selectinload
-from ..models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
-from ..db import get_session
-from app.schemas.profile import UpdateProfileRequest
+
+from app.db import get_session
+from app.exceptions import InvalidCredentialsError, LicenseVerificationError
+from app.models.accounts import Account
+from app.models.doctors import Doctor, DoctorCreate
 from app.models.enums import UserRoleEnum
-from sqlalchemy.exc import IntegrityError
+from app.models.patients import Patient, PatientCreate
+from app.schemas.auth import DoctorSignup, PatientSignup, TokenPayload
+
+# --- 상수 및 설정 ---
 
 SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY: raise ValueError("SECRET_KEY not set")
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY 환경 변수가 설정되지 않았습니다.")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30 # 토큰 만료 시간 (예: 30분)
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/sessions", auto_error=False)
+
+
+# --- 비밀번호 및 토큰 유틸리티 ---
+
 
 def get_password_hash(password: str) -> str:
     """
-    비밀번호를 해싱합니다.
+    평문 비밀번호를 해시 처리합니다.
+
+    Args:
+        password: 해시할 평문 비밀번호입니다.
+
+    Returns:
+        해시된 비밀번호 문자열입니다.
     """
     return pwd_context.hash(password)
 
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
-    평문 비밀번호와 해싱된 비밀번호를 비교하여 일치하는지 확인합니다.
+    평문 비밀번호와 해시된 비밀번호를 비교합니다.
+
+    Args:
+        plain_password: 확인할 평문 비밀번호입니다.
+        hashed_password: 비교할 해시된 비밀번호입니다.
+
+    Returns:
+        비밀번호가 일치하면 True, 그렇지 않으면 False를 반환합니다.
     """
     return pwd_context.verify(plain_password, hashed_password)
 
+
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+    """
+    새로운 JWT 액세스 토큰을 생성합니다.
+
+    Args:
+        data: 토큰 페이로드에 인코딩할 데이터입니다.
+        expires_delta: 토큰 만료 시간을 설정하는 timedelta 객체 (선택 사항).
+                       기본값은 ACCESS_TOKEN_EXPIRE_MINUTES 입니다.
+
+    Returns:
+        인코딩된 JWT 액세스 토큰 문자열입니다.
+    """
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(
+            minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        )
+    to_encode.update({"exp": expire, "iat": datetime.now(timezone.utc)})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def _decode_jwt_payload(token: str) -> TokenPayload:
+    """
+    JWT 토큰을 디코딩하여 페이로드를 반환합니다.
+
+    Args:
+        token: 디코딩할 JWT 토큰 문자열입니다.
+
+    Raises:
+        InvalidCredentialsError: 토큰이 유효하지 않거나, 만료되었거나,
+                                 페이로드가 잘못된 형식일 경우 발생합니다.
+
+    Returns:
+        디코딩된 토큰 페이로드를 담은 TokenPayload 객체입니다.
+    """
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        account_id = int(payload.get("sub"))
+        role = payload.get("role")
+        if account_id is None or role is None:
+            raise InvalidCredentialsError(
+                "토큰 페이로드에 'sub' 또는 'role'이 없습니다."
+            )
+        return TokenPayload(sub=str(account_id), role=role)
+    except (JWTError, ValueError, TypeError, KeyError) as e:
+        raise InvalidCredentialsError(f"토큰 디코딩 실패: {e}") from e
+
+
+# --- 사용자 및 의사 등록 ---
+
+
 async def is_id_duplicate(db: AsyncSession, login_id: str) -> bool:
     """
-    모든 사용자를 대상으로 로그인 ID의 중복 여부를 확인합니다.
+    로그인 ID가 Account 테이블에 이미 존재하는지 확인합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        login_id: 중복 확인할 로그인 ID입니다.
+
+    Returns:
+        로그인 ID가 존재하면 True, 그렇지 않으면 False를 반환합니다.
     """
-    # 1. accounts 테이블에서 login_id로 사용자가 있는지 조회합니다.
     statement = select(Account).where(Account.login_id == login_id)
     existing_account = (await db.execute(statement)).scalars().first()
+    return existing_account is not None
 
-    # 2. 만약 사용자가 존재한다면, True를 반환합니다.
-    if existing_account:
-        return True
-    else:
+
+async def get_account_info(signup_data: Union[PatientSignup, DoctorSignup]) -> Account:
+    """
+    회원가입 데이터로부터 Account 모델 인스턴스를 생성합니다.
+
+    Args:
+        signup_data: 환자 또는 의사의 회원가입 데이터입니다.
+
+    Returns:
+        데이터베이스에 아직 저장되지 않은 새로운 Account 객체입니다.
+    """
+    account_data = signup_data.model_dump(
+        include={"login_id", "full_name", "email", "phone_number", "role"}
+    )
+    account_data["password"] = get_password_hash(signup_data.password)
+    return Account(**account_data)
+
+
+async def request_license_verification(db: AsyncSession, valid_license_id: str) -> bool:
+    """
+    의사 면허 ID로 의사를 찾아 인증 상태를 True로 변경합니다.
+    참고: 실제 환경에서는 의료 면허 기관에 대한 외부 API 호출이 포함될 수 있습니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        valid_license_id: 확인할 의사의 면허 ID입니다.
+
+    Returns:
+        의사를 찾아 업데이트했으면 True, 그렇지 않으면 False를 반환합니다.
+    """
+    statement = select(Doctor).where(Doctor.valid_license_id == valid_license_id)
+    doctor = (await db.execute(statement)).scalars().first()
+    if not doctor:
         return False
+    doctor.is_verified = True
+    db.add(doctor)
+    await db.commit()
+    return True
 
-async def register_patient(db: AsyncSession, patient_data: PatientCreate) -> PatientRead | None:
-    # 1. Account 객체 생성
-    new_account = Account(
-        login_id=patient_data.login_id,
-        password=get_password_hash(patient_data.password),
-        full_name=patient_data.full_name,
-        email=patient_data.email,
-        phone_number=patient_data.phone_number,
-        role="patient"  # User_Role.PATIENT 사용을 권장
-    )
 
-    # 2. Patient 객체 생성 및 Account와 연결
-    new_patient = Patient(
-        address=patient_data.address,
-        gender=patient_data.gender,
-        age=patient_data.age,
-        account=new_account
-    )
-    
-    # 3. 한 번에 세션에 추가하고 commit
+async def register_patient(db: AsyncSession, signup_data: PatientCreate):
+    """
+    새로운 환자와 관련 계정을 등록합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        signup_data: 환자의 등록 데이터입니다.
+
+    Raises:
+        IntegrityError: 로그인 ID 또는 다른 고유 제약 조건이 위반될 경우 발생합니다.
+    """
+    new_account = await get_account_info(signup_data)
+    patient_data = signup_data.model_dump(include={"address", "gender", "age"})
+    new_patient = Patient(**patient_data, account=new_account)
     db.add(new_patient)
     try:
         await db.commit()
         await db.refresh(new_patient)
         await db.refresh(new_account)
     except IntegrityError:
-        # DB의 UNIQUE 제약 조건 위반 시 (ID 중복 등)
-        await db.rollback() # 트랜잭션을 롤백합니다.
-        return None
+        await db.rollback()
+        raise
 
-    # 4. PatientRead 응답 모델을 직접 만들어서 반환 (가장 중요!)
-    return PatientRead(
-        account_id=new_patient.account_id,
-        address=new_patient.address,
-        gender=new_patient.gender,
-        age=new_patient.age,
-        login_id=new_account.login_id,
-        full_name=new_account.full_name,
-        email=new_account.email,
-        phone_number=new_account.phone_number,
-        role=new_account.role
-    )
 
-async def register_doctor(db: AsyncSession, doctor_data: DoctorCreate) -> DoctorRead | None:
+async def register_doctor(db: AsyncSession, signup_data: DoctorCreate):
     """
-    새로운 의사 사용자를 등록하고, DoctorRead 모델 형식으로 반환합니다.
-    """
-    # 1. Account 객체 생성
-    new_account = Account(
-        login_id=doctor_data.login_id,
-        password=get_password_hash(doctor_data.password),
-        full_name=doctor_data.full_name,
-        email=doctor_data.email,
-        phone_number=doctor_data.phone_number,
-        role="doctor"  # 의사 역할로 지정
-    )
+    새로운 의사와 관련 계정을 등록합니다.
 
-    # 2. Doctor 객체 생성 및 Account와 연결
-    new_doctor = Doctor(
-        valid_license_id=doctor_data.valid_license_id,
-        address=doctor_data.address,
-        gender=doctor_data.gender,
-        is_verified=False,
-        age=doctor_data.age,
-        account=new_account
+    Args:
+        db: 데이터베이스 세션입니다.
+        signup_data: 의사의 등록 데이터입니다.
+
+    Raises:
+        LicenseVerificationError: 제공된 면허 ID를 확인할 수 없는 경우 발생합니다.
+        IntegrityError: 로그인 ID 또는 다른 고유 제약 조건이 위반될 경우 발생합니다.
+    """
+    new_account = await get_account_info(signup_data)
+    doctor_data = signup_data.model_dump(
+        include={"address", "gender", "age", "valid_license_id"}
     )
-    
-    # 3. 한 번의 트랜잭션으로 두 객체 모두 저장
+    if not await request_license_verification(db, doctor_data["valid_license_id"]):
+        raise LicenseVerificationError(
+            "유효하지 않은 면허 ID이거나 확인에 실패했습니다."
+        )
+    doctor_data["is_verified"] = True
+    new_doctor = Doctor(**doctor_data, account=new_account)
     db.add(new_doctor)
     try:
         await db.commit()
         await db.refresh(new_doctor)
         await db.refresh(new_account)
     except IntegrityError:
-        # DB의 UNIQUE 제약 조건 위반 시 (ID 중복 등) 500 에러 대신
-        await db.rollback() # 트랜잭션을 롤백합니다.
-        return None
+        await db.rollback()
+        raise
 
-    # 5. DoctorRead 응답 모델을 직접 만들어서 반환
-    return DoctorRead(
-        account_id=new_doctor.account_id,
-        valid_license_id=new_doctor.valid_license_id,
-        is_verified=new_doctor.is_verified,
-        address=new_doctor.address,
-        gender=new_doctor.gender,
-        age=new_doctor.age,
-        login_id=new_account.login_id,
-        full_name=new_account.full_name,
-        email=new_account.email,
-        phone_number=new_account.phone_number,
-        role=new_account.role
-    )
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
-    """
-    JWT 액세스 토큰을 생성합니다.
-    """
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
-    else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire, "iat": datetime.now(timezone.utc)})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+# --- 인증 및 인가 의존성 ---
 
-async def authenticate_user(db: AsyncSession, login_id: str, password: str) -> Account | None:
+
+async def authenticate_user(
+    db: AsyncSession, login_id: str, password: str
+) -> Optional[Account]:
     """
-    로그인 ID, 비밀번호, 역할을 사용하여 사용자를 인증합니다.
-    성공 시 Account 객체, 실패 시 None을 반환합니다.
+    로그인 ID와 비밀번호로 사용자를 인증합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        login_id: 사용자의 로그인 ID입니다.
+        password: 사용자의 평문 비밀번호입니다.
+
+    Returns:
+        인증에 성공하면 인증된 Account 객체를, 그렇지 않으면 None을 반환합니다.
     """
-    # 1. accounts 테이블에서 login_id로 사용자를 찾습니다.
     statement = select(Account).where(Account.login_id == login_id)
-    result = await db.execute(statement)
-    account = result.scalars().first()
-
-
-    # 2. 사용자가 없거나, 비밀번호가 틀리거나, 역할(role)이 다르면 실패 처리
-    if not account:
+    account = (await db.execute(statement)).scalars().first()
+    if not account or not verify_password(password, account.password):
         return None
-    if not verify_password(password, account.password):
-        return None
-    # if account.role != role:
-    #     return None
-        
-    # 3. 모든 인증을 통과하면 account 객체를 반환합니다.
     return account
 
-# --- JWT 토큰 기반 인증 및 권한 확인을 위한 함수들 ---
 
-from fastapi.security import OAuth2PasswordBearer
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/sessions")
-
-# get_current_user 및 get_current_doctor 함수는 이전과 동일하게 유지됩니다.
-# (라우터에서 직접 사용되지 않아도, get_current_active_entity_info에서
-# JWT 페이로드 추출 시 내부적으로 유사한 로직을 사용합니다.)
-async def get_current_user(db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id: str = payload.get("sub")
-        user_role: str = payload.get("role")
-        if user_id is None or user_role != UserRoleEnum.USER:
-            raise credentials_exception
-    except JWTError:
-        raise credentials_exception
-    
-    statement = select(Patient).where(Patient.user_id == user_id)
-    result = await db.execute(statement)
-    user = result.scalars().first()
-    if user is None:
-        raise credentials_exception
-    return user
-
-async def get_current_doctor(db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        doctor_login_id: str = payload.get("sub")
-        user_role: str = payload.get("role")
-        if doctor_login_id is None or user_role != UserRoleEnum.DOCTOR:
-            raise credentials_exception
-    except JWTError:
-        raise credentials_exception
-    
-    statement = select(Doctor).where(Doctor.doctor_login_id == doctor_login_id)
-    result = await db.execute(statement)
-    doctor = result.scalars().first()
-    if doctor is None:
-        raise credentials_exception
-    return doctor
-
-
-async def get_current_active_entity_info(
+async def get_current_active_session_info(
     db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)
-) -> dict:
+) -> Union[Patient, Doctor]:
     """
-    현재 활성화된 사용자의 ID와 엔티티 객체(Patient 또는 Doctor)를 반환합니다.
-    JWT 토큰을 디코딩하고 DB에서 해당 주체의 정보를 조회합니다.
-    """
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="자격 증명을 확인할 수 없습니다.",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        # 토큰에서 account_id를 가져와 숫자로 변환합니다.
-        account_id: int = int(payload.get("sub")) 
-        role: str = payload.get("role")     
-    except (JWTError, ValueError, TypeError, KeyError):
-        raise credentials_exception
+    JWT 토큰으로부터 현재 활성화된 사용자(환자 또는 의사)를 가져오는 FastAPI 의존성입니다.
 
-    if role == UserRoleEnum.PATIENT:
+    이 함수는 관련된 Account 객체를 포함하여 전체 엔티티를 로드하므로,
+    현재 사용자의 전체 프로필을 가져오는 데 적합합니다.
+
+    Args:
+        db: FastAPI에 의해 주입되는 데이터베이스 세션입니다.
+        token: FastAPI에 의해 주입되는 OAuth2 베어러 토큰입니다.
+
+    Raises:
+        InvalidCredentialsError: 토큰이 없거나, 유효하지 않거나,
+                                 토큰에 명시된 사용자가 존재하지 않을 경우 발생합니다.
+
+    Returns:
+        토큰에 해당하는 완전히 로드된 Patient 또는 Doctor 객체입니다.
+    """
+    if token is None:
+        raise InvalidCredentialsError("인증 토큰이 없습니다.")
+    payload = _decode_jwt_payload(token)
+    account_id = int(payload.sub)
+
+    if payload.role == UserRoleEnum.PATIENT:
         statement = (
             select(Patient)
             .where(Patient.account_id == account_id)
             .options(selectinload(Patient.account))
         )
-    elif role == UserRoleEnum.DOCTOR:
+    elif payload.role == UserRoleEnum.DOCTOR:
         statement = (
             select(Doctor)
             .where(Doctor.account_id == account_id)
             .options(selectinload(Doctor.account))
         )
     else:
-        raise credentials_exception
-    
-    entity = (await db.execute(statement)).scalars().first()
-    
-    if entity is None:
-        raise credentials_exception
-    
-    # 요청대로 role은 반환값에서 제외합니다.
-    return {"id": entity.account_id, "entity_object": entity}
+        raise InvalidCredentialsError(
+            f"토큰에 유효하지 않은 사용자 역할이 있습니다: {payload.role}"
+        )
 
-async def verify_password_for_entity(db: AsyncSession, entity_id: int, password: str) -> bool:
-    """
-    주어진 ID에 해당하는 사용자의 비밀번호가 일치하는지 확인합니다.
-    """
-    # 1. accounts 테이블에서 고유 ID(PK)로 사용자를 찾습니다.
-    account = await db.get(Account, entity_id)
+    session_info = (await db.execute(statement)).scalars().first()
+    if session_info is None:
+        raise InvalidCredentialsError("토큰에 명시된 사용자를 찾을 수 없습니다.")
 
-    # 2. 사용자가 없거나 비밀번호가 틀리면 False를 반환합니다.
-    if not account:
+    return session_info
+
+
+async def verify_password_for_account(
+    db: AsyncSession, account_id: int, password: str
+) -> bool:
+    """주어진 계정 ID에 대한 비밀번호를 확인합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        account_id: 확인할 계정의 ID입니다.
+        password: 확인할 평문 비밀번호입니다.
+
+    Returns:
+        비밀번호가 맞으면 True, 그렇지 않으면 False를 반환합니다.
+    """
+    account = await db.get(Account, account_id)
+    if not account or not verify_password(password, account.password):
         return False
-    
-    if not verify_password(password, account.password):
-        return False
-        
-    # 3. 모든 인증을 통과하면 True를 반환합니다.
-    return True
-
-
-async def request_license_verification(db: AsyncSession, valid_license_id: str) -> bool:
-    """
-    의사 면허 번호로 의사를 찾아 인증 상태(is_verified)를 True로 변경합니다.
-    성공 시 True, 의사를 찾지 못하면 False를 반환합니다.
-    """
-    # 1. 면허 번호로 의사 정보를 조회합니다.
-    statement = select(Doctor).where(Doctor.valid_license_id == valid_license_id)
-    doctor = (await db.execute(statement)).scalars().first()
-
-    # 2. 해당 면허 번호를 가진 의사가 없으면 False를 반환합니다.
-    if not doctor:
-        return False
-
-    # 3. 의사의 인증 상태를 True로 변경하고 DB에 저장합니다.
-    doctor.is_verified = True
-    db.add(doctor)
-    await db.commit()
-    
-    # 4. 성공적으로 처리되었음을 알리기 위해 True를 반환합니다.
     return True
