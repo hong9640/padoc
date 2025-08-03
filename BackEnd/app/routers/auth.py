@@ -67,7 +67,7 @@ async def login_for_access_token(
     if not account:
         raise exc.InvalidCredentialsError("로그인 ID 또는 비밀번호가 잘못되었습니다.")
 
-    token_payload = auth.TokenPayload(sub=str(account.id), role=account.role.value)
+    token_payload = auth.TokenPayload(accout_id=str(account.id), role=account.role.value)
     access_token = auth_service.create_access_token(data=token_payload.model_dump())
     
     return auth.LoginResponse(

@@ -11,33 +11,84 @@ from app.models.patients import Patient, PatientCreate, PatientRead
 from app.models.doctors import Doctor, DoctorCreate, DoctorRead
 from sqlmodel import select
 from sqlalchemy.orm import selectinload
-from app.models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
+from app.models import (
+    Patient,
+    PatientCreate,
+    Doctor,
+    DoctorCreate,
+)  # DoctorCreate 임포트 확인
 from app.db import get_session
 from app.schemas.profile import UpdateProfileRequest
 from app.models.enums import UserRoleEnum
 from sqlalchemy.exc import IntegrityError
 from app.schemas.profile import PatientWithAccountId, DoctorWithAccountId
+from app.exceptions import BackEndInternalError
+
 
 async def get_profile(
-    entity_object: Optional[Union[Patient, Doctor]]
-) -> Optional[Union[Patient, Doctor]]:
+    db: AsyncSession, account_id: int, role: UserRoleEnum
+) -> Optional[Union[PatientWithAccountId, DoctorWithAccountId]]:
     """
-    인증 과정에서 조회된 사용자 프로필 객체를 반환합니다.
-    만약 객체가 없다면 None을 반환합니다.
+    사용자 id를 통해 프로필 정보를 조회합니다.
     """
-    # 서비스는 전달받은 객체의 유효성만 확인하고 그대로 반환합니다.
-    if not entity_object:
-        return None
-    return entity_object
+    if role == UserRoleEnum.PATIENT:
+        statement = (
+            select(Account, Patient)
+            .join(Patient, Account.id == Patient.account_id)
+            .where(Patient.account_id == account_id)
+            .options(selectinload(Patient.account))
+        )
+    elif role == UserRoleEnum.DOCTOR:
+        statement = (
+            select(Account, Doctor)
+            .join(Doctor, Account.id == Doctor.account_id)
+            .where(Doctor.account_id == account_id)
+            .options(selectinload(Doctor.account))
+        )
+    else:
+        raise BackEndInternalError("잘못된 역할이 입력되었습니다.")
+
+    account_data, patient_data = (await db.execute(statement)).first()
+
+    # 두 객체의 데이터를 합쳐서 완전한 profile_data를 만듦
+    full_profile_data = {**account_data.model_dump(), **patient_data.model_dump()}
+
+    if role == UserRoleEnum.DOCTOR:
+        return DoctorWithAccountId(**full_profile_data)
+    elif role == UserRoleEnum.PATIENT:
+        return PatientWithAccountId(**full_profile_data)
+
 
 async def update_profile(
     db: AsyncSession,
-    entity_object: Union[Patient, Doctor],
-    update_data: UpdateProfileRequest
-) -> Optional[Union[Patient, Doctor]]:
+    account_id: int,
+    role: UserRoleEnum,
+    update_data: UpdateProfileRequest,
+):
     """
     사용자의 프로필 정보를 수정하고, 성공 시 업데이트된 객체를, 실패 시 None을 반환합니다.
     """
+    # Fetch the existing profile based on role and account_id
+    if role == UserRoleEnum.PATIENT:
+        statement = (
+            select(Patient)
+            .where(Patient.account_id == account_id)
+            .options(selectinload(Patient.account))
+        )
+    elif role == UserRoleEnum.DOCTOR:
+        statement = (
+            select(Doctor)
+            .where(Doctor.account_id == account_id)
+            .options(selectinload(Doctor.account))
+        )
+    else:
+        raise BackEndInternalError("잘못된 역할이 입력되었습니다.")
+
+    entity_object = (await db.execute(statement)).scalars().first()
+
+    if not entity_object:
+        return None  # Profile not found
+
     # 1. entity_object에 연결된 Account 객체를 가져옵니다.
     account = entity_object.account
     if not account:
@@ -45,6 +96,7 @@ async def update_profile(
         return None
 
     # 2. 업데이트할 데이터를 사전(dict) 형태로 변환합니다.
+    # update_data는 UpdateProfileRequest 타입이므로, model_dump를 사용합니다.
     update_dict = update_data.model_dump(exclude_unset=True)
 
     # 3. 공통 정보(Account)와 역할별 정보(Patient/Doctor)를 순회하며 업데이트합니다.
@@ -62,5 +114,3 @@ async def update_profile(
     # 5. DB의 최신 정보로 객체를 갱신합니다.
     await db.refresh(account)
     await db.refresh(entity_object)
-
-    return entity_object

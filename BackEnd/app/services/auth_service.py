@@ -103,13 +103,13 @@ def _decode_jwt_payload(token: str) -> TokenPayload:
     """
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        account_id = int(payload.get("sub"))
+        account_id = int(payload.get("accout_id"))
         role = payload.get("role")
         if account_id is None or role is None:
             raise InvalidCredentialsError(
-                "토큰 페이로드에 'sub' 또는 'role'이 없습니다."
+                "토큰 페이로드에 'accout_id' 또는 'role'이 없습니다."
             )
-        return TokenPayload(sub=str(account_id), role=role)
+        return TokenPayload(accout_id=str(account_id), role=role)
     except (JWTError, ValueError, TypeError, KeyError) as e:
         raise InvalidCredentialsError(f"토큰 디코딩 실패: {e}") from e
 
@@ -254,7 +254,7 @@ async def authenticate_user(
 
 async def get_current_active_session_info(
     db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)
-) -> Union[Patient, Doctor]:
+) -> dict:
     """
     JWT 토큰으로부터 현재 활성화된 사용자(환자 또는 의사)를 가져오는 FastAPI 의존성입니다.
 
@@ -270,35 +270,14 @@ async def get_current_active_session_info(
                                  토큰에 명시된 사용자가 존재하지 않을 경우 발생합니다.
 
     Returns:
-        토큰에 해당하는 완전히 로드된 Patient 또는 Doctor 객체입니다.
+        토큰 페이로드.
     """
     if token is None:
         raise InvalidCredentialsError("인증 토큰이 없습니다.")
     payload = _decode_jwt_payload(token)
-    account_id = int(payload.sub)
+    return payload.model_dump()
 
-    if payload.role == UserRoleEnum.PATIENT:
-        statement = (
-            select(Patient)
-            .where(Patient.account_id == account_id)
-            .options(selectinload(Patient.account))
-        )
-    elif payload.role == UserRoleEnum.DOCTOR:
-        statement = (
-            select(Doctor)
-            .where(Doctor.account_id == account_id)
-            .options(selectinload(Doctor.account))
-        )
-    else:
-        raise InvalidCredentialsError(
-            f"토큰에 유효하지 않은 사용자 역할이 있습니다: {payload.role}"
-        )
 
-    session_info = (await db.execute(statement)).scalars().first()
-    if session_info is None:
-        raise InvalidCredentialsError("토큰에 명시된 사용자를 찾을 수 없습니다.")
-
-    return session_info
 
 
 async def verify_password_for_account(

@@ -45,3 +45,9 @@ class ConnectionCreationError(Exception):
     def __init__(self, message="연결 요청 처리 중 오류가 발생했습니다."):
         self.message = message
         super().__init__(self.message)
+
+class BackEndInternalError(Exception):
+    """백엔드 내부의 심각한 논리적 오류"""
+    def __init__(self, message="연결 요청 처리 중 오류가 발생했습니다."):
+        self.message = message
+        super().__init__(self.message)

@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Any, List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class SuccessResponse(BaseModel):
@@ -22,3 +22,5 @@ class ErrorResponse(BaseModel):
     error: str
     code: Optional[str] = None
     message: str
+
+    model_config = ConfigDict(from_attributes=True)

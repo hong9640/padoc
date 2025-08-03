@@ -190,7 +190,7 @@ async def disconnect_connection(
     의사 또는 환자가 데이터 열람 연결을 끊습니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    account_id = current_user_data.get("account_id")
+    account_id = current_user_data.get("accout_id")
     role = current_user_data.get("role")
 
     # 예외: 해당 연결은 사용자의 연결이 아닌 경우
