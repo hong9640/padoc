@@ -15,6 +15,7 @@ import CheckSending from "@/components/atoms/checkSending";
 import RadarChart from "@/components/atoms/radarChart";
 import CalendarPage from "@/components/molecules/calenderMolecule";
 import PatientGraphMolecule from "@/components/molecules/patientGraphMolecule";
+import DoctorGraphMolecule from "@/components/molecules/doctorGraphMolecule";
 
 export default function Home() {
   return (
@@ -90,6 +91,9 @@ export default function Home() {
       <CalendarPage />
       <Container height="auto" width="400px">
         <PatientGraphMolecule />
+      </Container>
+      <Container height="auto" width="400px">
+        <DoctorGraphMolecule />
       </Container>
     </div>
   );
