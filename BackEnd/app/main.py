@@ -20,9 +20,14 @@ from app.exceptions import (
     LicenseVerificationError, 
     DuplicateIdError,
     PermissionDeniedError,
-    BadRequestError
+    BadRequestError,
+    InsufficientPermissionsError,
+    AlreadyConnectedError,
+    ConnectionCreationError
 )
 from app.schemas.base import ErrorResponse
+
+# Lifespan 컨텍스트 매니저 정의
 
 # Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager
@@ -51,7 +56,7 @@ async def license_verification_exception_handler(request: Request, exc: LicenseV
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content=ErrorResponse(
-            timestamp=datetime.now(),
+            timestamp=datetime.now().isoformat(),
             status=status.HTTP_400_BAD_REQUEST,
             error="Bad Request",
             message=exc.message
@@ -63,7 +68,7 @@ async def duplicate_id_exception_handler(request: Request, exc: DuplicateIdError
     return JSONResponse(
         status_code=status.HTTP_409_CONFLICT,
         content=ErrorResponse(
-            timestamp=datetime.now(),
+            timestamp=datetime.now().isoformat(),
             status=status.HTTP_409_CONFLICT,
             error="Conflict",
             message=exc.message
@@ -75,7 +80,7 @@ async def permission_denied_exception_handler(request: Request, exc: PermissionD
     return JSONResponse(
         status_code=status.HTTP_403_FORBIDDEN,
         content=ErrorResponse(
-            timestamp=datetime.now(),
+            timestamp=datetime.now().isoformat(),
             status=status.HTTP_403_FORBIDDEN,
             error="Forbidden",
             message=exc.message
@@ -87,9 +92,45 @@ async def bad_request_exception_handler(request: Request, exc: BadRequestError):
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content=ErrorResponse(
-            timestamp=datetime.now(),
+            timestamp=datetime.now().isoformat(),
             status=status.HTTP_400_BAD_REQUEST,
             error="Bad Request",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(InsufficientPermissionsError)
+async def insufficient_permissions_exception_handler(request: Request, exc: InsufficientPermissionsError):
+    return JSONResponse(
+        status_code=status.HTTP_403_FORBIDDEN,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_403_FORBIDDEN,
+            error="Forbidden",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(AlreadyConnectedError)
+async def already_connected_exception_handler(request: Request, exc: AlreadyConnectedError):
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_409_CONFLICT,
+            error="Conflict",
+            message=exc.message
+        ).model_dump()
+    )
+
+@app.exception_handler(ConnectionCreationError)
+async def connection_creation_exception_handler(request: Request, exc: ConnectionCreationError):
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error="Internal Server Error",
             message=exc.message
         ).model_dump()
     )
