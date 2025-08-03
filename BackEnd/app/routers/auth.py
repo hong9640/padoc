@@ -105,7 +105,7 @@ async def verify_password(
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """현재 로그인된 사용자의 비밀번호가 맞는지 확인합니다."""
-    account_id = session_info["id"]
+    account_id = session_info["accout_id"]
     is_valid = await auth_service.verify_password_for_account(
         db, account_id=account_id, password=payload.password
     )

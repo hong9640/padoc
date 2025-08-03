@@ -34,14 +34,14 @@ router = APIRouter(
 )
 async def get_my_profile(
     db: AsyncSession = Depends(get_session),
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """
     서비스를 호출하여 프로필 정보를 가져오고, 결과가 없으면 커스텀 에러를 반환합니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    accout_id = current_user_data.get("accout_id")
-    role = current_user_data.get("role")
+    accout_id = session_info.get("accout_id")
+    role = session_info.get("role")
 
     profile_data = await profile_service.get_profile(
         db=db, account_id=accout_id, role=role
@@ -59,9 +59,9 @@ async def get_my_profile(
 async def update_my_profile(
     payload: UpdateProfileRequest,
     db: AsyncSession = Depends(get_session),
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
-    entity_object = current_user_data.get("entity_object")
+    entity_object = session_info.get("entity_object")
 
     # 서비스 호출
     updated_profile = await profile_service.update_profile(

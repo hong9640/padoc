@@ -13,6 +13,7 @@ from app.schemas.base import ErrorResponse
 from app.models.patients import Patient
 from app.models.doctors import Doctor
 import app.exceptions as exc
+from app.models.enums import UserRoleEnum
 
 router = APIRouter(
     prefix="/dashboard",
@@ -33,19 +34,20 @@ async def get_patient_dashboard(
     start_date: date = Query(default_factory=lambda: date.today() - timedelta(days=30), description="조회 시작일"),
     end_date: date = Query(default_factory=date.today, description="조회 종료일"),
     db: AsyncSession = Depends(get_session),
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """환자/보호자가 자신의 대시보드 정보를 조회합니다."""
-    entity_object = current_user_data.get("entity_object")
+    account_id = session_info["accout_id"]
+    role = session_info["role"]
 
-    if not isinstance(entity_object, Patient):
+    if role != UserRoleEnum.PATIENT:
         raise exc.PermissionDeniedError(message="환자 또는 보호자만 접근할 수 있습니다.")
 
     if start_date > end_date:
         raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
 
     training_history = await dashboard_service.get_patient_training_history(
-        db, entity_object.id, start_date, end_date
+        db, account_id, start_date, end_date
     )
 
     return PatientDashboardResponse(trainings=training_history)
@@ -66,18 +68,20 @@ async def get_patient_details_for_doctor(
     start_date: date = Query(default_factory=lambda: date.today() - timedelta(days=30), description="조회 시작일"),
     end_date: date = Query(default_factory=date.today, description="조회 종료일"),
     db: AsyncSession = Depends(get_session),
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """의사가 특정 환자의 상세 대시보드 정보를 조회합니다."""
-    entity_object = current_user_data.get("entity_object")
+    account_id = session_info["accout_id"]
+    role = session_info["role"]
 
-    if not isinstance(entity_object, Doctor):
-        raise exc.PermissionDeniedError(message="의사만 환자의 대시보드를 조회할 수 있습니다.")
+
+    if role != UserRoleEnum.DOCTOR:
+        raise exc.PermissionDeniedError(message="환자 또는 보호자만 접근할 수 있습니다.")
 
     if start_date > end_date:
         raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
 
-    is_connected = await connection_service.check_connection(db, doctor_id=entity_object.id, patient_id=patient_id)
+    is_connected = await connection_service.check_connection(db, doctor_id=account_id, patient_id=patient_id)
     if not is_connected:
         raise exc.PermissionDeniedError(message="해당 환자에 대한 접근 권한이 없습니다.")
 

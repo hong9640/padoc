@@ -31,15 +31,15 @@ router = APIRouter(
     responses={500: {"model": ErrorResponse, "description": "연결 목록 조회 실패"}},
 )
 async def get_connections(
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
     현재 로그인된 사용자(환자 또는 의사)의 연결된 또는 대기 중인 사용자 목록을 조회합니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    account_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
+    account_id = session_info.get("account_id")
+    role = session_info.get("role")
 
     # 2. 해당 세션 정보를 통해 db에서 연결 또는 대기 중인 사용자 목록 조회
     connections = await connection_service.get_connection_list(
@@ -61,15 +61,15 @@ async def get_connections(
 )
 async def request_connection(
     payload: ConnectionRequestPayload,
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
     의사가 환자에게 데이터 열람 연결을 요청합니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    doctor_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
+    doctor_id = session_info.get("account_id")
+    role = session_info.get("role")
 
     # 예외: 의사 계정에서 보낸 요청이 아닌 경우
     if role != UserRoleEnum.PATIENT:
@@ -96,15 +96,15 @@ async def request_connection(
 )
 async def approve_connection(
     payload: UpdateConnectionStatus,
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
     환자가 의사의 데이터 열람 연결 요청을 승인합니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    patient_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
+    patient_id = session_info.get("account_id")
+    role = session_info.get("role")
 
     # 예외: 환자 계정에서 보낸 요청이 아닌 경우
     if role != UserRoleEnum.PATIENT:
@@ -140,15 +140,15 @@ async def approve_connection(
 )
 async def approve_connection(
     payload: UpdateConnectionStatus,
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
     환자가 의사의 데이터 열람 연결 요청을 승인합니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    patient_id = current_user_data.get("account_id")
-    role = current_user_data.get("role")
+    patient_id = session_info.get("account_id")
+    role = session_info.get("role")
 
     # 예외: 환자 계정에서 보낸 요청이 아닌 경우
     if role != UserRoleEnum.PATIENT:
@@ -183,15 +183,15 @@ async def approve_connection(
 )
 async def disconnect_connection(
     connection_id: int,
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
     의사 또는 환자가 데이터 열람 연결을 끊습니다.
     """
     # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    account_id = current_user_data.get("accout_id")
-    role = current_user_data.get("role")
+    account_id = session_info.get("accout_id")
+    role = session_info.get("role")
 
     # 예외: 해당 연결은 사용자의 연결이 아닌 경우
     if (

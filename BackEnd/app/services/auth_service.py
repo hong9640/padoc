@@ -270,7 +270,7 @@ async def get_current_active_session_info(
                                  토큰에 명시된 사용자가 존재하지 않을 경우 발생합니다.
 
     Returns:
-        토큰 페이로드.
+        토큰에 담긴 정보 딕셔너리.
     """
     if token is None:
         raise InvalidCredentialsError("인증 토큰이 없습니다.")

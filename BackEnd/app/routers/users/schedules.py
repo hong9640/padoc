@@ -29,11 +29,11 @@ router = APIRouter(
     },
 )
 async def get_schedules(
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
-    patient_id = current_user_data.get("id")
-    entity = current_user_data.get("entity_object")
+    patient_id = session_info.get("id")
+    entity = session_info.get("entity_object")
     
     if entity.account.role != UserRoleEnum.PATIENT:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="환자만 스케줄을 조회할 수 있습니다.")
@@ -56,11 +56,11 @@ async def get_schedules(
 )
 async def create_schedule(
     payload: ScheduleDate,
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
-    patient_id = current_user_data.get("id")
-    entity = current_user_data.get("entity_object")
+    patient_id = session_info.get("id")
+    entity = session_info.get("entity_object")
 
     if entity.account.role != UserRoleEnum.PATIENT:
        raise HTTPException(
@@ -93,10 +93,10 @@ async def create_schedule(
 )
 async def delete_schedule(
     schedule_id: int,
-    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
-    patient_id = current_user_data.get("id")
+    patient_id = session_info.get("id")
     result_status = await schedules_service.delete_schedule(
         db, patient_id=patient_id
     )
