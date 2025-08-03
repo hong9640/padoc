@@ -49,7 +49,9 @@ async def get_my_profile(
             content=error_content.model_dump(mode='json')
         )
     
+    # 받은 patient나 doctor 정보를 json 형태로 변환
     entity_data = entity_object.model_dump()
+    # 위에서 받은 데이터의 account의 정보를 json 형태로 변환
     account_data = entity_object.account.model_dump()
 
     # 2. 두 딕셔너리를 결합하여 하나의 평평한 딕셔너리로 만듭니다.
