@@ -29,7 +29,7 @@ router = APIRouter(
     }
 )
 async def get_my_profile(
-    current_user_data: dict = Depends(auth_service.get_current_active_entity_info)
+    current_user_data: dict = Depends(auth_service.get_current_active_session_info)
 ):
     """
     서비스를 호출하여 프로필 정보를 가져오고, 결과가 없으면 커스텀 에러를 반환합니다.
@@ -75,7 +75,7 @@ async def get_my_profile(
 async def update_my_profile(
     payload: UpdateProfileRequest,
     db: AsyncSession = Depends(get_session),
-    current_user_data: dict = Depends(auth_service.get_current_active_entity_info)
+    current_user_data: dict = Depends(auth_service.get_current_active_session_info)
 ):
     entity_object = current_user_data.get("entity_object")
     

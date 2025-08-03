@@ -27,7 +27,7 @@ router = APIRouter(
     },
 )
 async def get_schedules(
-    current_user_data: dict = Depends(auth_service.get_current_active_entity_info),
+    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
@@ -72,7 +72,7 @@ async def get_schedules(
 )
 async def create_schedule(
     payload: ScheduleDate,
-    current_user_data: dict = Depends(auth_service.get_current_active_entity_info),
+    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """
@@ -116,7 +116,7 @@ async def create_schedule(
 )
 async def delete_schedule(
     schedule_id: int,
-    current_user_data: dict = Depends(auth_service.get_current_active_entity_info),
+    current_user_data: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):
     """

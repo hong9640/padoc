@@ -439,7 +439,7 @@ from fastapi.security import OAuth2PasswordBearer
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/sessions")
 
 # get_current_user 및 get_current_doctor 함수는 이전과 동일하게 유지됩니다.
-# (라우터에서 직접 사용되지 않아도, get_current_active_entity_info에서
+# (라우터에서 직접 사용되지 않아도, get_current_active_session_info에서
 # JWT 페이로드 추출 시 내부적으로 유사한 로직을 사용합니다.)
 async def get_current_user(db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)):
     credentials_exception = HTTPException(
@@ -485,7 +485,7 @@ async def get_current_doctor(db: AsyncSession = Depends(get_session), token: str
         raise credentials_exception
     return doctor
 
-async def get_current_active_entity_info(
+async def get_current_active_session_info(
     db: AsyncSession = Depends(get_session), token: str = Depends(oauth2_scheme)
 ) -> dict:
     """
@@ -713,7 +713,7 @@ async def check_id_duplication_endpoint_route(payload: CheckIdDuplicateRequest, 
 async def verify_password_endpoint_route(
     payload: VerifyPasswordRequest,
     db: AsyncSession = Depends(get_session),
-    current_entity_info: dict = Depends(get_current_active_entity_info)
+    current_entity_info: dict = Depends(get_current_active_session_info)
 ):
     """
     현재 로그인된 사용자 (환자 또는 의사)의 비밀번호 재확인
@@ -739,7 +739,7 @@ async def verify_password_endpoint_route(
 async def request_doctor_license_verification_route(
     payload: DoctorLicenseVerificationRequest,
     db: AsyncSession = Depends(get_session),
-    current_entity_info: dict = Depends(get_current_active_entity_info)
+    current_entity_info: dict = Depends(get_current_active_session_info)
 ):
     """
     의사 면허 인증 요청
