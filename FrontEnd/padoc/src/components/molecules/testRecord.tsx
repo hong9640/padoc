@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { useAudioConverter } from '@/hooks/useAudioConverter'; // useAudioConverter 훅 임포트
 import Container from "../atoms/container";
 import Text from "../atoms/text";
 import RecordButton from "../atoms/recordButton";
@@ -9,20 +10,129 @@ import FileUpload from "../atoms/fileUpload";
 
 export default function TestRecord() {
   const [isRecording, setIsRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [wavAudioUrl, setWavAudioUrl] = useState<string | null>(null); // WAV 파일 URL 상태 추가
+  const [decibelHistory, setDecibelHistory] = useState<number[]>([]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
 
-  const handleRecordClick = () => {
-    setIsRecording(prev => !prev);
+  const { convertToWav } = useAudioConverter(); // 훅 사용
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+
+      audioContextRef.current = new window.AudioContext();
+      const source = audioContextRef.current.createMediaStreamSource(stream);
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      source.connect(analyserRef.current);
+
+      mediaRecorderRef.current = new MediaRecorder(stream);
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        audioChunksRef.current.push(event.data);
+      };
+      mediaRecorderRef.current.onstop = async () => { // async로 변경
+        if (audioChunksRef.current.length === 0) return;
+        const originalAudioBlob = new Blob(audioChunksRef.current, { type: audioChunksRef.current[0].type });
+        const originalUrl = URL.createObjectURL(originalAudioBlob);
+        setAudioUrl(originalUrl);
+        audioChunksRef.current = [];
+
+        // WAV로 변환
+        try {
+          const wavBlob = await convertToWav(originalAudioBlob);
+          const wavUrl = URL.createObjectURL(wavBlob); // WAV 파일 URL 생성
+          setWavAudioUrl(wavUrl); // WAV 파일 URL 상태 저장
+          console.log("Converted WAV Blob:", wavBlob);
+
+          // 나중에 API로 파일을 보내는 로직 (WAV Blob 사용)
+          // const sendAudio = async () => {
+          //   const formData = new FormData();
+          //   formData.append('audio', wavBlob, 'recording.wav');
+          //   // await fetch('YOUR_API_ENDPOINT', { method: 'POST', body: formData });
+          // };
+          // sendAudio();
+
+        } catch (error) {
+          console.error("Error converting to WAV:", error);
+        }
+      };
+
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+      setAudioUrl(null);
+      setWavAudioUrl(null); // 녹음 시작 시 WAV URL 초기화
+      setDecibelHistory([]); // 녹음 시작 시 기록 초기화
+      visualize();
+
+      setTimeout(() => {
+        stopRecording();
+      }, 5000);
+    } catch (error) {
+      console.error("Error starting recording:", error);
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+    }
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close();
+    }
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+    setIsRecording(false);
+  };
+
+  const visualize = () => {
+    if (analyserRef.current) {
+      const bufferLength = analyserRef.current.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      const getDecibels = () => {
+        analyserRef.current?.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        let average = sum / bufferLength;
+        const currentDecibel = Math.max(-100, average - 120); // 데시벨 값 조정
+        setDecibelHistory(prev => [...prev, currentDecibel]);
+        animationFrameRef.current = requestAnimationFrame(getDecibels);
+      };
+      getDecibels();
+    }
   };
 
   return (
     <Container backgroundColor="beige" borderRadius="30px" padding="20px">
       <Text>5초간 "아" 발음</Text>
-      <div style={{ display: "flex" }}>
-        <div onClick={handleRecordClick}>
-          <RecordButton />
-        </div>
-        <WaveformVisualizer isRecording={isRecording} />
+      <div style={{ display: "flex", alignItems: 'center' }}>
+        <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
+        <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
       </div>
+      {audioUrl && (
+        <div>
+          <Text>녹음 완료!</Text>
+          <a href={audioUrl} download="recording.webm">원본 다운로드 (.webm)</a>
+        </div>
+      )}
+      {wavAudioUrl && (
+        <div>
+          <a href={wavAudioUrl} download="recording.wav">WAV 다운로드 (.wav)</a>
+        </div>
+      )}
       <div>
         <Text>또는 파일 업로드</Text>
         <FileUpload apiUrl="#test" />

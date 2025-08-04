@@ -1,18 +1,14 @@
 'use client';
-import { useState } from 'react';
 
-export default function RecordButton() {
-  const [isRecording, setIsRecording] = useState(false);
+interface RecordButtonProps {
+  isRecording: boolean;
+  onClick: () => void;
+}
 
-  const handleClick = () => {
-    setIsRecording(prev => !prev);
-    // 🔊 실제 녹음 시작/중지 기능은 나중에 연결
-    console.log(isRecording ? '🔇 녹음 종료' : '🎙️ 녹음 시작');
-  };
-
+export default function RecordButton({ isRecording, onClick }: RecordButtonProps) {
   return (
     <button
-      onClick={handleClick}
+      onClick={onClick}
       style={{
         width: '140px',
         height: '140px',
