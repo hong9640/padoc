@@ -4,9 +4,7 @@ import { useTestStore } from '@/store/testStore';
 import Container from "@/components/atoms/container";
 import Text from "@/components/atoms/text";
 import { useAutoSizing } from "@/hooks/useAutoSizing";
-import MoveButton from "../atoms/moveButton";
 import RadioButton from "../atoms/radioButton";
-import Link from "next/link";
 
 export default function TestPaperweight() {
   const width = useAutoSizing();
@@ -94,11 +92,6 @@ export default function TestPaperweight() {
           </div>
         </div>
       </Container>
-      <div style={{ textAlign: "center", marginTop: "20px" }}>
-        <p>"예"라고 답한 문항 수: {yesCount}</p>
-        <Link href={"/"}><MoveButton value="초기 화면으로" width="auto" margin='10px' /></Link>
-        <Link href={"/test/ahTest"}><MoveButton value="다음 테스트로" width="auto" margin='10px' /></Link>
-      </div>
-    </main>
+      </main>
   )
 }

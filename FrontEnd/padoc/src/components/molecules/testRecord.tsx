@@ -2,13 +2,19 @@
 
 import { useState, useRef } from 'react';
 import { useAudioConverter } from '@/hooks/useAudioConverter'; // useAudioConverter 훅 임포트
+import { useTestStore } from '@/store/testStore';
 import Container from "../atoms/container";
 import Text from "../atoms/text";
 import RecordButton from "../atoms/recordButton";
 import WaveformVisualizer from "../atoms/waveformVisualizer";
-import FileUpload from "../atoms/fileUpload";
 
-export default function TestRecord() {
+interface TestRecordProps {
+  testtype: string;
+};
+
+export default function TestRecord({
+  testtype = "ah", // 기본값을 "ah"로 설정
+}: TestRecordProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [wavAudioUrl, setWavAudioUrl] = useState<string | null>(null); // WAV 파일 URL 상태 추가
@@ -115,9 +121,22 @@ export default function TestRecord() {
     }
   };
 
+  let testWord = "테스트 유형이 잘못되었습니다.";
+
+  if (testtype === "ah") {
+    testWord = "5초간 \"아\" 발음"
+  } else if (testtype === "sentence") {
+    const { testMessages } = useTestStore.getState();
+    if (testMessages && testMessages.length > 0) {
+      testWord = testMessages[0];
+    } else {
+      testWord = "문장 테스트 데이터가 없습니다.";
+    }
+  }
+
   return (
     <Container backgroundColor="beige" borderRadius="30px" padding="20px">
-      <Text>5초간 "아" 발음</Text>
+      <Text>{testWord}</Text>
       <div style={{ display: "flex", alignItems: 'center' }}>
         <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
         <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
@@ -133,10 +152,6 @@ export default function TestRecord() {
           <a href={wavAudioUrl} download="recording.wav">WAV 다운로드 (.wav)</a>
         </div>
       )}
-      <div>
-        <Text>또는 파일 업로드</Text>
-        <FileUpload apiUrl="#test" />
-      </div>
     </Container>
   );
 }
