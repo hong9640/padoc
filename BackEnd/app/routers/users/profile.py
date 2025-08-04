@@ -26,7 +26,7 @@ router = APIRouter(
 
 
 @router.get(
-    "/",
+    "",
     response_model=Union[PatientWithAccountId, DoctorWithAccountId],
     status_code=status.HTTP_200_OK,
     # API 문서에 커스텀 에러 응답을 명시합니다.
@@ -51,7 +51,7 @@ async def get_my_profile(
 
 
 @router.put(
-    "/",
+    "",
     response_model=SuccessResponse,
     summary="내 프로필 정보 수정",
     responses={500: {"model": ErrorResponse, "description": "프로필 업데이트 실패"}},

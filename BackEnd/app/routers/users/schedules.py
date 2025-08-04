@@ -21,7 +21,7 @@ router = APIRouter(
 )
 
 @router.get(
-    "/",
+    "",
     response_model=ScheduleListResponse,
     summary="환자의 스케줄 목록 조회",
     responses={
@@ -45,7 +45,7 @@ async def get_schedules(
 
 
 @router.post(
-    "/",
+    "",
     response_model=SuccessResponse,
     summary="스케줄 생성",
     responses={
