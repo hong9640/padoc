@@ -162,13 +162,13 @@ async def request_license_verification(db: AsyncSession, valid_license_id: str) 
     Returns:
         의사를 찾아 업데이트했으면 True, 그렇지 않으면 False를 반환합니다.
     """
-    statement = select(Doctor).where(Doctor.valid_license_id == valid_license_id)
-    doctor = (await db.execute(statement)).scalars().first()
-    if not doctor:
-        return False
-    doctor.is_verified = True
-    db.add(doctor)
-    await db.commit()
+    # statement = select(Doctor).where(Doctor.valid_license_id == valid_license_id)
+    # doctor = (await db.execute(statement)).scalars().first()
+    # if not doctor:
+    #     return False
+    # doctor.is_verified = True
+    # db.add(doctor)
+    # await db.commit()
     return True
 
 

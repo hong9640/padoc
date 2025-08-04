@@ -24,7 +24,7 @@ router = APIRouter(
 
 
 @router.get(
-    "/",
+    "",
     response_model=ConnectionList,
     summary="연결된/대기 중인 사용자 목록 조회",
     responses={500: {"model": ErrorResponse, "description": "연결 목록 조회 실패"}},

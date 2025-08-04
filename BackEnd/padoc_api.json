@@ -1026,6 +1026,20 @@
             }
           }
         }
+      },
+      "SignUpSuccess": {
+        "description": "",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SuccessResponse"
+            },
+            "example": {
+              "message": "회원가입이 성공적으로 완료되었습니다.",
+              "data":{}
+            }
+          }
+        }
       }
     },
     "requestBodies": {
@@ -1243,7 +1257,7 @@
         },
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Success"
+            "$ref": "#/components/responses/SignUpSuccess"
           },
           "409": {
             "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
