@@ -4,24 +4,28 @@ interface RadioButtonProps {
   id: string;
   name: string;
   label: string;
+  value: string;
   height?: string;
   width?: string;
   selectedColor?: string;
   borderColor?: string;
   labelColor?: string;
-  defaultChecked?: boolean;
+  checked?: boolean;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export default function RadioButton({
   id,
   name,
   label,
+  value,
   height = '40px',
   width = '80px',
   selectedColor = '#113172',
   borderColor = '#ccc',
   labelColor = '#000',
-  defaultChecked = false,
+  checked,
+  onChange,
 }: RadioButtonProps) {
   return (
     <label htmlFor={id} style={{ cursor: 'pointer', display: 'inline-block' }}>
@@ -29,7 +33,9 @@ export default function RadioButton({
         type="radio"
         id={id}
         name={name}
-        defaultChecked={defaultChecked}
+        value={value}
+        checked={checked}
+        onChange={onChange}
         style={{
           display: 'none',
         }}

@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import Container from "../atoms/container";
-import { useWindowWidth } from "@/hooks/useWindowWidth";
+import { useAutoSizing } from "@/hooks/useAutoSizing";
+import MoveButton from "../atoms/moveButton";
 
 export default function TestGuideList() {
-  const windowWidth = useWindowWidth()
-  let width = "1080px"
-  if (windowWidth) {
-    width = windowWidth > 1080 ? "1080px" : "auto";
-  }
+  const width = useAutoSizing();
+
   return (
-    <Container backgroundColor="beige" width={width}>
+    <Container backgroundColor="beige" width={width} borderRadius="30px">
       <p style={{ textAlign: "center" }}>테스트 전 안내사항</p>
       <div style={{ fontSize: "16px", lineHeight: "1.6", textAlign: "initial" }}>
         <ol style={{ listStyleType: "decimal", paddingLeft: "20px" }}>
@@ -29,6 +27,9 @@ export default function TestGuideList() {
           </li>
         </ol>
       </div>
+      <Link href={"/test/paperweight"}>
+        <MoveButton value="테스트 진행하기" width="150px" />
+      </Link>
     </Container>
   );
 }

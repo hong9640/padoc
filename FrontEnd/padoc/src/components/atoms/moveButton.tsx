@@ -11,6 +11,7 @@ interface MoveButtonProps {
   fontSize?: string;
   borderRadius?: string;
   border?: string;
+  margin?: string;
 }
 
 export default function MoveButton({
@@ -23,6 +24,7 @@ export default function MoveButton({
   fontSize = '1rem',
   borderRadius = '6px',
   border = 'none',
+  margin,
 }: MoveButtonProps) {
   const router = useRouter();
 
@@ -46,6 +48,7 @@ export default function MoveButton({
         whiteSpace: 'normal',      // 줄바꿈 허용
         wordBreak: 'break-word',   // 단어 단위 줄바꿈
         textAlign: 'center',
+        margin,
       }}
     >
       {value}
