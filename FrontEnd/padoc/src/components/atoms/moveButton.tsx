@@ -16,7 +16,7 @@ interface MoveButtonProps {
 export default function MoveButton({
   url = '#',
   value = '이동',
-  height = '40px',
+  height = 'auto',  // 자동 높이
   width = '100px',
   backgroundColor = '#113172',
   color = 'white',
@@ -31,20 +31,24 @@ export default function MoveButton({
   };
 
   return (
-    <input
-      type="button"
-      value={value}
+    <button
       onClick={handleClick}
       style={{
-        height,
+        minHeight: height,
         width,
         backgroundColor,
         color,
         fontSize,
         borderRadius,
         border,
-        cursor: 'pointer'
+        cursor: 'pointer',
+        padding: '0.5rem',
+        whiteSpace: 'normal',      // 줄바꿈 허용
+        wordBreak: 'break-word',   // 단어 단위 줄바꿈
+        textAlign: 'center',
       }}
-    />
+    >
+      {value}
+    </button>
   );
 }
