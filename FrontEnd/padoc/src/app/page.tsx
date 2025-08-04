@@ -12,8 +12,6 @@ import RadioButton from "@/components/atoms/radioButton";
 import RecordButton from "@/components/atoms/recordButton";
 import WaveformVisualizer from "@/components/atoms/waveformVisualizer";
 import FileUpload from "@/components/atoms/fileUpload";
-import PlayButton from "@/components/atoms/playButton";
-import AudioWaveformPlayer from "@/components/atoms/audioWaveformPlayer";
 import AudioWaveformController from "@/components/molecules/audioWaveformController";
 import PatientVoiceTrainingTable from "@/components/molecules/patientVoiceTrainingTable";
 import PatientSearchBar from "@/components/atoms/patientSearchBar";
