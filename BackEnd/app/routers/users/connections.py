@@ -11,7 +11,6 @@ from app.models.enums import ConnectionStatusEnum, UserRoleEnum
 from app.schemas.base import SuccessResponse, ErrorResponse
 from app.schemas.connection import (
     UpdateConnectionStatus,
-    Connection,
     ConnectionList,
     ConnectionRequestPayload,
 )
@@ -128,17 +127,17 @@ async def approve_connection(
 
 
 @router.put(
-    "/approve",
+    "/reject",
     response_model=SuccessResponse,
-    summary="환자가 의사의 연결 요청을 승인",
+    summary="환자가 의사의 연결 요청을 거절",
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
         404: {"model": ErrorResponse, "description": "요청을 찾을 수 없음"},
         409: {"model": ErrorResponse, "description": "잘못된 요청 상태"},
-        500: {"model": ErrorResponse, "description": "연결 승인 실패"},
+        500: {"model": ErrorResponse, "description": "연결 거절 실패"},
     },
 )
-async def approve_connection(
+async def reject_connection(
     payload: UpdateConnectionStatus,
     session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),

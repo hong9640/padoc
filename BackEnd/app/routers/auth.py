@@ -18,7 +18,8 @@ router = APIRouter(prefix="/auth", tags=["인증"])
     response_model=SuccessResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
-        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"}
+        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"},
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
     },
     summary="환자 회원가입"
 )
@@ -37,7 +38,8 @@ async def signup_patient(payload: auth.PatientSignup, db: AsyncSession = Depends
     status_code=status.HTTP_201_CREATED,
     responses={
         400: {"model": ErrorResponse, "description": "의사 면허증이 유효하지 않을 경우"},
-        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"}
+        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"},
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
     },
     summary="의사 회원가입"
 )
@@ -54,7 +56,10 @@ async def signup_doctor(payload: auth.DoctorSignup, db: AsyncSession = Depends(g
     "/sessions",
     response_model=auth.LoginResponse,
     status_code=status.HTTP_200_OK,
-    responses={401: {"model": ErrorResponse, "description": "로그인 실패"}},
+    responses={
+        401: {"model": ErrorResponse, "description": "로그인 실패"},
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+    },
     summary="로그인 및 토큰 발급"
 )
 async def login_for_access_token(
@@ -79,7 +84,11 @@ async def login_for_access_token(
 @router.delete(
     "/sessions",
     response_model=SuccessResponse,
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
+    responses={
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+    },
+    summary="로그아웃"
 )
 async def logout_user():
     """
@@ -92,6 +101,9 @@ async def logout_user():
     "/check-duplicate-id",
     response_model=CheckResponse,
     status_code=status.HTTP_200_OK,
+    responses={
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+    },
     summary="아이디 중복 확인"
 )
 async def check_id_duplication(
@@ -108,6 +120,9 @@ async def check_id_duplication(
     "/verify-password",
     response_model=CheckResponse,
     status_code=status.HTTP_200_OK,
+    responses={
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+    },
     summary="비밀번호 재확인"
 )
 async def verify_password(
@@ -130,6 +145,9 @@ async def verify_password(
     "/verify-doctor-license", 
     response_model=CheckResponse,
     status_code=status.HTTP_200_OK,
+    responses={
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+    },
     summary="의사 면허 번호 확인"
 )
 async def verify_and_update_doctor_license(

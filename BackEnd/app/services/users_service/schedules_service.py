@@ -1,28 +1,37 @@
 import os
 from datetime import datetime, timedelta, timezone
+from typing import Optional, Union, List
+
 from fastapi import HTTPException, Depends, status
 from jose import jwt, JWTError
 from passlib.context import CryptContext
-from sqlmodel import select
-from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional, Union, List
-from app.models.accounts import Account
-from app.models.patients import Patient, PatientCreate, PatientRead
-from app.models.doctors import Doctor, DoctorCreate, DoctorRead
-from sqlmodel import select
-from sqlalchemy.orm import selectinload
-from app.models import Patient, PatientCreate, Doctor, DoctorCreate # DoctorCreate 임포트 확인
-from app.db import get_session
-from app.schemas.profile import UpdateProfileRequest
-from app.models.enums import UserRoleEnum
 from sqlalchemy.exc import IntegrityError
-from app.schemas.profile import PatientWithAccountId, DoctorWithAccountId
-from app.models import CalendarEvent
-from app.schemas.schedule import ScheduleDate, ScheduleCreate
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from sqlmodel import select
+
+from app.db import get_session
+from app.exceptions import BadRequestError, BackEndInternalError
+from app.models import (
+    CalendarEvent,
+)
+from app.models.enums import UserRoleEnum
+from app.schemas.profile import DoctorWithAccountId, PatientWithAccountId
+from app.schemas.schedule import ScheduleCreate, ScheduleDate
 
 
-async def get_schedules_by_patient_id(db: AsyncSession, patient_id: int) -> List[CalendarEvent]:
-    """환자 ID로 모든 스케줄을 조회하고, 날짜순으로 정렬하여 반환합니다."""
+async def get_schedules_by_patient_id(
+    db: AsyncSession, patient_id: int
+) -> List[CalendarEvent]:
+    """환자 ID로 모든 스케줄을 조회하고, 날짜순으로 정렬하여 반환합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        patient_id: 스케줄을 조회할 환자의 계정 ID입니다.
+
+    Returns:
+        조회된 CalendarEvent 객체의 리스트를 반환합니다.
+    """
     statement = (
         select(CalendarEvent)
         .where(CalendarEvent.patient_id == patient_id)
@@ -34,45 +43,78 @@ async def get_schedules_by_patient_id(db: AsyncSession, patient_id: int) -> List
 
 
 async def create_schedule(
-    db: AsyncSession, 
-    patient_id: int, 
-    schedule_data: ScheduleCreate
-) -> Optional[CalendarEvent]:
+    db: AsyncSession, patient_id: int, schedule_data: ScheduleCreate
+) -> CalendarEvent:
+    """새로운 스케줄을 생성하고 데이터베이스에 추가합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        patient_id: 스케줄을 생성할 환자의 계정 ID입니다.
+        schedule_data: 생성할 스케줄의 날짜 정보가 담긴 스키마 객체입니다.
+
+    Raises:
+        BadRequestError: 해당 날짜에 이미 스케줄이 존재하는 경우 발생합니다.
+        BackEndInternalError: 데이터베이스 저장 과정에서 오류가 발생한 경우입니다.
+
+    Returns:
+        성공적으로 생성된 CalendarEvent 객체를 반환합니다.
     """
-    새로운 스케줄을 생성합니다.
-    성공 시 생성된 CalendarEvent 객체를, 실패 시 None을 반환합니다.
-    """
+    statement = (
+        select(CalendarEvent)
+        .where(CalendarEvent.patient_id == patient_id)
+        .where(CalendarEvent.event_date == schedule_data.date)
+    )
+    result = await db.execute(statement)
+
+    # .first()를 호출하여 실제 데이터 행(row)을 가져옵니다.
+    # 조회된 데이터가 없으면 existing_event는 None이 됩니다.
+    existing_event = result.scalars().first()
+
+    # 가져온 데이터 행이 존재하는지(None이 아닌지) 확인합니다.
+    if existing_event:
+        raise BadRequestError("이미 예약된 날짜입니다.")
     try:
         new_schedule = CalendarEvent(
-            patient_id=patient_id,
-            event_date=schedule_data.date
+            patient_id=patient_id, event_date=schedule_data.date
         )
-        
+
         db.add(new_schedule)
         await db.commit()
         await db.refresh(new_schedule)
         
         return new_schedule
+
     except Exception:
         await db.rollback()
-        return None
+        raise BackEndInternalError("스케줄 생성에 실패했습니다.")
 
 
-async def delete_schedule(db: AsyncSession, patient_id: int) -> str:
+async def delete_schedule(db: AsyncSession, patient_id: int, schedule_id: int) -> None:
+    """환자의 특정 스케줄을 삭제합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        patient_id: 스케줄을 삭제할 환자의 계정 ID입니다.
+        schedule_id: 삭제할 스케줄의 고유 ID입니다.
+
+    Raises:
+        BadRequestError: 삭제할 스케줄을 찾을 수 없거나, 해당 환자의 스케줄이 아닐 경우 발생합니다.
+    
+    Returns:
+        None
+    """
     # 1. 삭제할 스케줄을 ID로 조회합니다.
-    statement = select(CalendarEvent).where(CalendarEvent.patient_id == patient_id)
+    statement = (
+        select(CalendarEvent)
+        .where(CalendarEvent.patient_id == patient_id)
+        .where(CalendarEvent.id == schedule_id)
+    )
     schedule_to_delete = (await db.execute(statement)).scalars().first()
 
-    # 2. 스케줄이 존재하지 않으면 "NOT_FOUND"를 반환합니다.
-    if not schedule_to_delete:
-        return "NOT_FOUND"
+    # 2. 스케줄이 존재하지 않으면 에러를 발생시킵니다.
+    if schedule_to_delete is None:
+        raise BadRequestError("삭제할 스케줄을 찾을 수 없습니다.")
 
-    # 3. 요청자(로그인한 사용자)가 스케줄의 소유자가 아니면 "FORBIDDEN"을 반환합니다.
-    if schedule_to_delete.patient_id != patient_id:
-        return "FORBIDDEN"
-    
-    # 4. 모든 검증을 통과하면 DB에서 삭제를 진행하고 "SUCCESS"를 반환합니다.
+    # 3. 모든 검증을 통과하면 DB에서 삭제를 진행합니다.
     await db.delete(schedule_to_delete)
     await db.commit()
-    return "SUCCESS"
-
