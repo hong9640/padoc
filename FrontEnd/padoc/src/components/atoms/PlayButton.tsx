@@ -35,4 +35,4 @@ const PlayButton: React.FC<PlayButtonProps> = ({ isPlaying, onClick, size = 50 }
   );
 };
 
-export default PlayButton;
+export default PlayButton
