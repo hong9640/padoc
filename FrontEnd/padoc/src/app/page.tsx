@@ -20,6 +20,7 @@ import DoctorGraphMolecule from "@/components/molecules/doctorGraphMolecule";
 import AudioWaveformController from "@/components/molecules/audioWaveformController";
 import PatientVoiceTrainingTable from "@/components/molecules/patientVoiceTrainingTable";
 import PatientSearchBar from "@/components/atoms/patientSearchBar";
+import ConnectedDoctorList from "@/components/organisms/connectedDoctorList";
 
 export default function Home() {
   // 예시용 더미 데이터
@@ -167,6 +168,9 @@ export default function Home() {
       <PatientSearchBar
         onSearch={(query) => alert(`검색어: ${query}`)}
         placeholder="환자 이름을 검색하세요" />
+      <Container>
+        <ConnectedDoctorList />
+      </Container>
     </div>
   );
 }
