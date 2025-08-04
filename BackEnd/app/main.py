@@ -60,7 +60,7 @@ async def license_verification_exception_handler(request: Request, exc: LicenseV
             status=status.HTTP_400_BAD_REQUEST,
             error="Bad Request",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 @app.exception_handler(DuplicateIdError)
@@ -84,7 +84,7 @@ async def permission_denied_exception_handler(request: Request, exc: PermissionD
             status=status.HTTP_403_FORBIDDEN,
             error="Forbidden",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 @app.exception_handler(BadRequestError)
@@ -96,7 +96,7 @@ async def bad_request_exception_handler(request: Request, exc: BadRequestError):
             status=status.HTTP_400_BAD_REQUEST,
             error="Bad Request",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 @app.exception_handler(InsufficientPermissionsError)
@@ -108,7 +108,7 @@ async def insufficient_permissions_exception_handler(request: Request, exc: Insu
             status=status.HTTP_403_FORBIDDEN,
             error="Forbidden",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 @app.exception_handler(AlreadyConnectedError)
@@ -120,7 +120,7 @@ async def already_connected_exception_handler(request: Request, exc: AlreadyConn
             status=status.HTTP_409_CONFLICT,
             error="Conflict",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 @app.exception_handler(ConnectionCreationError)
@@ -132,7 +132,7 @@ async def connection_creation_exception_handler(request: Request, exc: Connectio
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error="Internal Server Error",
             message=exc.message
-        ).model_dump()
+        ).model_dump(mode='json')
     )
 
 

@@ -48,19 +48,16 @@ async def get_connection_list(db: AsyncSession, account_id: int, role: UserRoleE
     Returns:
         이름 정보가 추가된 Connection 뷰 모델 객체의 리스트를 반환합니다.
     """
-    # 별칭(alias)을 사용하여 Patient와 Doctor 테이블을 명확히 구분
-    PatientName = aliased(Patient, name="patient_name_alias")
-    DoctorName = aliased(Doctor, name="doctor_name_alias")
 
     # 기본 SELECT 문: 필요한 모든 정보를 JOIN으로 가져옴
     statement = (
         select(
             PatientDoctorAccess,
-            PatientName.full_name.label("patient_name"),
-            DoctorName.full_name.label("doctor_name")
+            Patient.full_name.label("patient_name"),
+            Doctor.full_name.label("doctor_name")
         )
-        .join(PatientName, PatientDoctorAccess.patient_id == PatientName.account_id)
-        .join(DoctorName, PatientDoctorAccess.doctor_id == DoctorName.account_id)
+        .join(Patient, PatientDoctorAccess.patient_id == Patient.account_id)
+        .join(Doctor, PatientDoctorAccess.doctor_id == Doctor.account_id)
     )
 
     # 역할에 따라 WHERE 조건 추가
