@@ -39,12 +39,12 @@ async def get_my_profile(
     """
     서비스를 호출하여 프로필 정보를 가져오고, 결과가 없으면 커스텀 에러를 반환합니다.
     """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    accout_id = session_info.get("accout_id")
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
+    account_id = session_info.get("account_id")
     role = session_info.get("role")
 
     profile_data = await profile_service.get_profile(
-        db=db, account_id=accout_id, role=role
+        db=db, account_id=account_id, role=role
     )
 
     return profile_data
@@ -61,13 +61,13 @@ async def update_my_profile(
     db: AsyncSession = Depends(get_session),
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    accout_id = session_info.get("accout_id")
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
+    account_id = session_info.get("account_id")
     role = session_info.get("role")
 
     # 서비스 호출
     await profile_service.update_profile(
-        db=db, account_id=accout_id, role=role, update_data=payload
+        db=db, account_id=account_id, role=role, update_data=payload
     )
 
     return SuccessResponse(message="프로필이 성공적으로 업데이트되었습니다.")

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exceptions import PermissionDeniedError
+import app.exceptions as exc
 from app.db import get_session
 
 from app.models.enums import ConnectionStatusEnum, UserRoleEnum
@@ -26,6 +27,7 @@ router = APIRouter(
 @router.get(
     "",
     response_model=ConnectionList,
+    status_code=status.HTTP_200_OK,
     summary="연결된/대기 중인 사용자 목록 조회",
     responses={500: {"model": ErrorResponse, "description": "연결 목록 조회 실패"}},
 )
@@ -36,7 +38,7 @@ async def get_connections(
     """
     현재 로그인된 사용자(환자 또는 의사)의 연결된 또는 대기 중인 사용자 목록을 조회합니다.
     """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
     account_id = session_info.get("account_id")
     role = session_info.get("role")
 
@@ -51,6 +53,7 @@ async def get_connections(
 @router.post(
     "/requests",
     response_model=SuccessResponse,
+    status_code=status.HTTP_200_OK,
     summary="의사가 환자에게 연결 요청",
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
@@ -66,25 +69,29 @@ async def request_connection(
     """
     의사가 환자에게 데이터 열람 연결을 요청합니다.
     """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    doctor_id = session_info.get("account_id")
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
+    account_id = session_info.get("account_id")
     role = session_info.get("role")
 
+    if account_id is None:
+        raise exc.BackEndInternalError("시스템 에러")
+
     # 예외: 의사 계정에서 보낸 요청이 아닌 경우
-    if role != UserRoleEnum.PATIENT:
+    if role != UserRoleEnum.DOCTOR:
         raise PermissionDeniedError("의사만 연결을 요청할 수 있습니다.")
 
     # 2. 요청한 환자 id와 연결하는 튜플 생성 및 등록
     await connection_service.create_connection_request(
-        db, doctor_id=doctor_id, patient_id=payload.patient_id
+        db, doctor_id=account_id, patient_id=payload.patient_id
     )
     # 3. 등록 성공 여부를 응답 형식에 맞춰 전송
-    return SuccessResponse()
+    return SuccessResponse(message="연결 요청을 성공적으로 보냈습니다.")
 
 
 @router.put(
     "/approve",
     response_model=SuccessResponse,
+    status_code=status.HTTP_200_OK,
     summary="환자가 의사의 연결 요청을 승인",
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
@@ -101,7 +108,7 @@ async def approve_connection(
     """
     환자가 의사의 데이터 열람 연결 요청을 승인합니다.
     """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
     patient_id = session_info.get("account_id")
     role = session_info.get("role")
 
@@ -129,6 +136,7 @@ async def approve_connection(
 @router.put(
     "/reject",
     response_model=SuccessResponse,
+    status_code=status.HTTP_200_OK,
     summary="환자가 의사의 연결 요청을 거절",
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
@@ -145,7 +153,7 @@ async def reject_connection(
     """
     환자가 의사의 데이터 열람 연결 요청을 승인합니다.
     """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
     patient_id = session_info.get("account_id")
     role = session_info.get("role")
 
@@ -188,8 +196,8 @@ async def disconnect_connection(
     """
     의사 또는 환자가 데이터 열람 연결을 끊습니다.
     """
-    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 accout_id와 role 확인
-    account_id = session_info.get("accout_id")
+    # 1. 세션 정보를 바탕으로 유저 정보 파싱하여 account_id와 role 확인
+    account_id = session_info.get("account_id")
     role = session_info.get("role")
 
     # 예외: 해당 연결은 사용자의 연결이 아닌 경우

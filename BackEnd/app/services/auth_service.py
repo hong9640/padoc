@@ -103,13 +103,13 @@ def _decode_jwt_payload(token: str) -> TokenPayload:
     """
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        account_id = int(payload.get("accout_id"))
+        account_id = int(payload.get("account_id"))
         role = payload.get("role")
         if account_id is None or role is None:
             raise InvalidCredentialsError(
-                "토큰 페이로드에 'accout_id' 또는 'role'이 없습니다."
+                "토큰 페이로드에 'account_id' 또는 'role'이 없습니다."
             )
-        return TokenPayload(accout_id=str(account_id), role=role)
+        return TokenPayload(account_id=str(account_id), role=role)
     except (JWTError, ValueError, TypeError, KeyError) as e:
         raise InvalidCredentialsError(f"토큰 디코딩 실패: {e}") from e
 

@@ -449,7 +449,7 @@ async def get_current_user(db: AsyncSession = Depends(get_session), token: str =
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id: str = payload.get("accout_id")
+        user_id: str = payload.get("account_id")
         user_role: str = payload.get("role")
         if user_id is None or user_role != Role.USER:
             raise credentials_exception
@@ -471,7 +471,7 @@ async def get_current_doctor(db: AsyncSession = Depends(get_session), token: str
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        doctor_login_id: str = payload.get("accout_id")
+        doctor_login_id: str = payload.get("account_id")
         user_role: str = payload.get("role")
         if doctor_login_id is None or user_role != Role.DOCTOR:
             raise credentials_exception
@@ -499,7 +499,7 @@ async def get_current_active_session_info(
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        entity_id: str = payload.get("accout_id")
+        entity_id: str = payload.get("account_id")
         entity_role_str: str = payload.get("role")
         if entity_id is None or entity_role_str is None:
             raise credentials_exception
@@ -683,7 +683,7 @@ async def login_for_access_token_route(payload: LoginRequest, db: AsyncSession =
         )
     
     access_token = create_access_token(
-        data={"accout_id": authenticated_entity.user_id if payload.role == Role.USER else authenticated_entity.doctor_login_id,
+        data={"account_id": authenticated_entity.user_id if payload.role == Role.USER else authenticated_entity.doctor_login_id,
               "role": payload.role.value}
     )
     return {"access_token": access_token, "token_type": "bearer"}

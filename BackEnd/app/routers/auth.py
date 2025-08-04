@@ -72,7 +72,7 @@ async def login_for_access_token(
     if not account:
         raise exc.InvalidCredentialsError("로그인 ID 또는 비밀번호가 잘못되었습니다.")
 
-    token_payload = auth.TokenPayload(accout_id=str(account.id), role=account.role.value)
+    token_payload = auth.TokenPayload(account_id=str(account.id), role=account.role.value)
     access_token = auth_service.create_access_token(data=token_payload.model_dump())
     
     return auth.LoginResponse(
@@ -131,7 +131,7 @@ async def verify_password(
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """현재 로그인된 사용자의 비밀번호가 맞는지 확인합니다."""
-    account_id = session_info["accout_id"]
+    account_id = session_info["account_id"]
     is_valid = await auth_service.verify_password_for_account(
         db, account_id=account_id, password=payload.password
     )

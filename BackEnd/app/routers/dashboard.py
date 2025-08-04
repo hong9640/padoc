@@ -37,7 +37,7 @@ async def get_patient_dashboard(
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """환자/보호자가 자신의 대시보드 정보를 조회합니다."""
-    account_id = session_info["accout_id"]
+    account_id = session_info["account_id"]
     role = session_info["role"]
 
     if role != UserRoleEnum.PATIENT:
@@ -71,7 +71,7 @@ async def get_patient_details_for_doctor(
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
     """의사가 특정 환자의 상세 대시보드 정보를 조회합니다."""
-    account_id = session_info["accout_id"]
+    account_id = session_info["account_id"]
     role = session_info["role"]
 
 

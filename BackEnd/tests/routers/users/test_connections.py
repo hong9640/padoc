@@ -19,7 +19,7 @@ async def test_connection_flow(client: AsyncClient, doctor_auth_headers: dict, p
     request_payload = {"patient_id": patient_account_id}
     req_conn_res = await client.post("/users/connections/requests", json=request_payload, headers=doctor_auth_headers)
     assert req_conn_res.status_code == 200
-    assert req_conn_res.json()["message"] == "요청이 성공적으로 처리되었습니다."
+    assert req_conn_res.json()["message"] == "연결 요청을 성공적으로 보냈습니다."
 
     # 3. (환자) 자신에게 온 연결 요청 확인
     # 요청 목록을 조회하여 'pending' 상태의 요청이 있는지 확인합니다.
