@@ -1,6 +1,9 @@
-// 의사가 환자를 검색해서 자신과 연결할수 있게 하는페이지
-// 검색할때 의사가 아이디만 검색할지 이름만 검색할지 전화번호검색은 되게할지 
-// 이런거 못정해서 코드가 완전한 상태가 아님 수정이 반드시 필요함
+// ✅ PatientSearchBar.tsx (Atom)
+// ✅ 역할: 텍스트 입력 및 검색 버튼 포함된 검색 바
+
+// ✅ 용도: 환자 이름(ID) 검색 기능 제공 → 상위에서 쿼리로 상태 갱신
+// ✅ 구조: input + button 포함한 form
+
 "use client";
 
 import React, { useState } from "react";
@@ -10,10 +13,7 @@ interface PatientSearchBarProps {
   placeholder?: string;
 }
 
-const PatientSearchBar: React.FC<PatientSearchBarProps> = ({
-  onSearch,
-  placeholder = "환자 이름 또는 ID를 입력하세요",
-}) => {
+const PatientSearchBar: React.FC<PatientSearchBarProps> = ({ onSearch, placeholder = "환자 이름 또는 ID를 입력하세요" }) => {
   const [query, setQuery] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -30,14 +30,11 @@ const PatientSearchBar: React.FC<PatientSearchBarProps> = ({
         placeholder={placeholder}
         style={inputStyle}
       />
-      <button type="submit" style={buttonStyle}>
-        검색
-      </button>
+      <button type="submit" style={buttonStyle}>검색</button>
     </form>
   );
 };
 
-// 스타일 정의
 const searchFormStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
