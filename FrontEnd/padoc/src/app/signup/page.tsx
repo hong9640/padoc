@@ -167,8 +167,8 @@ const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       <h1 style={{ textAlign: 'center', fontSize: '1.8rem', marginBottom: '1.5rem' }}>회원가입</h1>
 
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem' }}>
-        <button onClick={() => setAccountType('patient')} style={{ padding: '0.5rem 1.5rem', backgroundColor: accountType === 'patient' ? '#1C2A53' : '#eee', color: accountType === 'patient' ? 'white' : 'black', borderTopLeftRadius: '10px', borderBottomLeftRadius: '10px', border: '1px solid #1C2A53' }}>일반 계정</button>
-        <button onClick={() => setAccountType('doctor')} style={{ padding: '0.5rem 1.5rem', backgroundColor: accountType === 'doctor' ? '#1C2A53' : '#eee', color: accountType === 'doctor' ? 'white' : 'black', borderTopRightRadius: '10px', borderBottomRightRadius: '10px', border: '1px solid #1C2A53' }}>의사 계정</button>
+        <button onClick={() => setAccountType('patient')} style={{ padding: '0.5rem 1.5rem', backgroundColor: accountType === 'patient' ? '#1C2A53' : '#eee', color: accountType === 'patient' ? 'white' : 'black', borderTopLeftRadius: '10px', borderBottomLeftRadius: '10px', border: '1px solid #1C2A53', cursor: 'pointer' }}>일반 계정</button>
+        <button onClick={() => setAccountType('doctor')} style={{ padding: '0.5rem 1.5rem', backgroundColor: accountType === 'doctor' ? '#1C2A53' : '#eee', color: accountType === 'doctor' ? 'white' : 'black', borderTopRightRadius: '10px', borderBottomRightRadius: '10px', border: '1px solid #1C2A53', cursor: 'pointer' }}>의사 계정</button>
       </div>
 
       <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '1.5rem' }}>
