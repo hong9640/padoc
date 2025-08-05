@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import boto3
 from app import storage
 from app import db
-from app.schemas.training import TrainingBasicUploadRequest, TrainingUploadUrlResponse, AdvancedTrainingRequest, AdvancedTrainingResultResponse, AFeaturesSchema, SentenceFeaturesSchema
+from app.schemas.training import TrainingBasicUploadRequest, TrainingUploadUrlResponse, AdvancedTrainingRequest, AdvancedTrainingResultResponse
 from app.services import training_service
 from app.models import Account
 from app.services import auth_service
@@ -66,4 +66,3 @@ async def submit_advanced_training_result(
         record_id=payload.record_id,
         current_user=current_user
     )
-

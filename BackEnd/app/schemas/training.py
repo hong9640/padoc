@@ -1,7 +1,9 @@
 from pydantic import BaseModel, Field
 from app.models import enums
-from typing import Optional, List, Union
+from typing import Optional, Union
 
+# screening 스키마의 응답 모델을 가져와 재사용합니다.
+from app.schemas.screening import AFeaturesResponse, SentenceFeaturesResponse
 
 
 # 훈련 음성 파일 제출 요청 시 받는 데이터
@@ -16,34 +18,13 @@ class TrainingUploadUrlResponse(BaseModel):
     record_id: int
     upload_url: str
 
+# 심화 훈련 요청
 class AdvancedTrainingRequest(BaseModel):
     record_id: int = Field(..., example=1)
 
-class AFeaturesSchema(BaseModel):
-    record_id: int
-    jitter_local: float
-    jitter_rap: float
-    jitter_ppq5: float
-    jitter_ddp: float
-    shimmer_local: float
-    shimmer_apq3: float
-    shimmer_apq5: float
-    shimmer_apq11: float
-    shimmer_dda: float
-    hnr: float
-    nhr: float
-    f0: float
-    max_f0: float
-    min_f0: float
-
-
-class SentenceFeaturesSchema(BaseModel):
-    record_id: int
-    cpp: float
-    csid: float
-    sampling_data: dict
-
+# 심화 훈련 결과 응답
 class AdvancedTrainingResultResponse(BaseModel):
     message: str = "심화 훈련 결과가 성공적으로 처리되었습니다."
     record_id: int
-    result: Optional[Union[AFeaturesSchema, SentenceFeaturesSchema]] 
+    # 수정된 부분: screening 스키마의 응답 모델을 사용합니다.
+    result: Optional[Union[AFeaturesResponse, SentenceFeaturesResponse]]

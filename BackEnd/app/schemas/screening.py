@@ -1,11 +1,5 @@
-# app/schemas/schema.py
-
 from pydantic import BaseModel, Field
 from typing import Optional, List
-from datetime import datetime
-
-# enums에서 RecordingTypeEnum을 임포트합니다.
-from app.models.enums import RecordingTypeEnum
 
 # =================================================================
 # API 응답 스키마 (Pydantic Models)

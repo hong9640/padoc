@@ -23,11 +23,10 @@ from app.exceptions import (
     BadRequestError,
     InsufficientPermissionsError,
     AlreadyConnectedError,
-    ConnectionCreationError
+    ConnectionCreationError,
+    NotFoundError  # 새로 추가
 )
 from app.schemas.base import ErrorResponse
-
-# Lifespan 컨텍스트 매니저 정의
 
 # Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager
@@ -42,6 +41,18 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 # --- 전역 예외 핸들러 --- 
+
+@app.exception_handler(NotFoundError)  # 새로 추가된 핸들러
+async def not_found_exception_handler(request: Request, exc: NotFoundError):
+    return JSONResponse(
+        status_code=status.HTTP_404_NOT_FOUND,
+        content=ErrorResponse(
+            timestamp=datetime.now().isoformat(),
+            status=status.HTTP_404_NOT_FOUND,
+            error="Not Found",
+            message=exc.message
+        ).model_dump(mode='json')
+    )
 
 @app.exception_handler(InvalidCredentialsError)
 async def invalid_credentials_exception_handler(request: Request, exc: InvalidCredentialsError):

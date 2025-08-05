@@ -48,6 +48,12 @@ class ConnectionCreationError(Exception):
 
 class BackEndInternalError(Exception):
     """백엔드 내부의 심각한 논리적 오류"""
-    def __init__(self, message="연결 요청 처리 중 오류가 발생했습니다."):
+    def __init__(self, message="백엔드 내부 처리 중 오류가 발생했습니다."):
+        self.message = message
+        super().__init__(self.message)
+
+class NotFoundError(Exception):
+    """요청한 리소스를 찾을 수 없을 때 발생하는 예외"""
+    def __init__(self, message="요청한 리소스를 찾을 수 없습니다."):
         self.message = message
         super().__init__(self.message)

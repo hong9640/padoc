@@ -1,12 +1,7 @@
-# app/routers/screening_router.py
-
-from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, status
-from typing import Optional
+from fastapi import APIRouter, Depends, UploadFile, File, Form
 from app.models.enums import RecordingTypeEnum
-from app.services.screening_service import ScreeningService
-from app.services.auth_service import get_current_active_session_info
+from app.services.screening_service import screening_service, ScreeningService
 from app.schemas.screening import ScreeningResponse, AFeaturesResponse, SentenceFeaturesResponse
-from app.models.accounts import Account
 from app.schemas.base import ErrorResponse
 from app.exceptions import BackEndInternalError
 
@@ -17,48 +12,43 @@ router = APIRouter(
 )
 
 @router.post(
-        "/", 
-        response_model=ScreeningResponse,
-        responses={
-        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"},
-        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+    "/",
+    response_model=ScreeningResponse,
+    responses={
+        400: {"model": ErrorResponse, "description": "잘못된 요청"},
+        500: {"model": ErrorResponse, "description": "서버 내부 오류"},
     },
-        )
-async def analyze_and_diagnose(
-    voice_file: UploadFile = File(..., description="분석을 위한 훈련 음성 파일 (wav, mp3 등)"),
-    # 파일이 아닌 숫자를 보낸다.(Form)
-    patient_id: int = Form(..., description="음성 파일 소유 환자 ID"),
-    recording_type: RecordingTypeEnum = Form(..., description="'a' 소리 또는 문장 소리"),
-    current_user: Account = Depends(get_current_active_session_info)
+)
+async def analyze_voice_from_iot(
+    voice_file: UploadFile = File(..., description="분석할 음성 파일 (wav, mp3 등)"),
+    recording_type: RecordingTypeEnum = Form(..., description="'a' 또는 문장 녹음 유형"),
+    service: ScreeningService = Depends(lambda: screening_service),
 ):
     """
-    음성 파일을 받아 AI 모델로 진단하고, 그 결과를 반환합니다.
-    """
-    if current_user.id != patient_id:
-        raise PermissionError()
+    IoT 기기에서 음성 파일을 받아 AI 모델로 분석하고, 그 결과를 즉시 반환합니다.
+    이 엔드포인트는 인증이 필요 없으며, 결과를 데이터베이스에 저장하지 않습니다.
 
-    # 스크리닝 서비스 호출
-    analysis_result = await ScreeningService.process_voice_for_screening(
+    **Args**:
+    - **voice_file**: 분석할 음성 파일 (필수).
+    - **recording_type**: 녹음 유형 (`voice_a` 또는 `voice_sentence`) (필수).
+
+    **Raises**:
+    - **HTTP 400 Bad Request**: 음성 파일이 비어 있거나 처리할 수 없는 유형일 때 발생합니다.
+    - **HTTP 500 Internal Server Error**: 분석 과정에서 서버 오류가 발생할 때 발생합니다.
+    """
+    analysis_result = await service.process_voice_for_screening(
         voice_file=voice_file,
-        voice_type=recording_type
+        voice_type=recording_type,
     )
 
-    # 응답 스키마에 맞게 결과를 정리
+    response_data = {}
+
     if isinstance(analysis_result, AFeaturesResponse):
-        return ScreeningResponse(
-            id=1, # DB 저장이 없으므로 임시 ID
-            patient_id=patient_id,
-            file_path=voice_file.filename,
-            recording_type=recording_type,
-            a_features=analysis_result
-        )
+        response_data["a_features"] = analysis_result
     elif isinstance(analysis_result, SentenceFeaturesResponse):
-        return ScreeningResponse(
-            id=1, # DB 저장이 없으므로 임시 ID
-            patient_id=patient_id,
-            file_path=voice_file.filename,
-            recording_type=recording_type,
-            sentence_features=analysis_result
-        )
+        response_data["sentence_features"] = analysis_result
     else:
-        raise BackEndInternalError(message="알 수 없는 분석 결과 형식입니다.")
+        # 서비스에서 이미 처리되었어야 하지만, 안전을 위해 추가
+        raise BackEndInternalError("알 수 없는 분석 결과 형식입니다.")
+
+    return ScreeningResponse(**response_data)
