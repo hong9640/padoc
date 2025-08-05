@@ -670,6 +670,18 @@
           "valid_license_id"
         ]
       },
+      "ScreeningResponse": {
+        "type": "object",
+        "description": "인증 없이 음성을 분석한 결과",
+        "properties": {
+          "a_features": {
+            "$ref": "#/components/schemas/VoiceAFeatures"
+          },
+          "sentence_features": {
+            "$ref": "#/components/schemas/VoiceSentenceFeatures"
+          }
+        }
+      },
       "ScreeningRequest": {
         "type": "object",
         "properties": {
@@ -906,16 +918,6 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/LoginResponse"
-            }
-          }
-        }
-      },
-      "ScreeningResponse": {
-        "description": "음성 분석 정보",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/VoiceInformation"
             }
           }
         }
@@ -1390,14 +1392,58 @@
         "tags": [
           "진단권유시스템"
         ],
-        "summary": "음성 진단 기능",
-        "description": "음성 파일을 입력 받으면 내부 기능을 통해 특징 추출 및 진단 수행합니다.",
+        "summary": "진단을 위한 음성 분석",
+        "description": "음성 파일을 받아 AI 모델로 분석하고, 그 결과를 즉시 반환합니다.이 엔드포인트는 인증이 필요 없으며, 결과를 데이터베이스에 저장하지 않습니다.",
         "requestBody": {
-          "$ref": "#/components/requestBodies/Screening"
+          "description": "분석할 음성 파일과 녹음 유형을 multipart/form-data 형식으로 전송합니다.",
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "voice_file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "분석할 음성 파일 (wav, mp3 등)"
+                  },
+                  "recording_type": {
+                    "type": "string",
+                    "enum": [
+                      "voice_a",
+                      "voice_sentence"
+                    ],
+                    "description": "'a' 또는 문장 녹음 유형"
+                  }
+                },
+                "required": [
+                  "voice_file",
+                  "recording_type"
+                ]
+              }
+            }
+          }
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/ScreeningResponse"
+            "description": "음성 분석 성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreeningResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 요청. 음성 파일이 비어 있거나 처리할 수 없는 유형일 때 발생합니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
