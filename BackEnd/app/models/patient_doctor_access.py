@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 class PatientDoctorAccessBase(SQLModel):
     patient_id: int
     doctor_id: int
-    status: "ConnectionStatusEnum" = Field(default=ConnectionStatusEnum.PENDING)
+    connection_status: "ConnectionStatusEnum" = Field(default=ConnectionStatusEnum.PENDING)
 
 class PatientDoctorAccess(PatientDoctorAccessBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -44,4 +44,4 @@ class PatientDoctorAccessRead(PatientDoctorAccessBase):
     model_config = {"from_attributes": True}
 
 class PatientDoctorAccessUpdate(SQLModel):
-    status: "ConnectionStatusEnum"
+    connection_status: "ConnectionStatusEnum"

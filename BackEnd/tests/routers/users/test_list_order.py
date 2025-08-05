@@ -24,8 +24,8 @@ async def create_and_connect_patient(client: AsyncClient, doctor_headers: dict, 
 
     # 4. 환자가 요청을 찾아 승인
     pending_list_res = await client.get("/users/connections", headers=patient_headers)
-    request_id = pending_list_res.json()[0]["id"]
-    await client.put("/users/connections/approve", json={"request_id": request_id}, headers=patient_headers)
+    connection_id = pending_list_res.json()["connections"][0]["id"]
+    await client.put("/users/connections/approve", json={"connection_id": connection_id}, headers=patient_headers)
     
     return patient_id
 

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 from app.db import get_session
 from app.schemas.base import ErrorResponse
-from app.schemas.schedule import ScheduleDate, ScheduleListResponse, ScheduleCreate, PermissionDeniedError, ScheduleNotFoundError
+from app.schemas.schedule import ScheduleListResponse, ScheduleCreate, PermissionDeniedError, ScheduleNotFoundError
 from app.schemas.base import SuccessResponse
 from app.services import auth_service
 from app.services.users_service import schedules_service

@@ -27,29 +27,29 @@ async def test_connection_flow(client: AsyncClient, doctor_auth_headers: dict, p
     assert pending_list_res.status_code == 200
     pending_connections = pending_list_res.json()
     assert len(pending_connections) == 1
-    connection_request = pending_connections[0]
-    assert connection_request["status"] == "pending"
-    request_id = connection_request["id"] # 승인/거절에 사용할 요청 ID
+    connection_request = pending_connections["connections"][0]
+    assert connection_request["connection_status"] == "pending"
+    connection_id = connection_request["id"] # 승인/거절에 사용할 요청 ID
 
     # 4. (환자) 연결 요청 승인하기
-    approve_payload = {"request_id": request_id}
+    approve_payload = {"connection_id": connection_id}
     approve_res = await client.put("/users/connections/approve", json=approve_payload, headers=patient_auth_headers)
     assert approve_res.status_code == 200
 
     # 5. (의사) 연결이 'approved' 상태인지 확인
     doctor_conn_list_res = await client.get("/users/connections", headers=doctor_auth_headers)
     assert doctor_conn_list_res.status_code == 200
-    doctor_connections = doctor_conn_list_res.json()
+    doctor_connections = doctor_conn_list_res.json()["connections"]
     assert len(doctor_connections) == 1
-    assert doctor_connections[0]["status"] == "approved"
+    assert doctor_connections[0]["connection_status"] == "approved"
     assert doctor_connections[0]["patient_name"] == patient_signup_data["full_name"]
     connection_id_to_delete = doctor_connections[0]["id"]
 
     # 6. (의사) 연결 해제하기
     delete_res = await client.delete(f"/users/connections/{connection_id_to_delete}", headers=doctor_auth_headers)
-    assert delete_res.status_code == 200
+    assert delete_res.status_code == 204
 
     # 7. (환자) 연결이 해제되어 목록에 없는지 최종 확인
     final_list_res = await client.get("/users/connections", headers=patient_auth_headers)
     assert final_list_res.status_code == 200
-    assert len(final_list_res.json()) == 0
+    assert len(final_list_res.json()["connections"]) == 0
