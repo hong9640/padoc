@@ -12,6 +12,7 @@ interface MoveButtonProps {
   borderRadius?: string;
   border?: string;
   margin?: string;
+  onClick?: () => void;
 }
 
 export default function MoveButton({
@@ -25,11 +26,16 @@ export default function MoveButton({
   borderRadius = '6px',
   border = 'none',
   margin,
+  onClick,
 }: MoveButtonProps) {
   const router = useRouter();
 
   const handleClick = () => {
-    router.push(url);
+    if (onClick) {
+      onClick();
+    } else {
+      router.push(url);
+    }
   };
 
   return (
