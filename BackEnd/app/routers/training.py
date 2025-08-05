@@ -26,14 +26,15 @@ router = APIRouter(
     )
 async def submit_training_file(
     payload: TrainingBasicUploadRequest,
-    current_user: Account = Depends(auth_service.get_current_active_session_info),
+    current_user: dict = Depends(auth_service.get_current_active_session_info),
     s3_client: boto3.client = Depends(storage.get_s3_client),
     session: AsyncSession = Depends(db.get_session),
 ):
     """
     훈련 음성 파일 제출을 위한 업로드 URL을 반환합니다.
     """
-    if current_user.id != payload.patient_id:
+    account_id = current_user.get("account_id")
+    if account_id != payload.patient_id:
         raise PermissionDeniedError("환자가 아닙니다.")
 
     return await training_service.generate_presigned_url_and_create_record(
@@ -52,14 +53,13 @@ async def submit_training_file(
         )
 async def submit_advanced_training_result(
     payload: AdvancedTrainingRequest,
-    current_user: Account = Depends(auth_service.get_current_active_session_info),
+    current_user: dict = Depends(auth_service.get_current_active_session_info),
     s3_client: boto3.client = Depends(storage.get_s3_client),
     session: AsyncSession = Depends(db.get_session)
 ):
     """
     심화 훈련을 시작하고, AI 모델 처리 결과를 반환합니다.
     """
-    
     return await training_service.process_advanced_training(
         db=session,
         s3_client=s3_client,

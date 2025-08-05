@@ -84,7 +84,7 @@ async def process_advanced_training(
     db: AsyncSession,
     s3_client: boto3.client,
     record_id: int,
-    current_user: Account
+    current_user: dict
 ) -> AdvancedTrainingResultResponse:
     """
     record_id에 해당하는 파일을 S3에서 가져와 AI 모델로 처리하고, 결과를 DB에 저장한 후 반환합니다.
@@ -96,7 +96,7 @@ async def process_advanced_training(
     if not record:
         raise NotFoundError("해당 음성 기록을 찾을 수 없습니다.")
 
-    if record.patient_id != current_user.id:
+    if record.patient_id != current_user.get("account_id"):
         raise PermissionDeniedError("접근 권한이 없습니다.")
 
     try:
