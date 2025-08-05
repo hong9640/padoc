@@ -1733,7 +1733,19 @@
             "$ref": "#/components/responses/Error"
           }
         }
-      }
+      },
+      "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "description": "삭제할 스케줄의 고유 ID",
+            "schema": {
+              "type": "integer",
+              "example": 34
+            }
+          }
+        ]
     },
     "/users/connections": {
       "get": {
