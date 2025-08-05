@@ -1711,7 +1711,9 @@
             "$ref": "#/components/responses/Error"
           }
         }
-      },
+      }
+    },
+    "/users/schedules/{schedule_id}": {
       "delete": {
         "tags": [
           "사용자 - 스케줄 관리"
@@ -1723,9 +1725,6 @@
             "bearerAuth": []
           }
         ],
-        "requestBody": {
-          "$ref": "#/components/requestBodies/ScheduleDate"
-        },
         "responses": {
           "204": {
             "description": "성공적으로 처리되었으며, 반환할 콘텐츠가 없습니다."

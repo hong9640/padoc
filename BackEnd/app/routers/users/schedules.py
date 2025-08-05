@@ -80,7 +80,7 @@ async def create_schedule(
 
 @router.delete(
     "/{schedule_id}",
-    status_code=status.HTTP_200_OK,
+    status_code=status.HTTP_204_OK,
     summary="스케줄 삭제",
     response_model=SuccessResponse,
     responses={
