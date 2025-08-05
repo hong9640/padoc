@@ -10,7 +10,6 @@ from app.schemas.screening import SentenceScreeningResult
 # 훈련 음성 파일 제출 요청 시 받는 데이터
 class TrainingBasicUploadRequest(BaseModel):
     file_name: str = Field(..., example="training_voice_20250804.wav")
-    device_id: str = Field(..., example="iot-device-12345")
     patient_id: int = Field(..., example=1)
     type: enums.RecordingTypeEnum = Field(..., example="voice_a")
 

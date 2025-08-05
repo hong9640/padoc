@@ -27,7 +27,7 @@ async def generate_presigned_url_and_create_record(
     훈련 음성 파일 업로드를 위해 DB 레코드를 생성하고 S3 업로드 URL을 반환합니다.
     """
     try:
-        s3_key = f"training-data/{req.patient_id}/{req.device_id}/{req.file_name}"
+        s3_key = f"training-data/{req.patient_id}/{req.file_name}"
         
         record_create_data = VoiceRecordCreate(
             patient_id=req.patient_id,
