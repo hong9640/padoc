@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from enum import Enum
-from typing import Optional, List, TYPE_CHECKING, Any
+from typing import Optional, List, TYPE_CHECKING, Any, Union
 from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
 from app.schemas.auth import PatientProfile
@@ -37,3 +37,5 @@ class UpdateProfileRequest(BaseModel):
     address: Optional[str] = None
     gender: Optional[GenderEnum] = None
     age: Optional[int] = None
+
+ProfileResponse = Union[PatientWithAccountId, DoctorWithAccountId]

@@ -9,8 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import get_session
 from app.schemas.base import ErrorResponse
 from app.schemas.profile import (
-    DoctorWithAccountId,
-    PatientWithAccountId,
+    ProfileResponse,
     UpdateProfileRequest,
 )
 from app.services import auth_service
@@ -27,7 +26,7 @@ router = APIRouter(
 
 @router.get(
     "",
-    response_model=Union[PatientWithAccountId, DoctorWithAccountId],
+    response_model=ProfileResponse,
     status_code=status.HTTP_200_OK,
     # API 문서에 커스텀 에러 응답을 명시합니다.
     responses={500: {"model": ErrorResponse, "description": "사용자를 찾을 수 없음"}},

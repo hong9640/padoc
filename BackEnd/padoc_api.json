@@ -440,7 +440,7 @@
           "a_features": {
             "nullable": true,
             "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_a'일 때 사용됩니다.",
-            "$ref": "#/components/schemas/VoiceAFeatures"
+            "$ref": "#/components/schemas/VoiceAhFeatures"
           },
           "sentence_features": {
             "nullable": true,
@@ -456,7 +456,7 @@
           }
         }
       },
-      "VoiceAFeatures": {
+      "VoiceAhFeatures": {
         "type": "object",
         "description": "'아(a)' 발음 등 단일 모음 음성에 대한 음향 분석 데이터 지표",
         "properties": {
@@ -670,15 +670,19 @@
           "valid_license_id"
         ]
       },
-      "ScreeningResponse": {
+      "AhScreeningResult": {
         "type": "object",
-        "description": "인증 없이 음성을 분석한 결과",
+        "description": "ah 음성 데이터를 기반으로 진단한 결과",
+        "$ref": "#/components/schemas/VoiceAhFeatures"
+      },
+      "SentenceScreeningResult": {
+        "type": "object",
+        "description": "문장 음성 데이터를 기반으로 진단한 결과",
         "properties": {
-          "a_features": {
-            "$ref": "#/components/schemas/VoiceAFeatures"
-          },
-          "sentence_features": {
-            "$ref": "#/components/schemas/VoiceSentenceFeatures"
+          "ai_score":{
+            "type": "integer",
+            "description": "ai가 추론한 질환이 있을 가능성(%)",
+            "example": 20
           }
         }
       },
@@ -1052,8 +1056,26 @@
             }
           }
         }
-      }
-    },
+      },
+      "ScreeningResponse": {
+        "description": "음성 데이터를 기반으로 간편하게 진단한 결과",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AhScreeningResult"
+                },
+                {
+                  "$ref": "#/components/schemas/SentenceScreeningResult"
+                }
+              ]
+            }
+            }
+          }
+        }
+    }
+    ,
     "requestBodies": {
       "AdvTrainingResult": {
         "description": "심화 훈련 결과",
@@ -1144,7 +1166,7 @@
         }
       },
       "Screening": {
-        "description": "진단을 위한 음성 파일",
+        "description": "분석할 음성 파일과 녹음 유형을 multipart/form-data 형식으로 전송합니다.",
         "required": true,
         "content": {
           "multipart/form-data": {
@@ -1221,7 +1243,8 @@
         }
       }
     }
-  },
+  }
+  ,
   "tags": [
     {
       "name": "회원관리",
@@ -1405,46 +1428,11 @@
         "summary": "진단을 위한 음성 분석",
         "description": "음성 파일을 받아 AI 모델로 분석하고, 그 결과를 즉시 반환합니다.이 엔드포인트는 인증이 필요 없으며, 결과를 데이터베이스에 저장하지 않습니다.",
         "requestBody": {
-          "description": "분석할 음성 파일과 녹음 유형을 multipart/form-data 형식으로 전송합니다.",
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "voice_file": {
-                    "type": "string",
-                    "format": "binary",
-                    "description": "분석할 음성 파일 (wav, mp3 등)"
-                  },
-                  "recording_type": {
-                    "type": "string",
-                    "enum": [
-                      "None",
-                      "voice_a",
-                      "voice_sentence"
-                    ],
-                    "description": "`voice_a` 또는 `voice_sentence` 유형"
-                  }
-                },
-                "required": [
-                  "voice_file",
-                  "recording_type"
-                ]
-              }
-            }
-          }
+          "$ref": "#/components/requestBodies/Screening"
         },
         "responses": {
           "200": {
-            "description": "음성 분석 성공 응답",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScreeningResponse"
-                }
-              }
-            }
+            "$ref": "#/components/responses/ScreeningResponse"
           },
           "400": {
             "description": "잘못된 요청. 음성 파일이 비어 있거나 처리할 수 없는 유형일 때 발생합니다.",
@@ -1652,7 +1640,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Success"
+            "$ref": "#/components/responses/ProfileResponse"
           }
         }
       },
@@ -1672,7 +1660,7 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/ProfileResponse"
+            "$ref": "#/components/responses/Success"
           }
         }
       }

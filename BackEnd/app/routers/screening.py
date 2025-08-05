@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, UploadFile, File, Form
 from app.models.enums import RecordingTypeEnum
 from app.services.screening_service import process_voice_for_screening
-from app.schemas.screening import ScreeningResponse, AFeaturesResponse, SentenceFeaturesResponse
+from app.schemas.screening import ScreeningResponse
 from app.schemas.base import ErrorResponse
 from app.exceptions import BackEndInternalError
 
@@ -32,14 +32,4 @@ async def analyze_voice(
         voice_type=recording_type,
     )
 
-    response_data = {}
-
-    if isinstance(analysis_result, AFeaturesResponse):
-        response_data["a_features"] = analysis_result
-    elif isinstance(analysis_result, SentenceFeaturesResponse):
-        response_data["sentence_features"] = analysis_result
-    else:
-        # 서비스에서 이미 처리되었어야 하지만, 안전을 위해 추가
-        raise BackEndInternalError("알 수 없는 분석 결과 형식입니다.")
-
-    return ScreeningResponse(**response_data)
+    return analysis_result
