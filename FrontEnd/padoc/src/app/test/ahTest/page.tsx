@@ -16,7 +16,10 @@ export default function Page() {
       <Text>1번 음성 테스트 <br />녹음 버튼을 누르고 <br /> 5초간 "아" 소리를 내주세요.</Text>
       <Container backgroundColor="beige" borderRadius="30px" width="100%" padding="20px">
         <TestRecord testtype="ah" />
+<<<<<<< HEAD
         <Link href={"/test/sentencetest"}><MoveButton value="제출하기" width="auto" margin='10px' /></Link>
+=======
+>>>>>>> 749c7988ccff3e6ea621948ed4bb9b0dd3131189
         <div>
           <Text>또는 파일 업로드</Text>
           <FileUpload apiUrl="#test" />

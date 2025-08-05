@@ -7,6 +7,10 @@ import Container from "../atoms/container";
 import Text from "../atoms/text";
 import RecordButton from "../atoms/recordButton";
 import WaveformVisualizer from "../atoms/waveformVisualizer";
+import MoveButton from '../atoms/moveButton';
+import SubmitButton from '../atoms/submitButton';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface TestRecordProps {
   testtype: string;
@@ -18,12 +22,16 @@ export default function TestRecord({
   const [isRecording, setIsRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [wavAudioUrl, setWavAudioUrl] = useState<string | null>(null); // WAV 파일 URL 상태 추가
+  const [wavBlob, setWavBlob] = useState<Blob | null>(null);
   const [decibelHistory, setDecibelHistory] = useState<number[]>([]);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const router = useRouter();
+
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
 
   const { convertToWav } = useAudioConverter(); // 훅 사용
 
@@ -56,18 +64,11 @@ export default function TestRecord({
 
         // WAV로 변환
         try {
-          const wavBlob = await convertToWav(originalAudioBlob);
-          const wavUrl = URL.createObjectURL(wavBlob); // WAV 파일 URL 생성
+          const convertedWavBlob = await convertToWav(originalAudioBlob);
+          const wavUrl = URL.createObjectURL(convertedWavBlob); // WAV 파일 URL 생성
           setWavAudioUrl(wavUrl); // WAV 파일 URL 상태 저장
-          console.log("Converted WAV Blob:", wavBlob);
-
-          // 나중에 API로 파일을 보내는 로직 (WAV Blob 사용)
-          // const sendAudio = async () => {
-          //   const formData = new FormData();
-          //   formData.append('audio', wavBlob, 'recording.wav');
-          //   // await fetch('YOUR_API_ENDPOINT', { method: 'POST', body: formData });
-          // };
-          // sendAudio();
+          setWavBlob(convertedWavBlob);
+          console.log("Converted WAV Blob:", convertedWavBlob);
 
         } catch (error) {
           console.error("Error converting to WAV:", error);
@@ -78,6 +79,7 @@ export default function TestRecord({
       setIsRecording(true);
       setAudioUrl(null);
       setWavAudioUrl(null); // 녹음 시작 시 WAV URL 초기화
+      setWavBlob(null);
       setDecibelHistory([]); // 녹음 시작 시 기록 초기화
       visualize();
 
@@ -121,12 +123,21 @@ export default function TestRecord({
     }
   };
 
+  const handleSuccess = async (data: any) => {
+    console.log("handleSubmit called with data:", data);
+    // You can use the 'data' received from the SubmitButton if needed
+    const nextTest = testtype === 'ah' ? "/test/sentencetest" : "/test/result";
+    router.push(nextTest);
+  };
+
   let testWord = "테스트 유형이 잘못되었습니다.";
+  let nextTest = "/test/sentencetest"
 
   if (testtype === "ah") {
     testWord = "5초간 \"아\" 발음"
   } else if (testtype === "sentence") {
     const { testMessages } = useTestStore.getState();
+    nextTest = "/test/result"
     if (testMessages && testMessages.length > 0) {
       testWord = testMessages[0];
     } else {
@@ -145,6 +156,7 @@ export default function TestRecord({
         <div>
           <Text>녹음 완료!</Text>
           <a href={audioUrl} download="recording.webm">원본 다운로드 (.webm)</a>
+          <SubmitButton value="제출하기" width="auto" onSuccess={handleSuccess} url='beApiUrl' />
         </div>
       )}
       {wavAudioUrl && (
@@ -152,6 +164,7 @@ export default function TestRecord({
           <a href={wavAudioUrl} download="recording.wav">WAV 다운로드 (.wav)</a>
         </div>
       )}
+      <Link href={nextTest}><MoveButton value='개발자용, 다음 테스트로' /></Link>
     </Container>
   );
 }
