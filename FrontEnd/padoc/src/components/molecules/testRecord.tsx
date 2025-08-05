@@ -124,7 +124,7 @@ export default function TestRecord({
     }
   };
 
-  const handleSuccess = async (data: any) => {
+  const handleSubmit = async (data: any) => {
     console.log("handleSubmit called with data:", data);
     // You can use the 'data' received from the SubmitButton if needed
     const nextTest = testtype === 'voice_a' ? "/test/sentencetest" : "/test/result";
@@ -134,9 +134,9 @@ export default function TestRecord({
   let testWord = "테스트 유형이 잘못되었습니다.";
   let nextTest = "/test/sentencetest"
 
-  if (testtype === "ah") {
+  if (testtype === "voice_a") {
     testWord = "5초간 \"아\" 발음"
-  } else if (testtype === "sentence") {
+  } else if (testtype === "voice_sentence") {
     const { testMessages } = useTestStore.getState();
     nextTest = "/test/result"
     if (testMessages && testMessages.length > 0) {
@@ -146,10 +146,27 @@ export default function TestRecord({
     }
   }
 
-  const payload = {
-    "recording_type":testtype,
-    "voice_file":""
-  }
+  const handleApiSubmit = async () => {
+    if (!wavBlob) {
+      throw new Error("녹음된 파일이 없습니다.");
+    }
+
+    const formData = new FormData();
+    formData.append("recording_type", testtype);
+    formData.append("voice_file", wavBlob, "recording.wav");
+
+    const response = await fetch(beApiUrl, {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || "서버 응답 오류");
+    }
+
+    return await response.json();
+  };
 
   return (
     <Container backgroundColor="beige" borderRadius="30px" padding="20px">
@@ -161,13 +178,7 @@ export default function TestRecord({
       {audioUrl && (
         <div>
           <Text>녹음 완료!</Text>
-          <a href={audioUrl} download="recording.webm">원본 다운로드 (.webm)</a>
-          <SubmitButton value="제출하기" width="auto" onSuccess={handleSuccess} url='beApiUrl' payload={payload} />
-        </div>
-      )}
-      {wavAudioUrl && (
-        <div>
-          <a href={wavAudioUrl} download="recording.wav">WAV 다운로드 (.wav)</a>
+          <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
         </div>
       )}
       <Link href={nextTest}><MoveButton value='개발자용, 다음 테스트로' /></Link>
