@@ -80,9 +80,8 @@ async def create_schedule(
 
 @router.delete(
     "/{schedule_id}",
-    status_code=status.HTTP_204_OK,
+    status_code=status.HTTP_204_NO_CONTENT,
     summary="스케줄 삭제",
-    response_model=SuccessResponse,
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
         409: {"model": ErrorResponse, "description": "해당하는 스케줄이 없음"},
