@@ -11,6 +11,8 @@ interface SubmitButtonProps {
   fontSize?: string;
   borderRadius?: string;
   border?: string;
+  margin?: string;
+  onClick?: (data: any) => void; // Callback for successful submission, passes response data
 }
 
 export default function SubmitButton({
@@ -24,6 +26,8 @@ export default function SubmitButton({
   fontSize = '1rem',
   borderRadius = '6px',
   border = 'none',
+  margin,
+  onClick,
 }: SubmitButtonProps) {
   const handleSubmit = async () => {
     if (!url) {
@@ -41,11 +45,14 @@ export default function SubmitButton({
       });
 
       if (!response.ok) {
-        throw new Error('서버 응답 오류');
+        throw new Error(`서버 응답 오류: ${response.status} ${response.statusText}`);
       }
 
       const data = await response.json();
       console.log('서버 응답:', data);
+      if (onClick) {
+        onClick(data);
+      }
     } catch (error) {
       console.error('제출 실패:', error);
     }
@@ -65,6 +72,7 @@ export default function SubmitButton({
         borderRadius,
         border,
         cursor: 'pointer',
+        margin
       }}
     />
   );
