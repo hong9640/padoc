@@ -1,7 +1,7 @@
 from fastapi import UploadFile
 from typing import Union
 from app.models.enums import RecordingTypeEnum
-from app.schemas.screening import AFeaturesResponse, SentenceFeaturesResponse
+from app.schemas.screening import AhScreeningResult, SentenceScreeningResult
 from app.exceptions import BackEndInternalError, BadRequestError
 from app.services.praat_service import praat_service
 from app.services.parkinson_model_service import parkinson_model_service
@@ -10,7 +10,7 @@ from app.services.parkinson_model_service import parkinson_model_service
 async def process_voice_for_screening(
     voice_file: UploadFile,
     voice_type: RecordingTypeEnum,
-) -> Union[AFeaturesResponse, SentenceFeaturesResponse]:
+) -> Union[AhScreeningResult, SentenceScreeningResult]:
     """
     업로드된 음성 파일을 AI 모델로 분석하고 결과를 반환합니다.
     이 함수는 인증이 필요 없으며, 데이터베이스에 결과를 저장하지 않습니다.
@@ -35,12 +35,12 @@ async def process_voice_for_screening(
         if voice_type == RecordingTypeEnum.voice_a:
             # 'a' 소리는 Praat 서비스로 분석
             analysis_result = await praat_service.analyze_a_sound(voice_data)
-            return AFeaturesResponse(**analysis_result)
+            return AhScreeningResult(**analysis_result)
         
         elif voice_type == RecordingTypeEnum.voice_sentence:
             # 문장 소리는 Parkinson 모델 서비스로 분석
             analysis_result = await parkinson_model_service.analyze_sentence(voice_data)
-            return SentenceFeaturesResponse(**analysis_result)
+            return SentenceScreeningResult(**analysis_result)
         
         else:
             # 이 경우는 발생하지 않아야 하지만, 안전장치로 추가

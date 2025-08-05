@@ -12,7 +12,7 @@ from app.models.enums import RecordingTypeEnum
 from app.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
 from app.schemas.training import TrainingBasicUploadRequest, TrainingUploadUrlResponse, AdvancedTrainingResultResponse
-from app.schemas.screening import AFeaturesResponse, SentenceFeaturesResponse
+from app.schemas.screening import AhScreeningResult as AFeaturesResponse, SentenceScreeningResult as SentenceFeaturesResponse
 from app.services.praat_service import praat_service
 from app.services.parkinson_model_service import parkinson_model_service
 
