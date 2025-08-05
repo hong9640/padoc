@@ -12,16 +12,29 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const handleSuccess = (data: any) => {
+  const handleLogin = async () => {
+    const loginData = { login_id: id, password };
+
+    const res = await fetch("http://i13a106.p.ssafy.io:8000/auth/sessions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(loginData),
+    });
+
+    if (!res.ok) {
+      setError("로그인 실패: 아이디 또는 비밀번호가 틀렸습니다.");
+      throw new Error("로그인 실패");
+    }
+
+    const data = await res.json();
     localStorage.setItem("access_token", data.access_token);
     localStorage.setItem("role", data.role);
     localStorage.setItem("account_id", String(data.account_id));
-    // alert("로그인 성공!");
+    alert("로그인 성공!");
     // window.location.href = "/";
-  };
-
-  const handleError = () => {
-    setError("로그인 실패: 아이디 또는 비밀번호가 틀렸습니다.");
+    return data; // 성공 시 데이터 반환 (SubmitButton이 onSuccess 실행함)
   };
 
   return (
@@ -61,10 +74,9 @@ const LoginPage = () => {
 
         <SubmitButton
           value="로그인"
-          payload={{ login_id: id, password }}
-          url="http://i13a106.p.ssafy.io:8000/auth/sessions"
-          onSuccess={handleSuccess}
-          onError={handleError}
+          onClick={handleLogin}
+          onError={(err) => console.error("로그인 실패:", err)}
+          onSuccess={(data) => console.log("로그인 성공:", data)}
           height="40px"
           width="100%"
           backgroundColor="#113172"
