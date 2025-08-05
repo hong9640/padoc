@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "PADAC API",
+    "title": "PADOC API",
     "version": "1.0",
     "description": "파킨슨병 음성 데이터 분석 및 관리 플랫폼(PADAC) API 명세서"
   },
@@ -685,14 +685,24 @@
       "ScreeningRequest": {
         "type": "object",
         "properties": {
-          "file": {
+          "voice_file": {
             "type": "string",
             "format": "binary",
-            "description": "진단할 음성 파일 (wav, mp3 등)"
+            "description": "분석할 음성 파일 (wav, mp3 등)"
+          },
+          "recording_type": {
+            "type": "string",
+            "enum": [
+              "None",
+              "voice_a",
+              "voice_sentence"
+            ],
+            "description": "`voice_a` 또는 `voice_sentence` 유형"
           }
         },
         "required": [
-          "file"
+          "voice_file",
+          "recording_type"
         ]
       },
       "BasicTrainingRequest": {
@@ -1038,7 +1048,7 @@
             },
             "example": {
               "message": "회원가입이 성공적으로 완료되었습니다.",
-              "data":{}
+              "data": {}
             }
           }
         }
@@ -1410,10 +1420,11 @@
                   "recording_type": {
                     "type": "string",
                     "enum": [
+                      "None",
                       "voice_a",
                       "voice_sentence"
                     ],
-                    "description": "'a' 또는 문장 녹음 유형"
+                    "description": "`voice_a` 또는 `voice_sentence` 유형"
                   }
                 },
                 "required": [

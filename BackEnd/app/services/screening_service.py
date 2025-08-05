@@ -13,7 +13,19 @@ async def process_voice_for_screening(
 ) -> Union[AFeaturesResponse, SentenceFeaturesResponse]:
     """
     업로드된 음성 파일을 AI 모델로 분석하고 결과를 반환합니다.
-    이 함수는 데이터베이스에 결과를 저장하지 않습니다.
+    이 함수는 인증이 필요 없으며, 데이터베이스에 결과를 저장하지 않습니다.
+
+    Args:
+        voice_file: 사용자가 업로드한 음성 파일 (multipart/form-data).
+        voice_type: 음성 녹음의 종류. 'voice_a' 또는 'voice_sentence' 중 하나입니다.
+
+    Returns:
+        voice_type에 따라 'a' 발음 분석 결과(AFeaturesResponse) 또는
+        문장 발음 분석 결과(SentenceFeaturesResponse)를 반환합니다.
+
+    Raises:
+        BadRequestError: 음성 파일이 비어 있거나 처리할 수 없는 경우 발생합니다.
+        BackEndInternalError: 음성 분석 중 서버 내부 오류가 발생한 경우 발생합니다.
     """
     voice_data = await voice_file.read()
     if not voice_data:
