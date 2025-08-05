@@ -8,6 +8,7 @@ class PraatService:
         if not voice_data:
             raise ValueError("'a' 소리 데이터가 없습니다.")
 
+        # TODO: 더미 데이터 반환이므로 이후 수정 필요
         # Praat 분석 결과 더미 데이터 (AFeaturesResponse 스키마에 맞춤)
         return {
             "jitter": {

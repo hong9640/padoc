@@ -8,6 +8,7 @@ class ParkinsonModelService:
         if not voice_data:
             raise ValueError("문장 소리 데이터가 없습니다.")
 
+        # TODO: 더미 데이터 반환이므로 이후 수정 필요
         # 파킨슨병 진단 모델 결과 더미 데이터 (SentenceFeaturesResponse 스키마에 맞춤)
         return {
             "cpp": 12.34,
