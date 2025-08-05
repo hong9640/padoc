@@ -5,7 +5,6 @@ from typing import Dict, Any, Union
 import io
 import asyncio
 from app.models.enums import RecordingTypeEnum
-from app.services import ai_service
 from app.schemas.screening import AFeaturesResponse, SentenceFeaturesResponse
 from app.exceptions import PermissionDeniedError, BackEndInternalError, BadRequestError
 

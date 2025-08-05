@@ -22,24 +22,34 @@ from app.schemas.schedule import ScheduleCreate, ScheduleDate
 
 async def get_schedules_by_patient_id(
     db: AsyncSession, patient_id: int
-) -> List[CalendarEvent]:
-    """환자 ID로 모든 스케줄을 조회하고, 날짜순으로 정렬하여 반환합니다.
+) -> List[ScheduleDate]:
+    """
+    환자 ID로 모든 스케줄을 조회하고, ScheduleDate 스키마 리스트로 변환하여 반환합니다.
 
     Args:
         db: 데이터베이스 세션입니다.
         patient_id: 스케줄을 조회할 환자의 계정 ID입니다.
 
     Returns:
-        조회된 CalendarEvent 객체의 리스트를 반환합니다.
+        조회된 스케줄 정보를 ScheduleDate 형태로 변환한 리스트를 반환합니다.
     """
+    # 1. select 구문에서 필요한 컬럼만 선택하고, .label()로 별칭을 부여합니다.
     statement = (
-        select(CalendarEvent)
+        select(
+            CalendarEvent.id.label("schedule_id"),
+            CalendarEvent.event_date.label("date"),
+        )
         .where(CalendarEvent.patient_id == patient_id)
         .order_by(CalendarEvent.event_date.asc())
     )
+    
     result = await db.execute(statement)
-    schedules = result.scalars().all()
-    return schedules
+    
+    # 2. .mappings()를 사용하여 결과를 딕셔너리 리스트로 가져옵니다.
+    schedules_from_db = result.mappings().all()
+
+    # 3. 딕셔너리 리스트를 ScheduleDate 스키마 리스트로 직접 변환합니다.
+    return [ScheduleDate(**row) for row in schedules_from_db]
 
 
 async def create_schedule(

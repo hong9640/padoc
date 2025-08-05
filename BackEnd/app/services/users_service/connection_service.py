@@ -8,11 +8,13 @@ from sqlalchemy.orm import aliased
 
 from app.models.patient_doctor_access import PatientDoctorAccess
 from app.models.enums import UserRoleEnum, ConnectionStatusEnum
-from app.models import Doctor, Patient
+from app.models import Doctor, Patient, Account
 
 from app.exceptions import AlreadyConnectedError, BadRequestError
+import app.exceptions as exc
 
 from app.schemas.connection import Connection
+
 
 async def check_connection(db: AsyncSession, doctor_id: int, patient_id: int) -> bool:
     """의사와 환자 간에 승인된(APPROVED) 연결이 존재하는지 확인합니다.
@@ -29,7 +31,7 @@ async def check_connection(db: AsyncSession, doctor_id: int, patient_id: int) ->
         select(PatientDoctorAccess)
         .where(PatientDoctorAccess.doctor_id == doctor_id)
         .where(PatientDoctorAccess.patient_id == patient_id)
-        .where(PatientDoctorAccess.status == ConnectionStatusEnum.APPROVED)
+        .where(PatientDoctorAccess.connection_status == ConnectionStatusEnum.APPROVED)
     )
 
     connection = (await db.execute(statement)).first()
@@ -37,7 +39,9 @@ async def check_connection(db: AsyncSession, doctor_id: int, patient_id: int) ->
     return connection is not None
 
 
-async def get_connection_list(db: AsyncSession, account_id: int, role: UserRoleEnum) -> list[Connection]:
+async def get_connection_list(
+    db: AsyncSession, account_id: int, role: UserRoleEnum
+) -> list[Connection]:
     """주어진 사용자 ID와 역할에 따라 모든 연결 목록을 이름과 함께 조회합니다.
 
     Args:
@@ -49,15 +53,24 @@ async def get_connection_list(db: AsyncSession, account_id: int, role: UserRoleE
         이름 정보가 추가된 Connection 뷰 모델 객체의 리스트를 반환합니다.
     """
 
+    # 1. Account 모델에 대한 두 개의 별칭(alias)을 생성합니다.
+    PatientAccount = aliased(Account, name="patient_account")
+    DoctorAccount = aliased(Account, name="doctor_account")
+
     # 기본 SELECT 문: 필요한 모든 정보를 JOIN으로 가져옴
     statement = (
         select(
             PatientDoctorAccess,
-            Patient.full_name.label("patient_name"),
-            Doctor.full_name.label("doctor_name")
+            PatientAccount.full_name.label("patient_name"),
+            DoctorAccount.full_name.label("doctor_name"),
         )
-        .join(Patient, PatientDoctorAccess.patient_id == Patient.account_id)
-        .join(Doctor, PatientDoctorAccess.doctor_id == Doctor.account_id)
+        .join(PatientAccount, PatientDoctorAccess.patient_id == PatientAccount.id)
+        .join(DoctorAccount, PatientDoctorAccess.doctor_id == DoctorAccount.id)
+        .where(
+            PatientDoctorAccess.connection_status.in_(
+                [ConnectionStatusEnum.APPROVED, ConnectionStatusEnum.PENDING]
+            )
+        )
     )
 
     # 역할에 따라 WHERE 조건 추가
@@ -66,7 +79,7 @@ async def get_connection_list(db: AsyncSession, account_id: int, role: UserRoleE
     elif role == UserRoleEnum.PATIENT:
         statement = statement.where(PatientDoctorAccess.patient_id == account_id)
     else:
-        return []
+        raise exc.BadRequestError("잘못된 역할입니다.")
 
     # 단 한 번의 DB 쿼리 실행
     results = (await db.execute(statement)).all()
@@ -76,17 +89,16 @@ async def get_connection_list(db: AsyncSession, account_id: int, role: UserRoleE
     for pda, patient_name, doctor_name in results:
         # PatientDoctorAccess 객체를 딕셔너리로 변환
         connection_data = pda.model_dump()
-        
+
         # Connection 뷰 모델 생성
         connections.append(
             Connection(
-                **connection_data,
-                patient_name=patient_name,
-                doctor_name=doctor_name
+                **connection_data, patient_name=patient_name, doctor_name=doctor_name
             )
         )
-        
+
     return connections
+
 
 async def create_connection_request(
     db: AsyncSession, *, doctor_id: int, patient_id: int
@@ -105,7 +117,9 @@ async def create_connection_request(
         새롭게 생성된 PatientDoctorAccess 객체를 반환합니다.
     """
     # 1. 두 사용자 간에 어떤 상태로든 연결이 이미 존재하는지 확인
-    existing = await _get_connection_by_ids(db, doctor_id=doctor_id, patient_id=patient_id)
+    existing = await _get_connection_by_ids(
+        db, doctor_id=doctor_id, patient_id=patient_id
+    )
     if existing:
         raise AlreadyConnectedError("이미 연결이 존재합니다.")
 
@@ -113,15 +127,16 @@ async def create_connection_request(
     new_connection = PatientDoctorAccess(
         doctor_id=doctor_id,
         patient_id=patient_id,
-        status=ConnectionStatusEnum.PENDING
+        connection_status=ConnectionStatusEnum.PENDING,
     )
 
     # 3. DB에 추가 및 저장
     db.add(new_connection)
     await db.commit()
     await db.refresh(new_connection)
-    
+
     return new_connection
+
 
 async def update_connection_status(
     db: AsyncSession, *, connection_id: int, new_status: ConnectionStatusEnum
@@ -145,7 +160,7 @@ async def update_connection_status(
         raise BadRequestError(f"Connection with ID {connection_id} not found.")
 
     # 2. 상태 변경 및 DB에 반영
-    connection_to_update.status = new_status
+    connection_to_update.connection_status = new_status
     await db.commit()
     await db.refresh(connection_to_update)
 
@@ -184,17 +199,19 @@ async def verify_connection_ownership(
         # 사용자가 환자일 경우, 연결의 patient_id와 일치하는지 확인
         if connection.patient_id == user_id:
             ownership_verified = True
-    
+
     # 4. 소유권이 확인되면 연결 객체를, 그렇지 않으면 None을 반환합니다.
     return connection if ownership_verified else None
 
+
 # --- 보조 함수 ---
+
 
 async def _get_connection_by_ids(
     db: AsyncSession, *, doctor_id: int, patient_id: int
 ) -> Optional[PatientDoctorAccess]:
     """ID를 기반으로 특정 의사-환자 연결 정보를 조회합니다.
-    
+
     이 함수는 내부적으로만 사용되므로 함수명을 언더스코어(_)로 시작합니다.
 
     Args:

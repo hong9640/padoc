@@ -11,7 +11,7 @@ class ConnectionRequestPayload(BaseModel):
     patient_id: int
 
 class UpdateConnectionStatus (BaseModel):
-    request_id: int
+    connection_id: int
 
 class Connection(BaseModel):
     """의사-환자 간 데이터 열람 연결 정보 (patient_doctor_access 테이블)"""
@@ -20,7 +20,7 @@ class Connection(BaseModel):
     doctor_name: str
     patient_id: int
     patient_name: str
-    status: ConnectionStatusEnum = ConnectionStatusEnum.PENDING
+    connection_status: ConnectionStatusEnum = ConnectionStatusEnum.PENDING
 
     model_config = ConfigDict(
         from_attributes=True

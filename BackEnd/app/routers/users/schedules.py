@@ -56,7 +56,7 @@ async def get_schedules(
     },
 )
 async def create_schedule(
-    payload: ScheduleDate,
+    payload: ScheduleCreate,
     session_info: dict = Depends(auth_service.get_current_active_session_info),
     db: AsyncSession = Depends(get_session),
 ):

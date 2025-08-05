@@ -119,7 +119,7 @@ async def approve_connection(
     # 예외: 해당 연결은 사용자의 연결이 아닌 경우
     if (
         connection_service.verify_connection_ownership(
-            db, user_id=patient_id, role=role, connection_id=payload.request_id
+            db, user_id=patient_id, role=role, connection_id=payload.connection_id
         )
         is None
     ):
@@ -127,7 +127,7 @@ async def approve_connection(
 
     # 2. 요청한 환자 id와 연결된 튜플 조회 및 상태 변경
     await connection_service.update_connection_status(
-        db, request_id=payload.request_id, new_status=ConnectionStatusEnum.APPROVED
+        db, connection_id=payload.connection_id, new_status=ConnectionStatusEnum.APPROVED
     )
     # 3. 연결 성공 여부를 응답 형식에 맞춰 전송
     return SuccessResponse()
@@ -164,7 +164,7 @@ async def reject_connection(
     # 예외: 해당 연결은 사용자의 연결이 아닌 경우
     if (
         connection_service.verify_connection_ownership(
-            db, user_id=patient_id, role=role, connection_id=payload.request_id
+            db, user_id=patient_id, role=role, connection_id=payload.connection_id
         )
         is None
     ):
@@ -172,7 +172,7 @@ async def reject_connection(
 
     # 2. 요청한 환자 id와 연결된 튜플 조회 및 상태 변경
     await connection_service.update_connection_status(
-        db, request_id=payload.request_id, new_status=ConnectionStatusEnum.REJECTED
+        db, connection_id=payload.connection_id, new_status=ConnectionStatusEnum.REJECTED
     )
     # 3. 연결 성공 여부를 응답 형식에 맞춰 전송
     return SuccessResponse()
@@ -211,7 +211,7 @@ async def disconnect_connection(
 
     # 2. 요청한 환자 id와 연결된 튜플 조회 및 상태 변경
     await connection_service.update_connection_status(
-        db, request_id=connection_id, new_status=ConnectionStatusEnum.TERMINATED
+        db, connection_id=connection_id, new_status=ConnectionStatusEnum.TERMINATED
     )
     # 3. 연결 성공 여부를 응답 형식에 맞춰 전송 (204 No Content)
     return

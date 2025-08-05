@@ -21,7 +21,7 @@ async def test_schedule_management_flow(client: AsyncClient, patient_auth_header
     schedule_to_add = {"date": "2025-10-24"}
     add_res = await client.post("/users/schedules", json=schedule_to_add, headers=patient_auth_headers)
     assert add_res.status_code == 200
-    assert add_res.json()["message"] == "요청이 성공적으로 처리되었습니다."
+    assert add_res.json()["message"] == "스케줄이 성공적으로 생성되었습니다."
 
     # 3. 스케줄 목록 조회하여 추가되었는지 확인
     get_res = await client.get("/users/schedules", headers=patient_auth_headers)
@@ -37,7 +37,7 @@ async def test_schedule_management_flow(client: AsyncClient, patient_auth_header
     # API 명세에 따라 삭제 시에도 ScheduleDate 객체를 본문으로 전달합니다.
     # 위에서 조회한 스케줄 객체를 그대로 사용합니다.
     delete_res = await client.delete("/users/schedules", json=added_schedule, headers=patient_auth_headers)
-    assert delete_res.status_code == 200
+    assert delete_res.status_code == 204
     assert delete_res.json()["message"] == "요청이 성공적으로 처리되었습니다."
 
     # 5. (최종 상태 확인) 스케줄이 삭제되어 목록이 다시 비었는지 확인
