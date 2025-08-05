@@ -15,7 +15,7 @@ export default function Page() {
     }}>
       <Text>1번 음성 테스트 <br />녹음 버튼을 누르고 <br /> 5초간 "아" 소리를 내주세요.</Text>
       <Container backgroundColor="beige" borderRadius="30px" width="100%" padding="20px">
-        <TestRecord testtype="ah" />
+        <TestRecord testtype="voice_a" />
         <div>
           <Text>또는 파일 업로드</Text>
           <FileUpload apiUrl="#test" />

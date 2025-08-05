@@ -11,13 +11,14 @@ import MoveButton from '../atoms/moveButton';
 import SubmitButton from '../atoms/submitButton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import TestPaperweight from '../organisms/testPaperweight';
 
 interface TestRecordProps {
   testtype: string;
 };
 
 export default function TestRecord({
-  testtype = "ah", // 기본값을 "ah"로 설정
+  testtype = "voice_a", // 기본값을 "ah"로 설정
 }: TestRecordProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -126,7 +127,7 @@ export default function TestRecord({
   const handleSuccess = async (data: any) => {
     console.log("handleSubmit called with data:", data);
     // You can use the 'data' received from the SubmitButton if needed
-    const nextTest = testtype === 'ah' ? "/test/sentencetest" : "/test/result";
+    const nextTest = testtype === 'voice_a' ? "/test/sentencetest" : "/test/result";
     router.push(nextTest);
   };
 
@@ -145,6 +146,11 @@ export default function TestRecord({
     }
   }
 
+  const payload = {
+    "recording_type":testtype,
+    "voice_file":""
+  }
+
   return (
     <Container backgroundColor="beige" borderRadius="30px" padding="20px">
       <Text>{testWord}</Text>
@@ -156,7 +162,7 @@ export default function TestRecord({
         <div>
           <Text>녹음 완료!</Text>
           <a href={audioUrl} download="recording.webm">원본 다운로드 (.webm)</a>
-          <SubmitButton value="제출하기" width="auto" onSuccess={handleSuccess} url='beApiUrl' />
+          <SubmitButton value="제출하기" width="auto" onSuccess={handleSuccess} url='beApiUrl' payload={payload} />
         </div>
       )}
       {wavAudioUrl && (
