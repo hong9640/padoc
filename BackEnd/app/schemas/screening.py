@@ -1,47 +1,24 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Union
+from enum import Enum
+from app.schemas.features import AhFeatures
 
-# =================================================================
-# API 응답 스키마 (Pydantic Models)
-# =================================================================
 
-class JitterFeatures(BaseModel):
-    local: Optional[float] = None
-    rap: Optional[float] = None
-    ppq5: Optional[float] = None
-    ddp: Optional[float] = None
+class RecordingType(str, Enum):
+    NONE = "None"
+    VOICE_A = "voice_a"
+    VOICE_SENTENCE = "voice_sentence"
 
-class ShimmerFeatures(BaseModel):
-    local: Optional[float] = None
-    apq3: Optional[float] = None
-    apq5: Optional[float] = None
-    apq11: Optional[float] = None
-    dda: Optional[float] = None
 
-class AFeaturesResponse(BaseModel):
-    jitter: JitterFeatures = Field(default_factory=JitterFeatures)
-    shimmer: ShimmerFeatures = Field(default_factory=ShimmerFeatures)
-    hnr: Optional[float] = None
-    nhr: Optional[float] = None
-    f0: Optional[float] = None
-    max_f0: Optional[float] = None
-    min_f0: Optional[float] = None
+class ScreeningRequest(BaseModel):
+    recording_type: RecordingType
 
-class DataPoint(BaseModel):
-    energy: Optional[float] = None
-    frequency: Optional[float] = None
 
-class SamplingData(BaseModel):
-    sampling_rate: Optional[int] = None
-    data_points: Optional[List[DataPoint]] = None
+class SentenceScreeningResult(BaseModel):
+    ai_score: int = Field(..., description="ai가 추론한 질환이 있을 가능성(%)", example=20)
 
-class SentenceFeaturesResponse(BaseModel):
-    cpp: Optional[float] = None
-    csid: Optional[float] = None
-    sampling_data: Optional[SamplingData] = None
+class AhScreeningResult(AhFeatures):
+    pass
 
-# 스크리닝 응답 스키마
-class ScreeningResponse(BaseModel):
-    message: str = "음성 진단 결과입니다."
-    a_features: Optional[AFeaturesResponse] = None
-    sentence_features: Optional[SentenceFeaturesResponse] = None
+
+ScreeningResponse = Union[AhScreeningResult, SentenceScreeningResult]

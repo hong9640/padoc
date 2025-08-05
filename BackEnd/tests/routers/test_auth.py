@@ -136,3 +136,54 @@ async def test_logout_success(client: AsyncClient, patient_signup_data: dict):
     response = await logout(client, headers)
     assert response.status_code == 200
     assert response.json()["message"] == "요청이 성공적으로 처리되었습니다."
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("optional_field", ["email", "phone_number", "address", "gender", "age"])
+@pytest.mark.parametrize("value_mode", ["empty", "missing"])
+async def test_patient_signup_optional_fields(client: AsyncClient, patient_signup_data: dict, optional_field: str, value_mode: str):
+    """환자 회원가입 시 선택적 필드를 비우거나 생략하고 성공하는지 테스트합니다."""
+    payload = patient_signup_data.copy()
+    
+    # 매번 다른 아이디로 테스트하여 중복을 피합니다.
+    import uuid
+    payload['login_id'] = f"patient-optional-{uuid.uuid4().hex[:8]}"
+
+    if value_mode == "missing":
+        if optional_field in payload:
+            del payload[optional_field]
+    elif value_mode == "empty":
+        # age는 integer 타입이므로 빈 문자열 테스트에서 제외합니다.
+        if optional_field == 'age':
+            pytest.skip("age 필드는 integer 타입이므로 빈 문자열('') 테스트를 건너뜁니다.")
+        payload[optional_field] = ""
+
+    response = await signup_patient(client, payload)
+    
+    assert response.status_code == 201, f"Failed for field '{optional_field}' with mode '{value_mode}'. Response: {response.text}"
+    assert response.json()["message"] == "회원가입이 성공적으로 완료되었습니다."
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("optional_field", ["email", "phone_number", "address", "gender", "age"])
+@pytest.mark.parametrize("value_mode", ["empty", "missing"])
+async def test_doctor_signup_optional_fields(client: AsyncClient, doctor_signup_data: dict, optional_field: str, value_mode: str):
+    """의사 회원가입 시 선택적 필드를 비우거나 생략하고 성공하는지 테스트합니다."""
+    payload = doctor_signup_data.copy()
+    
+    # 매번 다른 아이디로 테스트하여 중복을 피합니다.
+    import uuid
+    payload['login_id'] = f"doctor-optional-{uuid.uuid4().hex[:8]}"
+
+    if value_mode == "missing":
+        if optional_field in payload:
+            del payload[optional_field]
+    elif value_mode == "empty":
+        # age는 integer 타입이므로 빈 문자열 테스트에서 제외합니다.
+        if optional_field == 'age':
+            pytest.skip("age 필드는 integer 타입이므로 빈 문자열('') 테스트를 건너뜁니다.")
+        payload[optional_field] = ""
+
+    response = await signup_doctor(client, payload)
+    
+    assert response.status_code == 201, f"Failed for field '{optional_field}' with mode '{value_mode}'. Response: {response.text}"
+    assert response.json()["message"] == "회원가입이 성공적으로 완료되었습니다."

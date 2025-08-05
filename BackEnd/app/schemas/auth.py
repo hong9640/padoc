@@ -1,6 +1,6 @@
 # app/schemas/auth.py
-from typing import List, Optional
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from typing import Any, List, Optional
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.models.enums import UserRoleEnum, GenderEnum
 
@@ -21,7 +21,19 @@ class TokenPayload(BaseModel):
 
 
 # --- 기본 프로필 ---
-class AccountProfile(BaseModel):
+# 1단계: 공통 로직을 담은 Base 모델
+class EmptyStringToNoneModel(BaseModel):
+    @model_validator(mode='before')
+    @classmethod
+    def empty_str_to_none(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            for key, value in data.items():
+                if value == "":
+                    data[key] = None
+        return data
+
+
+class AccountProfile(EmptyStringToNoneModel):
     """사용자 공통 계정 정보"""
 
     login_id: str
