@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from 'react';
+import { useAudioConverter } from '@/hooks/useAudioConverter';
 
 interface FileUploadProps {
   apiUrl: string;
@@ -11,13 +12,44 @@ interface FileUploadProps {
 export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
+  const [wavFile, setWavFile] = useState<Blob | null>(null);
+  const [wavFileUrl, setWavFileUrl] = useState<string | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const { convertToWav } = useAudioConverter();
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
+      // 오디오 파일 또는 video/webm 파일만 허용
+      if (!selectedFile.type.startsWith('audio/') && selectedFile.type !== 'video/webm') {
+        alert('오디오 파일 (또는 WebM 비디오 파일)만 업로드할 수 있습니다.');
+        handleClearFile();
+        return;
+      }
+
       setFileName(selectedFile.name);
-      setFile(selectedFile);
+      setOriginalFile(selectedFile);
+      setWavFile(null);
+      setWavFileUrl(null);
+
+      console.log("Selected file type:", selectedFile.type);
+
+      try {
+        let processedFile: Blob = selectedFile;
+        if (selectedFile.type !== 'audio/wav') {
+          console.log("Converting to WAV...");
+          processedFile = await convertToWav(selectedFile);
+          console.log("Conversion complete. Converted file type:", processedFile.type);
+        }
+        setWavFile(processedFile);
+        setWavFileUrl(URL.createObjectURL(processedFile));
+
+      } catch (error) {
+        console.error("Error processing audio file:", error);
+        alert('오디오 파일 처리 중 오류가 발생했습니다.');
+        handleClearFile();
+      }
     }
   };
 
@@ -26,26 +58,30 @@ export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileU
       fileInputRef.current.value = '';
     }
     setFileName(null);
-    setFile(null);
+    setOriginalFile(null);
+    setWavFile(null);
+    setWavFileUrl(null);
   };
 
   const handleSubmit = async () => {
-    if (!file) return;
+    if (!wavFile) return;
 
     onSubmitStart?.();
 
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      // 백엔드에 보낼 때는 wavFile을 사용
+      formData.append('file', wavFile, fileName ? fileName.replace(/\.[^/.]+$/, ".wav") : "uploaded_audio.wav");
 
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        body: formData,
-      });
+      // 나중에 API로 파일을 보내는 로직
+      // const response = await fetch(apiUrl, {
+      //   method: 'POST',
+      //   body: formData,
+      // });
 
-      if (!response.ok) {
-        throw new Error('업로드 실패');
-      }
+      // if (!response.ok) {
+      //   throw new Error('업로드 실패');
+      // }
 
       alert('파일 업로드 성공!');
       handleClearFile();
@@ -71,7 +107,7 @@ export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileU
         {/* 실제 input은 숨김 */}
         <input
           type="file"
-          // accept=".wav"
+          accept="audio/*" // 오디오 파일만 받도록 제한
           id="file"
           name="file"
           ref={fileInputRef}
@@ -95,12 +131,21 @@ export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileU
         )}
       </div>
 
+      {/* 변환된 WAV 파일 다운로드 링크 (테스트용) */}
+      {wavFileUrl && (
+        <div className="text-center">
+          <a href={wavFileUrl} download={fileName ? fileName.replace(/\.[^/.]+$/, ".wav") : "converted_audio.wav"} className="text-blue-500 hover:underline">
+            변환된 WAV 파일 다운로드
+          </a>
+        </div>
+      )}
+
       {/* 제출 버튼 */}
       <button
         onClick={handleSubmit}
-        disabled={!file}
+        disabled={!wavFile}
         className={`px-4 py-2 rounded text-white transition ${
-          !file ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'
+          !wavFile ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'
         }`}
       >
         제출

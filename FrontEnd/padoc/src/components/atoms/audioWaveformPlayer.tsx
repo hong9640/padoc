@@ -37,7 +37,7 @@ const AudioWaveformPlayer = forwardRef<AudioWaveformPlayerHandle, AudioWaveformP
         barRadius: 2,
         normalize: true,
         interact: true,
-        responsive: true,
+        // responsive: true,
       });
 
       waveSurfer.load(src);
