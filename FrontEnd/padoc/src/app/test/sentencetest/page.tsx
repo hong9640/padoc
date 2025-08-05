@@ -6,6 +6,7 @@ import Container from "@/components/atoms/container"
 import FileUpload from "@/components/atoms/fileUpload"
 
 export default function Page() {
+  const beApiUrl = process.env.BE_API_URL+"/screening";
   return (
     <div style={{
       display: 'flex',
@@ -16,10 +17,9 @@ export default function Page() {
       <Text>2번 음성 테스트 <br />녹음 버튼을 누르고 <br /> 화면에 표시된 문장을 말해주세요.</Text>
       <Container backgroundColor="beige" borderRadius="30px" width="100%" padding="20px">
         <TestRecord testtype="sentence" />
-        <Link href={"/"}><MoveButton value="제출하기" width="auto" margin='10px' /></Link>
         <div>
           <Text>또는 파일 업로드</Text>
-          <FileUpload apiUrl="#test" />
+          <FileUpload apiUrl={beApiUrl} />
         </div>
       </Container>
       <div style={{ textAlign: "center", marginTop: "20px" }}>
