@@ -25,7 +25,7 @@ class DoctorPatientViewSetting(DoctorPatientViewSettingBase, table=True):
     connected_patient_order: List[int] = Field(default_factory=list, sa_column=Column(JSON))
     pending_patient_order: List[int] = Field(default_factory=list, sa_column=Column(JSON))
     unconnected_patient_order: List[int] = Field(default_factory=list, sa_column=Column(JSON))
-    updated_at: datetime = Field(sa_column_kwargs={"onupdate": func.now()})
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), sa_column_kwargs={"onupdate": func.now()})
 
     doctor: Mapped["Doctor"] = Relationship(back_populates="view_setting")
 

@@ -44,7 +44,7 @@ async def get_my_list(
     return PatientOrderPayload(patient_order=patient_order)
 
 
-@router.put(
+@router.post(
     "/",
     response_model=SuccessResponse,
     summary="의사의 환자 목록 순서 수정",
