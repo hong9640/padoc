@@ -7,15 +7,25 @@ interface MyCalendarProps {
   trainedDates: Date[];
   reservedDates: Date[];
   onToggleReserve: (date: Date) => void;
+  activeStartDate: Date; // 현재 뷰의 시작 날짜 (월 제어용)
+  onActiveStartDateChange: ({ activeStartDate }: { activeStartDate: Date | null }) => void; // 월 변경 핸들러
 }
 
-export default function MyCalendar({ trainedDates, reservedDates, onToggleReserve }: MyCalendarProps) {
+export default function MyCalendar({ 
+  trainedDates, 
+  reservedDates, 
+  onToggleReserve, 
+  activeStartDate,
+  onActiveStartDateChange
+}: MyCalendarProps) {
   const isSameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
   return (
     <Calendar
       calendarType="gregory"
-      formatDay={(locale, date) => date.getDate().toString()} // 👈 날짜 숫자만 표시
+      formatDay={(locale, date) => date.getDate().toString()}
+      activeStartDate={activeStartDate} // 외부에서 월 제어
+      onActiveStartDateChange={onActiveStartDateChange} // 월 변경 시 상위 컴포넌트에 알림
       tileClassName={({ date }) => {
         const isSunday = date.getDay() === 0;
         const isSaturday = date.getDay() === 6;

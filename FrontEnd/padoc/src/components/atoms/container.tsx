@@ -1,4 +1,5 @@
 import React from 'react';
+import clsx from 'clsx';
 
 interface ContainerProps {
   height?: string;
@@ -11,6 +12,7 @@ interface ContainerProps {
   centered?: boolean;
   display?: string;
   children?: React.ReactNode;
+  className?: string;
 }
 
 export default function Container({
@@ -22,13 +24,20 @@ export default function Container({
   padding = '1rem',
   margin,
   centered = true,
-  display = 'block',
+  display,
   children,
+  className,
 }: ContainerProps) {
   const computedMargin = centered ? '0 auto' : margin;
 
+  // Determine final display style: if className contains flex/grid, don't set inline display
+  const finalDisplay = className && (className.includes('flex') || className.includes('inline-flex') || className.includes('grid'))
+    ? undefined // Let Tailwind classes handle display
+    : (display || 'block'); // Otherwise, use provided display or default to block
+
   return (
     <div
+      className={clsx(className)} // Apply external className first
       style={{
         height,
         width,
@@ -37,7 +46,7 @@ export default function Container({
         borderRadius,
         padding,
         margin: computedMargin,
-        display,
+        display: finalDisplay,
       }}
     >
       {children}

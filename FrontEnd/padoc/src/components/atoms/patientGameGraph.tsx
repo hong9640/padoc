@@ -48,6 +48,7 @@ export default function PatientGameGraph({ data }: PatientGameGraphProps) {
 
   const options = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         position: "top" as const,
@@ -81,7 +82,7 @@ export default function PatientGameGraph({ data }: PatientGameGraphProps) {
   };
 
   return (
-    <div style={{ width: '100%', height: '100%' }}>
+    <div style={{ width: '40vw' }}>
       <Line data={chartData} options={options} />
     </div>
   );
