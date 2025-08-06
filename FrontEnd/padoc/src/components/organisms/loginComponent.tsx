@@ -1,7 +1,8 @@
-"use client";
+'use client';
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation"; // ✅ 1. next/navigation에서 useRouter 가져오기
+import { useRouter } from "next/navigation";
+import useUserStore from "@/store/userStore"; // 1. Zustand 스토어 import
 import Label from "@/components/atoms/label";
 import TextInputForm from "@/components/atoms/textInputForm";
 import PasswordInputForm from "@/components/atoms/passwordInputForm";
@@ -12,14 +13,17 @@ const LoginComponent = () => {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter(); // ✅ 2. 라우터 선언
+  const router = useRouter();
+  const setUser = useUserStore((state) => state.setUser); // 2. 스토어의 setUser 액션 가져오기
 
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
 
   const handleLogin = async () => {
     try {
+      setError(null); // 에러 메시지 초기화
       const loginData = { login_id: id, password };
 
+      // --- 1. 로그인 요청으로 토큰 받기 ---
       const res = await fetch(beApiUrl + "/auth/sessions", {
         method: "POST",
         headers: {
@@ -29,29 +33,51 @@ const LoginComponent = () => {
       });
 
       if (!res.ok) {
-        setError("로그인 실패: 아이디 또는 비밀번호가 틀렸습니다.");
-        throw new Error("로그인 실패");
+        throw new Error("아이디 또는 비밀번호가 틀렸습니다.");
       }
 
       const data = await res.json();
-      localStorage.setItem("access_token", data.access_token);
-      localStorage.setItem("role", data.role);
-      localStorage.setItem("account_id", String(data.account_id));
+      const { access_token, role, account_id } = data;
+
+      // --- 2. 로컬 스토리지에 토큰 및 정보 저장 ---
+      localStorage.setItem("access_token", access_token);
+      localStorage.setItem("role", role);
+      localStorage.setItem("account_id", String(account_id));
+
+      // --- 3. 토큰으로 사용자 정보 요청 ---
+      const userRes = await fetch(beApiUrl + "/users/profile", { // 사용자 정보 API 엔드포인트
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${access_token}`,
+        },
+      });
+
+      if (!userRes.ok) {
+        throw new Error("사용자 정보를 가져오는데 실패했습니다.");
+      }
+
+      const userData = await userRes.json();
+
+      // --- 4. Zustand 스토어에 사용자 정보 저장 ---
+      console.log('Saving user data to store:', userData); // <-- 데이터 저장 직전 로그 추가
+      setUser(userData); 
+
       alert("로그인 성공!");
-      // ✅ 3. 역할(role)에 따라 페이지 분기 이동
-      if (data.role === "patient") {
+
+      // --- 5. 역할에 따라 페이지 이동 ---
+      if (role === "patient") {
         router.push("/patient/dashboard");
-      } else if (data.role === "doctor") {
+      } else if (role === "doctor") {
         router.push("/doctor/dashboard");
       } else {
-        setError("알 수 없는 사용자 역할입니다.");
+        throw new Error("알 수 없는 사용자 역할입니다.");
       }
 
       return data; // SubmitButton의 onSuccess를 위해 반환
 
-    } catch (err) {
+    } catch (err: any) {
       console.error("로그인 에러:", err);
-      setError("서버 오류가 발생했습니다. 다시 시도해주세요.");
+      setError(err.message || "서버 오류가 발생했습니다. 다시 시도해주세요.");
     }
   };
 
