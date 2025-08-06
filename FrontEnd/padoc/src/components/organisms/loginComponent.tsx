@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation"; // ✅ 1. next/navigation에서 useRouter 가져오기
 import Label from "@/components/atoms/label";
 import TextInputForm from "@/components/atoms/textInputForm";
 import PasswordInputForm from "@/components/atoms/passwordInputForm";
@@ -11,10 +12,12 @@ const LoginComponent = () => {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter(); // ✅ 2. 라우터 선언
 
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
 
   const handleLogin = async () => {
+    try{
     const loginData = { login_id: id, password };
 
     const res = await fetch(beApiUrl+"/auth/sessions", {
@@ -35,8 +38,21 @@ const LoginComponent = () => {
     localStorage.setItem("role", data.role);
     localStorage.setItem("account_id", String(data.account_id));
     alert("로그인 성공!");
-    // window.location.href = "/";
-    return data; // 성공 시 데이터 반환 (SubmitButton이 onSuccess 실행함)
+    // ✅ 3. 역할(role)에 따라 페이지 분기 이동
+      if (data.role === "patient") {
+        router.push("/patient");
+      } else if (data.role === "doctor") {
+        router.push("/doctor");
+      } else {
+        setError("알 수 없는 사용자 역할입니다.");
+      }
+
+      return data; // SubmitButton의 onSuccess를 위해 반환
+      
+    } catch (err) {
+      console.error("로그인 에러:", err);
+      setError("서버 오류가 발생했습니다. 다시 시도해주세요.");
+    }
   };
 
   return (
