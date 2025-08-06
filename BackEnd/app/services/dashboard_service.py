@@ -32,9 +32,10 @@ async def get_patient_training_history(
     statement = (
         select(AdvancedTrainingInformation)
         .where(AdvancedTrainingInformation.patient_id == patient_id)
-        .where(AdvancedTrainingInformation.created_at.between(start_date, end_date))
         .order_by(AdvancedTrainingInformation.created_at.desc())
     )
+    if start_date and end_date:
+        statement = statement.where(AdvancedTrainingInformation.created_at.between(start_date, end_date))
 
     # 1. DB에서 원본 데이터 조회
     training_history_from_db = (await db.execute(statement)).scalars().all()
