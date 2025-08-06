@@ -40,9 +40,9 @@ const LoginComponent = () => {
     alert("로그인 성공!");
     // ✅ 3. 역할(role)에 따라 페이지 분기 이동
       if (data.role === "patient") {
-        router.push("/patient");
+        router.push("/patient/dashboard");
       } else if (data.role === "doctor") {
-        router.push("/doctor");
+        router.push("/doctor/dashboard");
       } else {
         setError("알 수 없는 사용자 역할입니다.");
       }

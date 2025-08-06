@@ -124,15 +124,15 @@ export default function TestRecord({
     }
   };
 
+  let testWord = "테스트 유형이 잘못되었습니다.";
+  let nextTest = "/test/sentencetest"
+
   const handleSubmit = async (data: any) => {
     console.log("handleSubmit called with data:", data);
     // You can use the 'data' received from the SubmitButton if needed
-    const nextTest = testtype === 'voice_a' ? "/test/sentencetest" : "/test/result";
+    nextTest = testtype === 'voice_a' ? "/test/sentencetest" : "/test/result";
     router.push(nextTest);
   };
-
-  let testWord = "테스트 유형이 잘못되었습니다.";
-  let nextTest = "/test/sentencetest"
 
   if (testtype === "voice_a") {
     testWord = "5초간 \"아\" 발음"
