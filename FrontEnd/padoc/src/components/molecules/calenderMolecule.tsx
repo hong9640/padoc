@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import MyCalendar from '../atoms/calendar';
 import { format, getMonth, getYear } from 'date-fns';
+import { useTrainStore } from '@/store/trainStore';
 
-// 타입 정의
 interface Reservation {
   schedule_id: number;
   date: Date;
@@ -16,55 +16,106 @@ interface ReservedDataResponse {
   appointment_dates: { schedule_id: number; date: string }[];
 }
 
+const getDateRangeArray = (start: string, end: string): string[] => {
+  const result: string[] = [];
+  const current = new Date(start);
+  const endDate = new Date(end);
+
+  while (current <= endDate) {
+    result.push(format(new Date(current), 'yyyy-MM-dd'));
+    current.setDate(current.getDate() + 1);
+  }
+  return result;
+};
+
 export default function CalendarMolecule() {
-  const [trainedDates, setTrainedDates] = useState<Date[]>([]);
   const [reservedDates, setReservedDates] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [userRole, setUserRole] = useState<string | null>(null); // userRole 상태 추가
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
+  const [rangeStart, setRangeStart] = useState<string | null>(null);
+  const [rangeEnd, setRangeEnd] = useState<string | null>(null);
 
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
+  const trainings = useTrainStore((state) => state.trainings);
 
-  // userRole을 localStorage에서 불러오는 useEffect
   useEffect(() => {
-    const role = localStorage.getItem('role'); // localStorage에서 role 가져오기
+    const role = localStorage.getItem('role');
     setUserRole(role);
   }, []);
 
-  const fetchTrainedDates = useCallback(async (date: Date, accessToken: string) => {
-    const firstDay = new Date(date.getFullYear(), date.getMonth() - 1, 1);
-    const lastDay = new Date(date.getFullYear(), date.getMonth() + 2, 0);
-    const startDate = format(firstDay, 'yyyy-MM-dd');
-    const endDate = format(lastDay, 'yyyy-MM-dd');
-
-    const response = await fetch(`${beApiUrl}/dashboard/patient?start_date=${startDate}&end_date=${endDate}`, {
-      headers: { 'Authorization': `Bearer ${accessToken}` },
-    });
-    if (!response.ok) throw new Error('훈련 날짜를 불러오는 데 실패했습니다.');
-
-    const data: TrainedDataResponse = await response.json();
-    console.log(`trained data original : ${JSON.stringify(data.trainings)}`);
-
-    // trainings 배열에서 date만 추출해서 Date 객체로 변환
-    setTrainedDates(
-      (data.trainings || []).map(item => new Date(item.date))
-    );
-  }, [beApiUrl]);
-
   const fetchReservedDates = useCallback(async (accessToken: string) => {
     const response = await fetch(`${beApiUrl}/users/schedules`, {
-      headers: { 'Authorization': `Bearer ${accessToken}` },
+      headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (!response.ok) throw new Error('예약 목록을 불러오는 데 실패했습니다.');
 
     const data: ReservedDataResponse = await response.json();
-    setReservedDates((data.appointment_dates || []).map(item => ({
-      schedule_id: item.schedule_id,
-      date: new Date(item.date + 'T00:00:00'),
-    })));
+    setReservedDates(
+      (data.appointment_dates || []).map((item) => ({
+        schedule_id: item.schedule_id,
+        date: new Date(item.date + 'T00:00:00'),
+      }))
+    );
   }, [beApiUrl]);
 
+  const fetchTrainingsByRange = useCallback(async (start: string, end: string) => {
+    const accessToken = localStorage.getItem('access_token');
+    if (!accessToken) return;
+
+    const existingDates = useTrainStore.getState().trainings.map((t) =>
+      format(new Date(t.date), 'yyyy-MM-dd')
+    );
+    const neededDates = getDateRangeArray(start, end).filter((date) => !existingDates.includes(date));
+
+    if (neededDates.length === 0) return;
+
+    const response = await fetch(`${beApiUrl}/dashboard/patient?start_date=${start}&end_date=${end}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    if (!response.ok) {
+      console.error('훈련 데이터 fetch 실패:', response.status, await response.text());
+      throw new Error('훈련 날짜를 불러오는 데 실패했습니다.');
+    }
+
+    const data: TrainedDataResponse = await response.json();
+    useTrainStore.getState().addTrainings(data.trainings || []);
+  }, [beApiUrl]);
+
+  const handleRangeChange = useCallback((start: string, end: string) => {
+    setRangeStart(start);
+    setRangeEnd(end);
+
+    const updatedTrainings = useTrainStore.getState().trainings;
+    const available = updatedTrainings
+      .map((t) => format(new Date(t.date), 'yyyy-MM-dd'))
+      .filter((date) => date >= start && date <= end);
+
+    setSelectedDates(available);
+  }, []);
+
+
+  useEffect(() => {
+    const today = new Date();
+    const baseDate = new Date(today.getFullYear(), today.getMonth(), 1); // 이번달 1일 기준
+    const start = format(new Date(baseDate.getFullYear(), baseDate.getMonth() - 1, 1), 'yyyy-MM-dd');
+    const end = format(new Date(baseDate.getFullYear(), baseDate.getMonth() + 2, 0), 'yyyy-MM-dd'); // 다음다음달 마지막 날
+
+    const run = async () => {
+      await fetchTrainingsByRange(start, end); // ❗ 범위 확장된 요청
+      const updatedTrainings = useTrainStore.getState().trainings;
+      const allDates = updatedTrainings.map((t) => format(new Date(t.date), 'yyyy-MM-dd'));
+      setSelectedDates(allDates); // 최초에는 전체 선택
+      setRangeStart(start);
+      setRangeEnd(end);
+    };
+    run();
+  }, [fetchTrainingsByRange]);
+
+  // 예약 정보는 한 번만 불러옴
   useEffect(() => {
     const accessToken = localStorage.getItem('access_token');
     if (!accessToken) {
@@ -73,21 +124,18 @@ export default function CalendarMolecule() {
       return;
     }
 
-    const fetchInitialData = async () => {
+    const fetchInitial = async () => {
       try {
         setLoading(true);
-        await Promise.all([
-          fetchTrainedDates(currentMonth, accessToken),
-          fetchReservedDates(accessToken),
-        ]);
+        await fetchReservedDates(accessToken);
       } catch (err: any) {
-        setError(err.message || '데이터 로딩 중 오류가 발생했습니다.');
+        setError(err.message || '데이터 로딩 중 오류 발생');
       } finally {
         setLoading(false);
       }
     };
-    fetchInitialData();
-  }, [fetchTrainedDates, fetchReservedDates, currentMonth]);
+    fetchInitial();
+  }, [fetchReservedDates]);
 
   const handleMonthChange = ({ activeStartDate }: { activeStartDate: Date | null }) => {
     if (activeStartDate) {
@@ -108,7 +156,7 @@ export default function CalendarMolecule() {
       if (reservation) {
         const response = await fetch(`${beApiUrl}/users/schedules/${reservation.schedule_id}`, {
           method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${accessToken}` },
+          headers: { Authorization: `Bearer ${accessToken}` },
         });
         if (!response.ok) throw new Error('예약 취소에 실패했습니다.');
         setReservedDates((prev) => prev.filter((r) => r.schedule_id !== reservation.schedule_id));
@@ -116,20 +164,25 @@ export default function CalendarMolecule() {
         const dateString = format(date, 'yyyy-MM-dd');
         const response = await fetch(`${beApiUrl}/users/schedules`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
           body: JSON.stringify({ date: dateString }),
         });
         if (!response.ok) throw new Error('예약에 실패했습니다.');
-        await fetchReservedDates(accessToken); // Re-fetch to get the new reservation with its ID
+        await fetchReservedDates(accessToken);
       }
     } catch (err: any) {
       setError(err.message || '예약 처리 중 오류가 발생했습니다.');
     }
   };
 
-  const trainedCountInMonth = trainedDates.filter(
-    (d) => getYear(d) === getYear(currentMonth) && getMonth(d) === getMonth(currentMonth)
-  ).length;
+  const trainedCountInMonth = trainings
+    .map((t) => new Date(t.date))
+    .filter(
+      (d) => getYear(d) === getYear(currentMonth) && getMonth(d) === getMonth(currentMonth)
+    ).length;
 
   const reservedInMonth = reservedDates
     .filter((r) => getYear(r.date) === getYear(currentMonth) && getMonth(r.date) === getMonth(currentMonth))
@@ -142,8 +195,8 @@ export default function CalendarMolecule() {
     <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
       <div className="md:col-span-2">
         <MyCalendar
-          trainedDates={trainedDates}
-          reservedDates={reservedDates.map(r => r.date)}
+          trainedDates={selectedDates.map((d) => new Date(d))}
+          reservedDates={reservedDates.map((r) => r.date)}
           onToggleReserve={toggleReserve}
           activeStartDate={currentMonth}
           onActiveStartDateChange={handleMonthChange}
@@ -154,7 +207,7 @@ export default function CalendarMolecule() {
           <h3 className="font-bold text-lg mb-2">이번 달 훈련 횟수</h3>
           <p className="text-xl">{trainedCountInMonth}회</p>
         </div>
-        {userRole === 'patient' && ( // userRole이 'patient'일 때만 렌더링
+        {userRole === 'patient' && (
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="font-bold text-lg mb-2">이번 달 방문 예약</h3>
             {reservedInMonth.length > 0 ? (

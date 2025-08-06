@@ -2,6 +2,7 @@ import React from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './custom-calendar.css';
+import { format } from 'date-fns';
 
 interface MyCalendarProps {
   trainedDates: Date[];
@@ -11,10 +12,10 @@ interface MyCalendarProps {
   onActiveStartDateChange: ({ activeStartDate }: { activeStartDate: Date | null }) => void; // 월 변경 핸들러
 }
 
-export default function MyCalendar({ 
-  trainedDates, 
-  reservedDates, 
-  onToggleReserve, 
+export default function MyCalendar({
+  trainedDates,
+  reservedDates,
+  onToggleReserve,
   activeStartDate,
   onActiveStartDateChange
 }: MyCalendarProps) {
@@ -30,10 +31,10 @@ export default function MyCalendar({
         const isSunday = date.getDay() === 0;
         const isSaturday = date.getDay() === 6;
 
-        const getDayKey = (d: Date) => d.toISOString().split('T')[0];
-        const trainedDateSet = new Set(trainedDates.map((d) => getDayKey(d)));
+        const formatKey = (d: Date) => format(d, 'yyyy-MM-dd');
+        const trainedDateSet = new Set(trainedDates.map((d) => formatKey(d)));
 
-        const todayKey = getDayKey(date);
+        const todayKey = formatKey(date);
         const isTrained = trainedDateSet.has(todayKey);
 
         let isTrainedPrev = false;
@@ -45,8 +46,8 @@ export default function MyCalendar({
           const next = new Date(date);
           next.setDate(next.getDate() + 1);
 
-          isTrainedPrev = trainedDateSet.has(getDayKey(prev));
-          isTrainedNext = trainedDateSet.has(getDayKey(next));
+          isTrainedPrev = trainedDateSet.has(formatKey(prev));
+          isTrainedNext = trainedDateSet.has(formatKey(next));
         }
 
         return [
@@ -60,8 +61,12 @@ export default function MyCalendar({
           .join(' ');
       }}
       tileContent={({ date }) => {
-        const isTrained = trainedDates.some((d) => isSameDay(d, date));
-        const isReserved = reservedDates.some((d) => isSameDay(d, date));
+        const dateKey = format(date, 'yyyy-MM-dd');
+        const trainedSet = new Set(trainedDates.map((d) => format(d, 'yyyy-MM-dd')));
+        const reservedSet = new Set(reservedDates.map((d) => format(d, 'yyyy-MM-dd')));
+
+        const isTrained = trainedSet.has(dateKey);
+        const isReserved = reservedSet.has(dateKey);
 
         return (
           <>

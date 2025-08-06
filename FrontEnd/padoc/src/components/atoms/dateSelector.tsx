@@ -1,14 +1,30 @@
 'use client';
 
 import React from 'react';
+import DateRangeSelector from '@/components/atoms/dateRangeSelector';
+import { useTrainStore } from '@/store/trainStore';
+import { format } from 'date-fns';
 
 interface DateSelectorProps {
-  availableDates: string[]; // 날짜 목록 (ISO string)
-  selectedDate?: string; // 지금은 사용하지 않음
-  onChange?: (date: string) => void; // 지금은 사용하지 않음
+  availableDates: string[];
+  selectedDates: string[];
+  onChange: (dates: string[]) => void;
 }
 
-export default function DateSelector({ availableDates }: DateSelectorProps) {
+export default function DateSelector({
+  availableDates,
+  selectedDates,
+  onChange,
+}: DateSelectorProps) {
+  const toggleDate = (date: string) => {
+    const formattedDate = format(new Date(date), 'yyyy-MM-dd');
+    const updated = selectedDates.includes(formattedDate)
+      ? selectedDates.filter((d) => d !== formattedDate)
+      : [...selectedDates, formattedDate];
+
+    onChange(updated);
+  };
+
   return (
     <div
       style={{
@@ -20,6 +36,7 @@ export default function DateSelector({ availableDates }: DateSelectorProps) {
       }}
     >
       {availableDates.map((date) => {
+        const isSelected = selectedDates.includes(date);
         const label = new Date(date).toLocaleDateString('ko-KR', {
           month: '2-digit',
           day: '2-digit',
@@ -28,15 +45,15 @@ export default function DateSelector({ availableDates }: DateSelectorProps) {
         return (
           <button
             key={date}
-            disabled // 클릭 불가 상태
+            onClick={() => toggleDate(date)}
             style={{
               padding: '6px 12px',
-              backgroundColor: '#e0e7ff',
-              color: '#555',
+              backgroundColor: isSelected ? '#6366f1' : '#e0e7ff',
+              color: isSelected ? '#fff' : '#555',
               border: 'none',
               borderRadius: '6px',
-              cursor: 'not-allowed',
-              opacity: 0.6,
+              cursor: 'pointer',
+              opacity: 1,
             }}
           >
             {label}
