@@ -5,6 +5,8 @@ import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore'; // userStore를 가져옵니다.
 import CalendarPage from '@/components/molecules/calenderMolecule';
+import PatientGraphMolecule from '@/components/molecules/patientGraphMolecule';
+import Container from '@/components/atoms/container';
 
 // 네비게이션 탭 목록
 const patientTabs = [
@@ -20,8 +22,8 @@ export default function DashboardPage() {
   console.log('User data from store in dashboard:', userData);
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Container backgroundColor='beige'>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'whitesmoke' }}>
         {/* 스토어에 userData가 있으면 이름을 보여주고, 없으면 기본 메시지를 보여줍니다. */}
         {userData ? (
           <h1>{userData.full_name}님, 안녕하세요!</h1>
@@ -33,9 +35,12 @@ export default function DashboardPage() {
 
       <NavBar tabs={patientTabs} />
 
-      <div style={{ marginTop: '1rem' }}>
+      <div style={{ backgroundColor: 'whitesmoke' }}>
         <CalendarPage />
       </div>
-    </div>
+      <div style={{ backgroundColor: 'whitesmoke' }}>
+        <PatientGraphMolecule />
+      </div>
+    </Container>
   );
 }

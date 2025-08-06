@@ -34,26 +34,17 @@ export default function PatientGraphMolecule() {
 
   return (
     <div
-      style={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#f9fafb',
-        padding: '24px',
-        boxSizing: 'border-box',
-      }}
+      className="h-full flex flex-col items-center justify-center bg-gray-50 p-6 box-border"
     >
-      <Container>
-        <Text>훈련 데이터가 있는 날짜</Text>
+      <Container className="flex flex-col items-center">
+        <p className="flex flex-col items-center">훈련 데이터가 있는 날짜</p>
       <DateSelector
         availableDates={sorted.map((d) => d.date)}
         selectedDate={selectedDate}
         onChange={setSelectedDate}
       />
 
-      <div style={{ width: '100%', maxWidth: '400px', height: '300px' }}>
+      <div className="flex flex-col items-center" style={{ width: '100%', maxWidth: '400px', height: '300px' }}>
         <PatientGameGraph data={filteredData} />
       </div>
       </Container>
