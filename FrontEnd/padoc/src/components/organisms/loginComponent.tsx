@@ -17,28 +17,28 @@ const LoginComponent = () => {
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
 
   const handleLogin = async () => {
-    try{
-    const loginData = { login_id: id, password };
+    try {
+      const loginData = { login_id: id, password };
 
-    const res = await fetch(beApiUrl+"/auth/sessions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(loginData),
-    });
+      const res = await fetch(beApiUrl + "/auth/sessions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(loginData),
+      });
 
-    if (!res.ok) {
-      setError("로그인 실패: 아이디 또는 비밀번호가 틀렸습니다.");
-      throw new Error("로그인 실패");
-    }
+      if (!res.ok) {
+        setError("로그인 실패: 아이디 또는 비밀번호가 틀렸습니다.");
+        throw new Error("로그인 실패");
+      }
 
-    const data = await res.json();
-    localStorage.setItem("access_token", data.access_token);
-    localStorage.setItem("role", data.role);
-    localStorage.setItem("account_id", String(data.account_id));
-    alert("로그인 성공!");
-    // ✅ 3. 역할(role)에 따라 페이지 분기 이동
+      const data = await res.json();
+      localStorage.setItem("access_token", data.access_token);
+      localStorage.setItem("role", data.role);
+      localStorage.setItem("account_id", String(data.account_id));
+      alert("로그인 성공!");
+      // ✅ 3. 역할(role)에 따라 페이지 분기 이동
       if (data.role === "patient") {
         router.push("/patient/dashboard");
       } else if (data.role === "doctor") {
@@ -48,7 +48,7 @@ const LoginComponent = () => {
       }
 
       return data; // SubmitButton의 onSuccess를 위해 반환
-      
+
     } catch (err) {
       console.error("로그인 에러:", err);
       setError("서버 오류가 발생했습니다. 다시 시도해주세요.");
