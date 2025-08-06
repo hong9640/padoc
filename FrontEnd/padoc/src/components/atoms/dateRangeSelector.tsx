@@ -54,7 +54,7 @@ export default function DateRangeSelector({
           value={startDate}
           onChange={handleStartChange}
           min={minDate}
-          max={maxDate}
+          max={defaultEnd}
           className="border rounded px-2 py-1"
         />
       </div>
@@ -66,7 +66,7 @@ export default function DateRangeSelector({
           value={endDate}
           onChange={handleEndChange}
           min={minDate}
-          max={maxDate}
+          max={defaultEnd}
           className="border rounded px-2 py-1"
         />
       </div>

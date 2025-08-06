@@ -1,8 +1,6 @@
 'use client';
 
 import React from 'react';
-import DateRangeSelector from '@/components/atoms/dateRangeSelector';
-import { useTrainStore } from '@/store/trainStore';
 import { format } from 'date-fns';
 
 interface DateSelectorProps {
