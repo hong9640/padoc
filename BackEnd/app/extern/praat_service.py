@@ -13,7 +13,7 @@ async def analyze_ah_sound(voice_data: bytes) -> AhFeatures:
     # TODO: 더미 데이터 반환이므로 이후 수정 필요
     # Praat 분석 결과 더미 데이터 (AFeaturesResponse 스키마에 맞춤)
     return AhFeatures(
-        {
+        **{
             "jitter": {"local": 0.003, "rap": 0.0015, "ppq5": 0.0018, "ddp": 0.0045},
             "shimmer": {
                 "local": 0.08,
