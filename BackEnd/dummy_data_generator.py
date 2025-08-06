@@ -89,7 +89,7 @@ def create_dummy_sentence_feature() -> SentenceFeature:
 
 async def create_dummy_data(db: AsyncSession):
     """지정된 환자 ID 목록 중 하나를 임의로 선택하여 더미 음성 녹음 데이터를 생성합니다."""
-    patient_login_ids = ["user123", "user1234", "user122343"]
+    patient_login_ids = ["user123"]
 
     result = await db.execute(
         select(Account).where(
