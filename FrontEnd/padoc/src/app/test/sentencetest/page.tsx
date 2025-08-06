@@ -6,7 +6,7 @@ import Container from "@/components/atoms/container"
 import FileUpload from "@/components/atoms/fileUpload"
 
 export default function Page() {
-  const beApiUrl = process.env.BE_API_URL+"/screening";
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
   return (
     <div style={{
       display: 'flex',

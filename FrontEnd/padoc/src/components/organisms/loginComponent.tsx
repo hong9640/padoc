@@ -12,10 +12,12 @@ const LoginComponent = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
+
   const handleLogin = async () => {
     const loginData = { login_id: id, password };
 
-    const res = await fetch("http://i13a106.p.ssafy.io:8000/auth/sessions", {
+    const res = await fetch(beApiUrl+"/auth/sessions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

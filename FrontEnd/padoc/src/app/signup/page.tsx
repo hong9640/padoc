@@ -29,10 +29,12 @@ export default function SignupPage() {
   const isPasswordMatched =
     pwd === '' && pwdCheck === '' ? undefined : pwd === pwdCheck;
 
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
+
   const url =
     accountType === 'doctor'
-      ? 'http://i13a106.p.ssafy.io:8000/auth/doctors'
-      : 'http://i13a106.p.ssafy.io:8000/auth/patients';
+      ? beApiUrl+"/auth/doctors"
+      : beApiUrl+"/auth/patients";
 
   const handleSuccess = () => {
     alert('회원가입이 완료되었습니다.');
@@ -100,7 +102,7 @@ export default function SignupPage() {
     }
 
     try {
-      const res = await fetch('http://i13a106.p.ssafy.io:8000/auth/check-duplicate-id', {
+      const res = await fetch(beApiUrl+'/auth/check-duplicate-id', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login_id: loginId }),
@@ -129,7 +131,7 @@ export default function SignupPage() {
     }
 
     try {
-      const res = await fetch('http://i13a106.p.ssafy.io:8000/auth/verify-doctor-license', {
+      const res = await fetch(beApiUrl+'/auth/verify-doctor-license', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ valid_license_id: licenseId }),
