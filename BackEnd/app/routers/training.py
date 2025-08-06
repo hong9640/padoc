@@ -17,6 +17,33 @@ router = APIRouter(
 )
 
 @router.post(
+        "/upload", 
+        response_model=TrainingUploadUrlResponse,
+        responses={
+        409: {"model": ErrorResponse, "description": "ID가 중복될 경우"},
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+        },
+    )
+async def submit_training_file(
+    payload: TrainingBasicUploadRequest,
+    current_user: dict = Depends(auth_service.get_current_active_session_info),
+    s3_client: boto3.client = Depends(storage.get_s3_client),
+    session: AsyncSession = Depends(db.get_session),
+):
+    """
+    훈련 음성 파일 제출을 위한 업로드 URL을 반환합니다.
+    """
+    account_id = current_user.get("account_id")
+    if account_id != payload.patient_id:
+        raise PermissionDeniedError("환자가 아닙니다.")
+
+    return await training_service.generate_presigned_url_and_create_record(
+        db=session,
+        s3_client=s3_client,
+        req=payload
+    )
+
+@router.post(
         "/basic", 
         response_model=TrainingUploadUrlResponse,
         responses={

@@ -679,7 +679,7 @@
         "type": "object",
         "description": "문장 음성 데이터를 기반으로 진단한 결과",
         "properties": {
-          "ai_score":{
+          "ai_score": {
             "type": "integer",
             "description": "ai가 추론한 질환이 있을 가능성(%)",
             "example": 20
@@ -893,6 +893,30 @@
           }
         },
         "description": "연결 목록"
+      },
+      "UserSearchResult": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "integer",
+            "description": "사용자 계정 ID"
+          },
+          "full_name": {
+            "type": "string",
+            "description": "사용자 전체 이름"
+          },
+          "login_id": {
+            "type": "string",
+            "description": "사용자 로그인 id"
+          }
+        }
+      },
+      "UserSearchResultList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/UserSearchResult"
+        },
+        "description": "유저 검색 결과 리스트"
       }
     },
     "responses": {
@@ -1071,11 +1095,20 @@
                 }
               ]
             }
+          }
+        }
+      },
+      "UserSearchResponse": {
+        "description": "검색 성공",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UserSearchResult"
             }
           }
         }
-    }
-    ,
+      }
+    },
     "requestBodies": {
       "AdvTrainingResult": {
         "description": "심화 훈련 결과",
@@ -1243,8 +1276,7 @@
         }
       }
     }
-  }
-  ,
+  },
   "tags": [
     {
       "name": "회원관리",
@@ -1735,17 +1767,17 @@
         }
       },
       "parameters": [
-          {
-            "name": "schedule_id",
-            "in": "path",
-            "required": true,
-            "description": "삭제할 스케줄의 고유 ID",
-            "schema": {
-              "type": "integer",
-              "example": 34
-            }
+        {
+          "name": "schedule_id",
+          "in": "path",
+          "required": true,
+          "description": "삭제할 스케줄의 고유 ID",
+          "schema": {
+            "type": "integer",
+            "example": 34
           }
-        ]
+        }
+      ]
     },
     "/users/connections": {
       "get": {
@@ -1933,6 +1965,48 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/user/search": {
+      "get": {
+        "tags": [
+          "사용자 - 프로필 관리"
+        ],
+        "summary": "이름으로 사용자 검색",
+        "description": "쿼리 문자열과 일치하는 이름을 가진 사용자를 검색합니다.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "검색할 사용자 이름의 일부 또는 전체",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "검색 성공",
+            "$ref": "#/components/responses/UserSearchResponse"
+          },
+          "403":{
+            "description": "의사만 환자 검색 가능",
+            "$ref": "#/components/responses/Error"
+          },
+          "422":{
+            "description": "쿼리 파라미터 누락",
+            "$ref": "#/components/responses/Error"
+          },
+          "400":{
+            "description": "쿼리 파라미터에 빈 문자열 입력",
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "description": "서버 내부 오류",
             "$ref": "#/components/responses/Error"
           }
         }
