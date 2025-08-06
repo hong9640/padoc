@@ -6,7 +6,7 @@ from typing import Dict, Any
 from app.schemas.screening import SentenceScreeningResult
 
 
-async def analyze_sentence(self, voice_data: bytes) -> SentenceScreeningResult:
+async def analyze_sentence(voice_data: bytes) -> SentenceScreeningResult:
     if not voice_data:
         raise ValueError("문장 소리 데이터가 없습니다.")
 

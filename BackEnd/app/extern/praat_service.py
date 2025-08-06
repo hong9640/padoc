@@ -6,7 +6,7 @@ from typing import Dict, Any
 from app.schemas.features import AhFeatures, SentenceFeatures
 
 
-async def analyze_ah_sound(self, voice_data: bytes) -> AhFeatures:
+async def analyze_ah_sound(voice_data: bytes) -> AhFeatures:
     if not voice_data:
         raise ValueError("'a' 소리 데이터가 없습니다.")
 
@@ -31,7 +31,7 @@ async def analyze_ah_sound(self, voice_data: bytes) -> AhFeatures:
     )
 
 
-async def analyze_sentence(self, voice_data: bytes) -> SentenceFeatures:
+async def analyze_sentence(voice_data: bytes) -> SentenceFeatures:
     if not voice_data:
         raise ValueError("문장 소리 데이터가 없습니다.")
 
