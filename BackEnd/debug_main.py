@@ -90,7 +90,7 @@ class ConnectionStatus(str, enum.Enum):
 
 class VoiceClass(str, enum.Enum):
     NONE = "None"
-    VOICE_A = "voice_a"
+    VOICE_AH = "voice_ah"
     VOICE_SENTENCE = "voice_sentence"
 
 # --- Base and Schema Models ---

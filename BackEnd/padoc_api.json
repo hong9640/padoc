@@ -425,21 +425,21 @@
           "file_path": {
             "type": "string",
             "description": "저장된 음성 파일 경로",
-            "example": "/voices/patient101/voice_a_20240517.wav"
+            "example": "/voices/patient101/voice_ah_20240517.wav"
           },
           "recording_type": {
             "type": "string",
             "description": "음성 데이터의 종류 ('a' 발음, 문장 발음 등)",
             "enum": [
               "None",
-              "voice_a",
+              "voice_ah",
               "voice_sentence"
             ],
-            "example": "voice_a"
+            "example": "voice_ah"
           },
           "a_features": {
             "nullable": true,
-            "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_a'일 때 사용됩니다.",
+            "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_ah'일 때 사용됩니다.",
             "$ref": "#/components/schemas/VoiceAhFeatures"
           },
           "sentence_features": {
@@ -698,10 +698,10 @@
             "type": "string",
             "enum": [
               "None",
-              "voice_a",
+              "voice_ah",
               "voice_sentence"
             ],
-            "description": "`voice_a` 또는 `voice_sentence` 유형"
+            "description": "`voice_ah` 또는 `voice_sentence` 유형"
           }
         },
         "required": [

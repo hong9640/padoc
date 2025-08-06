@@ -107,7 +107,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_user_doctor_access_patient_id'), 'user_doctor_access', ['patient_id'], unique=False)
     op.create_table('voiceinformation',
     sa.Column('file_path', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-    sa.Column('status', sa.Enum('NONE', 'VOICE_A', 'VOICE_SENTENCE', name='voiceclass'), nullable=False),
+    sa.Column('status', sa.Enum('NONE', 'VOICE_AH', 'VOICE_SENTENCE', name='voiceclass'), nullable=False),
     sa.Column('jitter_local', sa.Float(), nullable=True),
     sa.Column('jitter_rap', sa.Float(), nullable=True),
     sa.Column('jitter_ppq5', sa.Float(), nullable=True),

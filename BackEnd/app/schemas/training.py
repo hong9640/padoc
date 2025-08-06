@@ -11,7 +11,7 @@ from app.schemas.screening import SentenceScreeningResult
 class TrainingBasicUploadRequest(BaseModel):
     file_name: str = Field(..., example="training_voice_20250804.wav")
     patient_id: int = Field(..., example=1)
-    type: enums.RecordingTypeEnum = Field(..., example="voice_a")
+    type: enums.RecordingTypeEnum = Field(..., example="voice_ah")
 
 # 백엔드가 클라이언트에 응답할 데이터 (업로드 URL)
 class TrainingUploadUrlResponse(BaseModel):
