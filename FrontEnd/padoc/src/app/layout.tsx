@@ -15,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <header><Logo /></header>
+        <header style={{ backgroundColor:"#e3f2fd" }}><Logo /></header>
         <main>
           {children}
         </main>

@@ -40,7 +40,8 @@ const LoginPage = () => {
   return (
     <div
       style={{
-        height: "100vh",
+        height: "auto",
+        width: "auto",
         backgroundColor: "#e3f2fd",
         display: "flex",
         justifyContent: "center",
