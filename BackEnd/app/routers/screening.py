@@ -15,12 +15,12 @@ router = APIRouter(
     "/",
     response_model=ScreeningResponse,
     responses={
-        400: {"model": ErrorResponse, "description": "잘못된 요청"},
+        400: {"model": ErrorResponse, "description": "잘못된 요청(ex: 잘못된 파일 형식, 빈 파일 등)"},
         500: {"model": ErrorResponse, "description": "서버 내부 오류"},
     },
 )
 async def analyze_voice(
-    voice_file: UploadFile = File(..., description="분석할 음성 파일 (wav)"),
+    voice_file: UploadFile = File(..., description="분석할 음성 wav 파일"),
     recording_type: RecordingTypeEnum = Form(..., description="'a' 또는 문장 녹음 유형"),
 ):
     """

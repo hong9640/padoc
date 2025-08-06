@@ -27,6 +27,9 @@ async def process_voice_for_screening(
         BadRequestError: 음성 파일이 비어 있거나 처리할 수 없는 경우 발생합니다.
         BackEndInternalError: 음성 분석 중 서버 내부 오류가 발생한 경우 발생합니다.
     """
+    if not voice_file.filename.lower().endswith(".wav"):
+        raise BadRequestError("파일 확장자는 .wav여야 합니다.")
+    
     voice_data = await voice_file.read()
     if not voice_data:
         raise BadRequestError("음성 파일이 비어있습니다.")
