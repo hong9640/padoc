@@ -1970,13 +1970,18 @@
         }
       }
     },
-    "/user/search": {
+    "/users/search": {
       "get": {
         "tags": [
           "사용자 - 프로필 관리"
         ],
         "summary": "이름으로 사용자 검색",
         "description": "쿼리 문자열과 일치하는 이름을 가진 사용자를 검색합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "q",
