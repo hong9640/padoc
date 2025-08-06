@@ -216,7 +216,9 @@ const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
           <option value="male">남성</option>
           <option value="female">여성</option>
         </select>
+      </div>
 
+      <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
         <Label color="white">age</Label>
         <TextInputForm
           placeholder="숫자만 입력해주세요"
@@ -227,9 +229,6 @@ const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             {ageError}
           </p>
         )}
-      </div>
-
-      <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
         <Label color="white">선택사항</Label>
         <Label color="white">phone</Label>
         <TextInputForm onChange={(e) => setPhone(e.target.value)} />

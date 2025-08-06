@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
 import NavBar from "@/components/molecules/navBar";
 import LogoutButton from "@/components/atoms/logout";
+import SubmitButton from "@/components/atoms/submitButton";
 
 interface CommonUserProfile {
   login_id: string;
@@ -30,6 +31,9 @@ export default function DoctorDashboardPage() {
   const { userData, setUser } = useUserStore();
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
+   const handleRequestConnection = async () => {
+    router.push("/doctor/connection/request"); // ✅ 연결 요청 페이지로 이동
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -94,8 +98,25 @@ export default function DoctorDashboardPage() {
         )}
         <LogoutButton />
       </div>
-
+            
       <NavBar tabs={doctorTabs} />
+      <SubmitButton
+        value="환자 연결 신청하러 가기"
+        onClick={async () => {
+          router.push("/doctor/connection");
+          return {}; // onSuccess에서 에러 안 나도록 더미 객체 반환
+        }}
+        onSuccess={() => console.log("페이지 이동 성공")}
+        onError={(err) => console.error("페이지 이동 실패:", err)}
+        height="40px"
+        width="100%"
+        backgroundColor="#113172"
+        color="white"
+        fontSize="1rem"
+        borderRadius="8px"
+        border="none"
+      />
+
 
       <div style={{ padding: "2rem" }}>
         <h2 style={{ color: "#113172", marginTop: "2rem" }}>연결된 환자 목록</h2>
