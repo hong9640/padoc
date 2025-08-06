@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import date, timedelta
@@ -31,8 +32,8 @@ router = APIRouter(
     },
 )
 async def get_patient_dashboard(
-    start_date: date = Query(default_factory=lambda: date.today() - timedelta(days=30), description="조회 시작일"),
-    end_date: date = Query(default_factory=date.today, description="조회 종료일"),
+    start_date: Optional[date] = Query(None, description="조회 시작일 (YYYY-MM-DD)"),
+    end_date: Optional[date] = Query(None, description="조회 종료일 (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_session),
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
@@ -43,8 +44,9 @@ async def get_patient_dashboard(
     if role != UserRoleEnum.PATIENT:
         raise exc.PermissionDeniedError(message="환자 또는 보호자만 접근할 수 있습니다.")
 
-    if start_date > end_date:
-        raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
+    if start_date and end_date:
+        if start_date > end_date:
+            raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
 
     training_history = await dashboard_service.get_patient_training_history(
         db, account_id, start_date, end_date
