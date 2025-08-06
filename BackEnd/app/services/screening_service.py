@@ -16,7 +16,7 @@ async def process_voice_for_screening(
 
     Args:
         voice_file: 사용자가 업로드한 음성 파일 (multipart/form-data).
-        voice_type: 음성 녹음의 종류. 'voice_a' 또는 'voice_sentence' 중 하나입니다.
+        voice_type: 음성 녹음의 종류. 'voice_ah' 또는 'voice_sentence' 중 하나입니다.
 
     Returns:
         voice_type에 따라 'a' 발음 분석 결과(AFeaturesResponse) 또는
@@ -33,7 +33,7 @@ async def process_voice_for_screening(
     if not voice_data:
         raise BadRequestError("음성 파일이 비어있습니다.")
 
-    if voice_type == RecordingTypeEnum.voice_a:
+    if voice_type == RecordingTypeEnum.voice_ah:
         # 'a' 소리는 Praat 서비스로 분석
         analysis_result = await praat.analyze_ah_sound(voice_data)
         return AhScreeningResult.model_validate(analysis_result)

@@ -19,7 +19,7 @@ class ConnectionStatusEnum(str, enum.Enum):
 
 class RecordingTypeEnum(str, enum.Enum):
     none_ = "None"
-    voice_a = "voice_a"
+    voice_ah = "voice_ah"
     voice_sentence = "voice_sentence"
 
 class AdvTrainingProgressEnum(str, enum.Enum):

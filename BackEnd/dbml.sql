@@ -40,7 +40,7 @@ CREATE TABLE `voice_records` (
   `patient_id` integer NOT NULL,
   `related_voice_record_id` integer,
   `file_path` varchar(255) NOT NULL,
-  `type` ENUM ('None', 'voice_a', 'voice_sentence') NOT NULL DEFAULT 'None',
+  `type` ENUM ('None', 'voice_ah', 'voice_sentence') NOT NULL DEFAULT 'None',
   `created_at` timestamp DEFAULT (now())
 );
 

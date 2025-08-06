@@ -16,7 +16,7 @@ router = APIRouter(prefix="/list-order", tags=["list-order"])
 
 
 @router.get(
-    "/",
+    "",
     response_model=PatientOrderPayload,
     status_code=status.HTTP_200_OK,
     summary="의사의 환자 목록 순서 조회",
@@ -45,7 +45,7 @@ async def get_my_list(
 
 
 @router.post(
-    "/",
+    "",
     response_model=SuccessResponse,
     summary="의사의 환자 목록 순서 수정",
     responses={

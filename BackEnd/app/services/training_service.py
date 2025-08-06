@@ -107,7 +107,7 @@ async def process_advanced_training(
 
         response_result = None
         
-        if record.type == RecordingTypeEnum.voice_a:
+        if record.type == RecordingTypeEnum.voice_ah:
             ai_model_result = await analyze_ah_sound(voice_data)
             db_features_data = _flatten_a_features_dict(ai_model_result)
             new_features = AFeature(record_id=record.id, **db_features_data)
