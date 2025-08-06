@@ -7,7 +7,7 @@ import PasswordInputForm from "@/components/atoms/passwordInputForm";
 import SubmitButton from "@/components/atoms/submitButton";
 import MoveButton from "@/components/atoms/moveButton";
 
-const LoginPage = () => {
+const LoginComponent = () => {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -101,4 +101,4 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;
+export default LoginComponent;
