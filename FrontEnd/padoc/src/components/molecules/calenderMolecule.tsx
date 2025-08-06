@@ -44,7 +44,7 @@ export default function CalendarMolecule() {
     if (!response.ok) throw new Error('훈련 날짜를 불러오는 데 실패했습니다.');
 
     const data: TrainedDataResponse = await response.json();
-    console.log(`trained data original : ${data}`)
+    console.log(`trained data original : ${data.dates}`)
     setTrainedDates((data.dates || []).map(dateStr => new Date(dateStr + 'T00:00:00')));
   }, [beApiUrl]);
 

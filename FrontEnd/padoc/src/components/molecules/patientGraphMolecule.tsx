@@ -18,6 +18,9 @@ export default function PatientGraphMolecule() {
     { avg_score: 91, progress: 'level5', date: '2025-08-08T00:00:00Z' }, // 가장 최신
   ];
 
+  // all data : 오늘부터 7개 채워질때까지?
+  // 앞 뒤 한달 데이터 받을 때 같이 받고, if (length < 7) 아면 그냥 훈련 데이터 전체 다 가져오기
+
   // 날짜 내림차순 정렬
   const sorted = useMemo(() => {
     return [...allData].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
