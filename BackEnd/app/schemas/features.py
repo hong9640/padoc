@@ -37,3 +37,8 @@ class SentenceFeatures(BaseModel):
     cpp: float
     csid: float
     sampling_data: Optional[VoiceSamplingData] = None
+
+class ParkinsonPredictionResult(BaseModel):
+    """파킨슨병 진단 결과"""
+    ai_score: int
+    

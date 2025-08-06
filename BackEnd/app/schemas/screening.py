@@ -1,16 +1,16 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Union
-from app.schemas.features import AhFeatures
+from app.schemas.features import AhFeatures, ParkinsonPredictionResult
 from app.models.enums import RecordingTypeEnum
 
 
 class ScreeningRequest(BaseModel):
     recording_type: RecordingTypeEnum
 
-class SentenceScreeningResult(BaseModel):
-    ai_score: int = Field(..., description="ai가 추론한 질환이 있을 가능성(%)", example=20)
+class SentenceScreeningResult(ParkinsonPredictionResult):
+    model_config = ConfigDict(from_attributes=True)
 
 class AhScreeningResult(AhFeatures):
-    pass
+    model_config = ConfigDict(from_attributes=True)
 
-ScreeningResponse = Union[AhFeatures, SentenceScreeningResult]
+ScreeningResponse = Union[AhScreeningResult, SentenceScreeningResult]
