@@ -40,5 +40,6 @@ class SentenceFeatures(BaseModel):
 
 class ParkinsonPredictionResult(BaseModel):
     """파킨슨병 진단 결과"""
-    ai_score: int
+    ai_score: float
+    diagnosis: str
     

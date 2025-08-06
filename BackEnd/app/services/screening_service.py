@@ -1,9 +1,13 @@
-from fastapi import UploadFile
+import tempfile
+import os
+from fastapi import UploadFile, HTTPException
 from typing import Union
+from fastapi.concurrency import run_in_threadpool
+
 from app.models.enums import RecordingTypeEnum
 from app.schemas.screening import AhScreeningResult, SentenceScreeningResult
 from app.exceptions import BackEndInternalError, BadRequestError
-from app.extern import praat_service as praat, parkinson_model_service as ai
+from app.extern import praat_service as praat, parkins_model_service_real as ai
 
 
 async def process_voice_for_screening(
@@ -39,9 +43,33 @@ async def process_voice_for_screening(
         return AhScreeningResult.model_validate(analysis_result)
 
     elif voice_type == RecordingTypeEnum.voice_sentence:
-        # 문장 소리는 Parkinson 모델 서비스로 분석
-        analysis_result = await ai.analyze_sentence(voice_data)
-        return SentenceScreeningResult.model_validate(analysis_result)
+        # 문장 소리는 동기 함수이므로, 임시 파일에 저장하고 스레드 풀에서 실행
+        temp_file_handle, temp_file_path = tempfile.mkstemp(suffix=".wav")
+        try:
+            # voice_data를 임시 파일에 쓴다
+            with os.fdopen(temp_file_handle, 'wb') as temp_file:
+                temp_file.write(voice_data)
+
+            # 동기 함수를 스레드 풀에서 실행하여 블로킹 방지
+            # ai.predict_parkinsons_from_single_file 함수는 파일 경로를 인자로 받음
+            probability = await run_in_threadpool(ai.predict_parkinsons_from_single_file, temp_file_path)
+            
+            if probability is None:
+                raise BackEndInternalError("음성 파일 분석에 실패했습니다.")
+
+            # AI 점수에 따라 진단 메시지 생성
+            if probability > 0.5:
+                diagnosis = "파킨슨 병일 확률이 높습니다. 병원 방문을 권장합니다."
+            else:
+                diagnosis = "파킨슨 병일 확률이 낮습니다."
+
+            # 스키마에 맞게 결과 데이터 구성
+            analysis_result = {"ai_score": probability, "diagnosis": diagnosis}
+            return SentenceScreeningResult.model_validate(analysis_result)
+
+        finally:
+            # 임시 파일 삭제
+            os.remove(temp_file_path)
 
     else:
         # 이 경우는 발생하지 않아야 하지만, 안전장치로 추가
