@@ -3,8 +3,8 @@ from typing import Union
 from app.models.enums import RecordingTypeEnum
 from app.schemas.screening import AhScreeningResult, SentenceScreeningResult
 from app.exceptions import BackEndInternalError, BadRequestError
-from app.services.praat_service import praat_service
-from app.services.parkinson_model_service import parkinson_model_service
+from app.extern import praat_service as praat, parkinson_model_service as ai
+
 
 
 async def process_voice_for_screening(
@@ -27,6 +27,9 @@ async def process_voice_for_screening(
         BadRequestError: 음성 파일이 비어 있거나 처리할 수 없는 경우 발생합니다.
         BackEndInternalError: 음성 분석 중 서버 내부 오류가 발생한 경우 발생합니다.
     """
+    if not voice_file.filename.lower().endswith(".wav"):
+        raise BadRequestError("파일 확장자는 .wav여야 합니다.")
+    
     voice_data = await voice_file.read()
     if not voice_data:
         raise BadRequestError("음성 파일이 비어있습니다.")
@@ -34,12 +37,12 @@ async def process_voice_for_screening(
     try:
         if voice_type == RecordingTypeEnum.voice_a:
             # 'a' 소리는 Praat 서비스로 분석
-            analysis_result = await praat_service.analyze_a_sound(voice_data)
+            analysis_result = await praat.analyze_ah_sound(voice_data)
             return AhScreeningResult(**analysis_result)
         
         elif voice_type == RecordingTypeEnum.voice_sentence:
             # 문장 소리는 Parkinson 모델 서비스로 분석
-            analysis_result = await parkinson_model_service.analyze_sentence(voice_data)
+            analysis_result = await ai.analyze_sentence(voice_data)
             return SentenceScreeningResult(**analysis_result)
         
         else:

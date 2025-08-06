@@ -13,8 +13,8 @@ from app.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
 from app.schemas.training import TrainingBasicUploadRequest, TrainingUploadUrlResponse, AdvancedTrainingResultResponse
 from app.schemas.screening import AhScreeningResult as AFeaturesResponse, SentenceScreeningResult as SentenceFeaturesResponse
-from app.services.praat_service import praat_service
-from app.services.parkinson_model_service import parkinson_model_service
+from app.extern.praat_service import analyze_ah_sound
+from app.extern.parkinson_model_service import analyze_sentence
 
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
 
@@ -108,13 +108,13 @@ async def process_advanced_training(
         response_result = None
         
         if record.type == RecordingTypeEnum.voice_a:
-            ai_model_result = await praat_service.analyze_a_sound(voice_data)
+            ai_model_result = await analyze_ah_sound(voice_data)
             db_features_data = _flatten_a_features_dict(ai_model_result)
             new_features = AFeature(record_id=record.id, **db_features_data)
             response_result = AFeaturesResponse(**ai_model_result)
 
         elif record.type == RecordingTypeEnum.voice_sentence:
-            ai_model_result = await parkinson_model_service.analyze_sentence(voice_data)
+            ai_model_result = await analyze_sentence(voice_data)
             new_features = SentenceFeature(record_id=record.id, **ai_model_result)
             response_result = SentenceFeaturesResponse(**ai_model_result)
         else:
