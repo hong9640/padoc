@@ -57,14 +57,8 @@ async def process_voice_for_screening(
             if probability is None:
                 raise BackEndInternalError("음성 파일 분석에 실패했습니다.")
 
-            # AI 점수에 따라 진단 메시지 생성
-            if probability > 0.5:
-                diagnosis = "파킨슨 병일 확률이 높습니다. 병원 방문을 권장합니다."
-            else:
-                diagnosis = "파킨슨 병일 확률이 낮습니다."
-
             # 스키마에 맞게 결과 데이터 구성
-            analysis_result = {"ai_score": probability, "diagnosis": diagnosis}
+            analysis_result = {"ai_score": probability}
             return SentenceScreeningResult.model_validate(analysis_result)
 
         finally:
