@@ -10,7 +10,7 @@ interface Reservation {
   date: Date;
 }
 interface TrainedDataResponse {
-  dates: string[];
+  trainings: { avg_score: number; progress: string; date: string }[];
 }
 interface ReservedDataResponse {
   appointment_dates: { schedule_id: number; date: string }[];
@@ -44,8 +44,12 @@ export default function CalendarMolecule() {
     if (!response.ok) throw new Error('훈련 날짜를 불러오는 데 실패했습니다.');
 
     const data: TrainedDataResponse = await response.json();
-    console.log(`trained data original : ${data.dates}`)
-    setTrainedDates((data.dates || []).map(dateStr => new Date(dateStr + 'T00:00:00')));
+    console.log(`trained data original : ${JSON.stringify(data.trainings)}`);
+
+    // trainings 배열에서 date만 추출해서 Date 객체로 변환
+    setTrainedDates(
+      (data.trainings || []).map(item => new Date(item.date))
+    );
   }, [beApiUrl]);
 
   const fetchReservedDates = useCallback(async (accessToken: string) => {
@@ -53,7 +57,7 @@ export default function CalendarMolecule() {
       headers: { 'Authorization': `Bearer ${accessToken}` },
     });
     if (!response.ok) throw new Error('예약 목록을 불러오는 데 실패했습니다.');
-    
+
     const data: ReservedDataResponse = await response.json();
     setReservedDates((data.appointment_dates || []).map(item => ({
       schedule_id: item.schedule_id,
@@ -68,7 +72,7 @@ export default function CalendarMolecule() {
       setLoading(false);
       return;
     }
-    
+
     const fetchInitialData = async () => {
       try {
         setLoading(true);
