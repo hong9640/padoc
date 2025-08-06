@@ -4,6 +4,7 @@ import React from 'react';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore'; // userStore를 가져옵니다.
+import CalendarPage from '@/components/molecules/calenderMolecule';
 
 // 네비게이션 탭 목록
 const patientTabs = [
@@ -33,8 +34,7 @@ export default function DashboardPage() {
       <NavBar tabs={patientTabs} />
 
       <div style={{ marginTop: '1rem' }}>
-        <p>이곳에 대시보드 관련 내용을 표시합니다.</p>
-        <p>사용자 정보가 표시되지 않는다면, 로그인 로직에 사용자 정보를 가져와 전역 스토어에 저장하는 기능이 구현되었는지 확인해주세요.</p>
+        <CalendarPage />
       </div>
     </div>
   );

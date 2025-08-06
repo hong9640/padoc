@@ -64,6 +64,5 @@ export default function MyCalendar({ trainedDates, reservedDates, onToggleReserv
         onToggleReserve(date);
       }}
     />
-
   );
 }
