@@ -1970,7 +1970,7 @@
         }
       }
     },
-    "/user/search": {
+    "/users/search": {
       "get": {
         "tags": [
           "사용자 - 프로필 관리"
