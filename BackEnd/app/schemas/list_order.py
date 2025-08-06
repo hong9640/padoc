@@ -1,12 +1,14 @@
 # app/schemas/list_order.py
 from typing import List
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-class PatientOrderPayload(BaseModel):
+
+class PatientOrder(BaseModel):
     patient_order: List[int] = Field(..., example=[3, 1, 5])
+    model_config = ConfigDict()
 
-class PatientOrderResponse(BaseModel):
-    patient_order: List[int]
+class PatientOrderRequest(PatientOrder):
+    model_config = ConfigDict()
 
-    class Config:
-        from_attributes = True
+class PatientOrderResponse(PatientOrder):
+    model_config = ConfigDict()

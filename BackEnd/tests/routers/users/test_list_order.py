@@ -51,14 +51,14 @@ async def test_patient_list_order_flow(client: AsyncClient, doctor_auth_headers:
     assert get_order_res.status_code == 200
     initial_order = get_order_res.json().get("patient_order", [])
     # 초기 순서는 보장되지 않으므로, 두 환자가 모두 포함되었는지만 확인합니다.
-    assert set(initial_order) == {str(patient_a_id), str(patient_b_id)}
+    assert set(initial_order) == {patient_a_id, patient_b_id}
 
     # 3. 환자 목록 순서를 변경하여 전송합니다. (B -> A 순으로)
-    new_order = [str(patient_b_id), str(patient_a_id)]
+    new_order = [patient_b_id, patient_a_id]
     update_payload = {"patient_order": new_order}
     update_res = await client.post("/users/list-order", json=update_payload, headers=doctor_auth_headers)
     assert update_res.status_code == 200
-    assert update_res.json()["message"] == "요청이 성공적으로 처리되었습니다."
+    assert update_res.json()["message"] == "환자 목록 순서가 성공적으로 업데이트되었습니다."
 
     # 4. 변경된 순서가 올바르게 저장되었는지 다시 조회하여 확인합니다.
     final_get_res = await client.get("/users/list-order", headers=doctor_auth_headers)

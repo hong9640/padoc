@@ -808,7 +808,7 @@
           "patient_order": {
             "type": "array",
             "items": {
-              "type": "string",
+              "type": "integer",
               "description": "환자 고유 ID"
             },
             "description": "정렬된 환자 ID 목록"
