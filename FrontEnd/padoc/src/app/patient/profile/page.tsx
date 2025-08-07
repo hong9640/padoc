@@ -6,6 +6,7 @@ import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
+import DoctorConnectionManager from '@/components/organisms/connectedDoctorList';
 
 // 네비게이션 탭 목록 (대시보드와 동일하게 사용)
 const patientTabs = [
@@ -43,20 +44,25 @@ export default function ProfilePage() {
 
       <NavBar tabs={patientTabs} />
 
-      <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: '#f9f9f9', borderRadius: '8px' }}>
+      <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: 'white', borderRadius: '8px' }}>
         <h2>사용자 정보</h2>
         {userData ? (
           <div>
-            <ul>
-              {Object.entries(userData).map(([key, value]) => (
-                (key !== 'role' && key !== 'account_id') &&
-                (<li key={key} style={{ padding: '0.5rem 0' }}>
-                  <strong style={{ minWidth: '120px', display: 'inline-block' }}>{key}:</strong>
-                  <span>{String(value !== null ? value : '입력 정보 없음')}</span>
-                </li>)
-              ))}
-            </ul>
-            <Link href={'/profile/checkpassword'}><MoveButton value='회원 정보 수정' width='auto' /></Link>
+            <div style={{ backgroundColor:'#f9f9f9', margin:'1rem' }}>
+              <ul>
+                {Object.entries(userData).map(([key, value]) => (
+                  (key !== 'role' && key !== 'account_id') &&
+                  (<li key={key} style={{ padding: '0.5rem 0' }}>
+                    <strong style={{ minWidth: '120px', display: 'inline-block' }}>{key}:</strong>
+                    <span>{String(value !== null ? value : '입력 정보 없음')}</span>
+                  </li>)
+                ))}
+              </ul>
+              <Link href={'/profile/checkpassword'}><MoveButton value='회원 정보 수정' width='auto' /></Link>
+            </div>
+            <div style={{ backgroundColor:'#f9f9f9', margin:'1rem' }}>
+            <DoctorConnectionManager />
+            </div>
           </div>
         )
           :
