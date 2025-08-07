@@ -232,9 +232,9 @@ async def process_check_status(
     result = await db.execute(statement)
     record = result.scalars().first()
     
-    if record.patient_id != current_user.get("account_id"):
+    if record.patient_id != int(current_user.get("account_id")):
         raise PermissionDeniedError("접근 권한이 없습니다.")
-
+    
     if not record:
         raise NotFoundError("해당 음성 기록을 찾을 수 없습니다.")
     
