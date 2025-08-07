@@ -9,9 +9,7 @@ interface Props {
 
 const RemoveButton: React.FC<Props> = ({ onClick, confirmMessage }) => {
   const handleClick = () => {
-    if (window.confirm(confirmMessage || "정말 삭제하시겠습니까?")) {
-      onClick();
-    }
+    onClick();
   };
 
   return (

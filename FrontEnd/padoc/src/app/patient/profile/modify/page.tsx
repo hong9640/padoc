@@ -22,23 +22,30 @@ interface UserData {
 
 export default function Page() {
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
-
-  const accessToken = localStorage.getItem('access_token');
-
+  
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const { userData, setUser } = useUserStore();
-
-  if (!userData) {
-    return <div>loading...</div>
-  }
-
-  const [loginId] = useState(userData.login_id);
-  const [fullName, setFullName] = useState(userData.full_name);
-  const [phone, setPhone] = useState(userData.phone_number);
-  const [email, setEmail] = useState(userData.email);
-  const [address, setAddress] = useState(userData.address);
-  const [gender, setGender] = useState(userData.gender);
-  const [age, setAge] = useState<number | null>(userData.age);
+  const [loginId, setLoginId] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [address, setAddress] = useState<string | null>(null);
+  const [gender, setGender] = useState<string | null>(null);
+  const [age, setAge] = useState<number | null>(null);
   const [ageError, setAgeError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAccessToken(localStorage.getItem('access_token'));
+    if (userData) {
+      setLoginId(userData.login_id);
+      setFullName(userData.full_name);
+      setPhone(userData.phone_number);
+      setEmail(userData.email);
+      setAddress(userData.address);
+      setGender(userData.gender);
+      setAge(userData.age);
+    }
+  }, [userData]);
 
   const handleSuccess = (updatedData: UserData) => {
     setUser(updatedData);
@@ -74,8 +81,8 @@ export default function Page() {
         const errText = await response.text();
         throw new Error(errText || '프로필 수정 실패');
       }
-      const updatedUser = {
-        ...userData,
+      const updatedUser: UserData = {
+        login_id: loginId,
         full_name: fullName,
         email,
         phone_number: phone,
@@ -98,7 +105,6 @@ export default function Page() {
       setAgeError('숫자만 입력해주세요.');
     }
   };
-
 
   return (
     <div>

@@ -127,8 +127,7 @@ export default function DoctorConnectionManager() {
       if (!res.ok) {
         throw new Error(`서버 오류: ${res.status}`);
       }
-      const data = await res.json();
-      console.log("연결 삭제 성공:", data);
+      console.log("연결 삭제 성공:");
     } catch (err) {
       console.error("연결 삭제 실패:", err);
     }

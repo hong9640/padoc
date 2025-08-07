@@ -13,6 +13,8 @@ export default function Page() {
 
   let nextRoute = '/'
 
+  const accessToken = localStorage.getItem('access_token');
+
   const role = localStorage.getItem('role')
   
   if (role === 'patient') {
@@ -36,8 +38,6 @@ export default function Page() {
     const payload: Record<string, any> = {
       "password": pwd,
     };
-    const accessToken = localStorage.getItem('access_token');
-
     try {
       console.log(payload)
       const response = await fetch(beApiUrl + '/auth/verify-password', {
