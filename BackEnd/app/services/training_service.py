@@ -1,90 +1,145 @@
-import io
 import os
-import boto3
-from botocore.exceptions import ClientError
+import io
+import uuid
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any
-
 from app import storage
 from app.models import Account, AFeature, SentenceFeature
-from app.models.enums import RecordingTypeEnum
+from app.models.enums import FileStatusEnum, RecordingTypeEnum
 from app.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
-from app.schemas.training import TrainingBasicUploadRequest, TrainingUploadUrlResponse, AdvancedTrainingResultResponse
-from app.schemas.screening import AhScreeningResult as AFeaturesResponse, SentenceScreeningResult as SentenceFeaturesResponse
+from app.schemas.training import (
+    TrainingBasicUploadRequest,
+    TrainingUploadUrlResponse,
+    AdvancedTrainingResultResponse,
+)
+from app.schemas.screening import (
+    AhScreeningResult as AFeaturesResponse,
+    SentenceScreeningResult as SentenceFeaturesResponse,
+)
 from app.extern.praat_service import analyze_ah_sound
 from app.extern.parkinson_model_service import analyze_sentence
+import boto3
+from botocore.exceptions import ClientError
 
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
+DEFAULT_EXPIRES_IN = 3600
 
-async def generate_presigned_url_and_create_record(
+
+def generate_s3_key(base_dir: str, patient_id: int, original_filename: str) -> str:
+    """
+    S3 객체 키(경로)를 안전하고 고유한 방식으로 생성합니다.
+
+    Args:
+        base_dir: S3 버킷 내의 최상위 디렉터리 (예: "training-data").
+        patient_id: 사용자 ID.
+        original_filename: 사용자가 업로드한 원본 파일 이름 (확장자 추출용).
+
+    Returns:
+        생성된 S3 객체 키 (예: "training-data/123/a1b2c3d4-....wav").
+    """
+    # 1. 원본 파일명에서 확장자만 안전하게 추출합니다.
+    _, extension = os.path.splitext(original_filename)
+
+    # 2. UUID를 사용해 고유하고 안전한 새 파일명을 생성합니다.
+    unique_filename = f"{uuid.uuid4()}{extension}"
+
+    # 3. f-string이나 os.path.join 대신 '/'로 명시적으로 결합합니다.
+    #    S3 경로는 항상 '/'를 사용하기 때문입니다.
+    return "/".join([base_dir, str(patient_id), unique_filename])
+
+
+async def create_upload_presigned_url(
+    s3_client: boto3.client, s3_key: str, expires_in: int = DEFAULT_EXPIRES_IN
+) -> str:
+    presigned_url = s3_client.generate_presigned_url(
+        ClientMethod="put_object",
+        Params={"Bucket": S3_BUCKET_NAME, "Key": s3_key},
+        ExpiresIn=expires_in,
+    )
+    return presigned_url
+
+
+async def create_download_presigned_url(
+    s3_client: boto3.client, s3_key: str, expires_in: int = DEFAULT_EXPIRES_IN
+) -> str:
+    """
+    S3 객체 다운로드를 위한 Presigned URL을 생성합니다.
+
+    Args:
+        s3_client: Boto3 S3 클라이언트 객체입니다.
+        s3_key: 다운로드할 파일의 S3 키(경로)입니다.
+        expires_in: URL의 만료 시간(초)입니다.
+
+    Returns:
+        생성된 Presigned URL 문자열을 반환합니다. 실패 시 None을 반환할 수 있습니다.
+    """
+    presigned_url = s3_client.generate_presigned_url(
+        ClientMethod="get_object",  # 👈 'put_object'를 'get_object'로 변경
+        Params={"Bucket": S3_BUCKET_NAME, "Key": s3_key},
+        ExpiresIn=expires_in,
+    )
+    return presigned_url
+
+
+async def create_voice_record(
     db: AsyncSession,
-    s3_client: boto3.client,
-    req: TrainingBasicUploadRequest
+    file_path: str,
+    patient_id: int,
+    type: RecordingTypeEnum,
+    related_voice_record_id: int = None,
 ) -> TrainingUploadUrlResponse:
     """
-    훈련 음성 파일 업로드를 위해 DB 레코드를 생성하고 S3 업로드 URL을 반환합니다.
+    훈련 음성 파일 업로드를 위해 DB 레코드를 생성
     """
-    try:
-        s3_key = f"training-data/{req.patient_id}/{req.file_name}"
-        
-        record_create_data = VoiceRecordCreate(
-            patient_id=req.patient_id,
-            file_path=s3_key,
-            type=req.type
-        )
-        new_record = VoiceRecord.model_validate(record_create_data)
-        
-        db.add(new_record)
-        await db.commit()
-        await db.refresh(new_record)
-        
-        presigned_url = s3_client.generate_presigned_url(
-            ClientMethod='put_object',
-            Params={'Bucket': S3_BUCKET_NAME, 'Key': s3_key},
-            ExpiresIn=3600
-        )
-        
-        return TrainingUploadUrlResponse(
-            record_id=new_record.id, 
-            upload_url=presigned_url
-        )
 
-    except Exception as e:
-        await db.rollback()
-        raise BackEndInternalError(f"DB 또는 S3 URL 생성 실패: {e}")
+    record_create_data = VoiceRecordCreate(
+        patient_id=patient_id,
+        file_path=file_path,
+        type=type,
+        related_voice_record_id=related_voice_record_id,
+    )
+    new_record = VoiceRecord.model_validate(record_create_data)
+
+    db.add(new_record)
+    await db.commit()
+    await db.refresh(new_record)
+
+async def update_voice_record_status(
+    db: AsyncSession, record_id: int, new_status: FileStatusEnum
+) -> None:
+    pass
+
 
 def _flatten_a_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
     """'a' 소리 분석 결과를 DB 저장을 위해 평탄화합니다."""
     flat_dict = {}
     jitter = nested_dict.get("jitter", {})
     shimmer = nested_dict.get("shimmer", {})
-    
+
     flat_dict["jitter_local"] = jitter.get("local")
     flat_dict["jitter_rap"] = jitter.get("rap")
     flat_dict["jitter_ppq5"] = jitter.get("ppq5")
     flat_dict["jitter_ddp"] = jitter.get("ddp")
-    
+
     flat_dict["shimmer_local"] = shimmer.get("local")
     flat_dict["shimmer_apq3"] = shimmer.get("apq3")
     flat_dict["shimmer_apq5"] = shimmer.get("apq5")
     flat_dict["shimmer_apq11"] = shimmer.get("apq11")
     flat_dict["shimmer_dda"] = shimmer.get("dda")
-    
+
     flat_dict["hnr"] = nested_dict.get("hnr")
     flat_dict["nhr"] = nested_dict.get("nhr")
     flat_dict["f0"] = nested_dict.get("f0")
     flat_dict["max_f0"] = nested_dict.get("max_f0")
     flat_dict["min_f0"] = nested_dict.get("min_f0")
-    
+
     return flat_dict
 
+
 async def process_advanced_training(
-    db: AsyncSession,
-    s3_client: boto3.client,
-    record_id: int,
-    current_user: dict
+    db: AsyncSession, s3_client: boto3.client, record_id: int, current_user: dict
 ) -> AdvancedTrainingResultResponse:
     """
     record_id에 해당하는 파일을 S3에서 가져와 AI 모델로 처리하고, 결과를 DB에 저장한 후 반환합니다.
@@ -106,7 +161,7 @@ async def process_advanced_training(
         voice_data = buffer.read()
 
         response_result = None
-        
+
         if record.type == RecordingTypeEnum.voice_ah:
             ai_model_result = await analyze_ah_sound(voice_data)
             db_features_data = _flatten_a_features_dict(ai_model_result)
@@ -122,14 +177,13 @@ async def process_advanced_training(
 
         db.add(new_features)
         await db.commit()
-        
+
         return AdvancedTrainingResultResponse(
-            record_id=record.id,
-            result=response_result
+            record_id=record.id, result=response_result
         )
 
     except ClientError as e:
-        if e.response['Error']['Code'] == 'NoSuchKey':
+        if e.response["Error"]["Code"] == "NoSuchKey":
             raise NotFoundError("S3에서 파일을 찾을 수 없습니다.")
         else:
             raise BackEndInternalError(f"S3 파일 다운로드 실패: {e}")

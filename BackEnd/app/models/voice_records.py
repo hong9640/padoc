@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy.orm import Mapped
 from sqlalchemy import Column, Integer, ForeignKey
-from .enums import RecordingTypeEnum
+from .enums import RecordingTypeEnum, FileStatusEnum
 
 # --- 순환 참조 방지를 위한 타입 체킹 ---
 if TYPE_CHECKING:
@@ -32,6 +32,7 @@ class VoiceRecordBase(SQLModel):
     
     file_path: str = Field(max_length=255)
     type: "RecordingTypeEnum" = Field(default=RecordingTypeEnum.none_)
+    status: "FileStatusEnum" = Field(default=FileStatusEnum.PENDING_UPLOAD)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class VoiceRecord(VoiceRecordBase, table=True):
@@ -70,6 +71,7 @@ class VoiceRecordCreate(SQLModel):
     patient_id: int
     file_path: str
     type: "RecordingTypeEnum"
+    status: "FileStatusEnum" = Field(default=FileStatusEnum.PENDING_UPLOAD)
     related_voice_record_id: Optional[int] = None
 
 class VoiceRecordRead(VoiceRecordBase):
