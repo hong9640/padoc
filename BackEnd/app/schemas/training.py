@@ -3,7 +3,7 @@ from app.models import enums
 from typing import Optional, Union
 
 # screening 스키마의 응답 모델을 가져와 재사용합니다.
-from app.schemas.features import AhFeatures
+from app.schemas.features import AFeature
 from app.schemas.screening import SentenceScreeningResult
 
 
@@ -27,4 +27,4 @@ class AdvancedTrainingResultResponse(BaseModel):
     message: str = "심화 훈련 결과가 성공적으로 처리되었습니다."
     record_id: int
     # 수정된 부분: screening 스키마의 응답 모델을 사용합니다.
-    result: Optional[Union[AhFeatures, SentenceScreeningResult]]
+    result: Optional[Union[AFeature, SentenceScreeningResult]]

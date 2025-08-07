@@ -3,16 +3,16 @@ Praat을 이용한 'a' 소리 분석을 시뮬레이션하는 더미 서비스�
 """
 
 from typing import Dict, Any
-from app.schemas.features import AhFeatures, SentenceFeatures
+from app.schemas.features import AFeature, SentenceFeature
 
 
-async def analyze_ah_sound(voice_data: bytes) -> AhFeatures:
+async def analyze_ah_sound(voice_data: bytes) -> AFeature:
     if not voice_data:
         raise ValueError("'a' 소리 데이터가 없습니다.")
 
     # TODO: 더미 데이터 반환이므로 이후 수정 필요
     # Praat 분석 결과 더미 데이터 (AFeaturesResponse 스키마에 맞춤)
-    return AhFeatures(
+    return AFeature(
         **{
             "jitter": {"local": 0.003, "rap": 0.0015, "ppq5": 0.0018, "ddp": 0.0045},
             "shimmer": {
@@ -31,13 +31,13 @@ async def analyze_ah_sound(voice_data: bytes) -> AhFeatures:
     )
 
 
-async def analyze_sentence(voice_data: bytes) -> SentenceFeatures:
+async def analyze_sentence(voice_data: bytes) -> SentenceFeature:
     if not voice_data:
         raise ValueError("문장 소리 데이터가 없습니다.")
 
     # TODO: 더미 데이터 반환이므로 이후 수정 필요
     # 파킨슨병 진단 모델 결과 더미 데이터 (SentenceFeaturesResponse 스키마에 맞춤)
-    return SentenceFeatures(
+    return SentenceFeature(
         {
             "cpp": 12.34,
             "csid": 56.78,
