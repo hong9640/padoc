@@ -9,6 +9,7 @@ interface TextInputFormProps {
   fontStyle?: React.CSSProperties['fontStyle'];
   placeholder?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; // 추가
+  value? :string;
 }
 
 export default function TextInputForm({
@@ -22,6 +23,7 @@ export default function TextInputForm({
   fontStyle = 'normal',
   placeholder = '입력해주세요',
   onChange, // 추가
+  value,
 }: TextInputFormProps) {
   return (
     <input
@@ -29,6 +31,7 @@ export default function TextInputForm({
       id={id}
       placeholder={placeholder}
       onChange={onChange} // 추가
+      value={value}
       style={{
         display: 'inline-block',
         height,

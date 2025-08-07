@@ -32,6 +32,10 @@ export default function PatientGraphMolecule() {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [selectedDates, trainings]);
 
+  const reverseSorted = useMemo(() => {
+    return [...trainings].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }, [trainings]);
+
   return (
     <div className="h-full flex flex-col items-center justify-center bg-gray-50 p-6 box-border">
       <Container className="flex flex-col items-center">
@@ -46,7 +50,7 @@ export default function PatientGraphMolecule() {
         />
         <p className="flex flex-col items-center">훈련 데이터가 있는 날짜</p>
         <DateSelector
-          availableDates={sorted.map((d) => format(new Date(d.date), 'yyyy-MM-dd'))}
+          availableDates={reverseSorted.map((d) => format(new Date(d.date), 'yyyy-MM-dd'))}
           selectedDates={selectedDates}
           onChange={setSelectedDates}
         />
