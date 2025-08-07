@@ -50,7 +50,6 @@ async def get_schedules(
     summary="스케줄 생성",
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
-        404: {"model": ErrorResponse, "description": "요청을 찾을 수 없음"},
         409: {"model": ErrorResponse, "description": "잘못된 요청 상태"},
         500: {"model": ErrorResponse, "description": "스케줄 삭제 실패"},
     },
