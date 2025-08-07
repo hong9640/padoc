@@ -24,23 +24,23 @@ except Exception as e:
 # --------------------------------------------------------------
 # 2. 전처리 함수 정의 (노트북의 로직과 동일)
 # --------------------------------------------------------------
-def preprocess_wav_for_prediction(wav_path):
+def preprocess_wav_for_prediction(voice_data):
     """
     하나의 WAV 파일을 불러와 모델 예측에 사용할 수 있는 형태로 전처리합니다.
     (멜 스펙트로그램 이미지 변환 -> 리사이징 -> 정규화)
     """
     try:
         # 1. 음성 파일 로드 (샘플링 레이트 48000Hz로 고정)
-        # original_sr = librosa.get_samplerate(wav_path)
+        # original_sr = librosa.get_samplerate(voice_data)
         original_sr = 48000
-        signal, sr = librosa.load(wav_path, sr=original_sr)
+        signal, sr = librosa.load(voice_data, sr=original_sr)
 
         # 2. 음성 신호에서 1초 구간 추출 (1.5초 ~ 2.5초)
         
         # 최소 2.5초(120000 샘플) 길이인지 확인
         required_length = int(sr * 2.5)
         if len(signal) < required_length:
-            print(f"INFO: 음성 파일 '{wav_path}'의 길이가 2.5초 미만이라 패딩을 추가합니다.")
+            print(f"INFO: 음성 파일 '{voice_data}'의 길이가 2.5초 미만이라 패딩을 추가합니다.")
             # 길이가 짧으면 0으로 채워 2.5초를 만듭니다 (Zero Padding)
             signal = np.pad(signal, (0, required_length - len(signal)), 'constant')
             
@@ -89,22 +89,22 @@ def preprocess_wav_for_prediction(wav_path):
 # --------------------------------------------------------------
 # ★★★ 실제 IoT 서비스를 위한 단일 파일 예측 함수 (추천) ★★★
 # --------------------------------------------------------------
-def predict_parkinsons_from_single_file(wav_path):
+def predict_parkinsons_from_single_file(voice_data):
     """
     하나의 WAV 파일 경로를 입력받아 파킨슨병 확률을 예측하고 반환합니다.
 
     Args:
-        wav_path (str): 분석할 음성 파일의 경로
+        voice_data (str): 분석할 음성 파일의 경로
 
     Returns:
         float: 파킨슨병으로 예측될 확률 (0.0 ~ 1.0 사이의 값)
         None: 파일 처리 중 오류 발생 시
     """
     # 1. 음성 파일을 전처리하여 모델 입력 형태로 변환
-    processed_image = preprocess_wav_for_prediction(wav_path)
+    processed_image = preprocess_wav_for_prediction(voice_data)
 
     if processed_image is None:
-        print(f"오류: '{wav_path}' 파일 전처리에 실패했습니다.")
+        print(f"오류: '{voice_data}' 파일 전처리에 실패했습니다.")
         return None
 
     # 2. 모델 예측을 위해 배치(batch) 차원 추가
@@ -120,7 +120,7 @@ def predict_parkinsons_from_single_file(wav_path):
 
 # --- 함수 사용 예시 ---
 # 위에서 생성한 테스트 파일 중 하나로 예측을 수행해봅니다.
-test_file_path_for_single_prediction = 'wavs/record.wav' 
+# test_file_path_for_single_prediction = 'wavs/record.wav' 
 
 # IoT 기기에서 음성 파일이 저장되었다고 가정하고, 그 파일 경로를 함수에 전달합니다.
 predicted_probability = predict_parkinsons_from_single_file(test_file_path_for_single_prediction)
