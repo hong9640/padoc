@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from "react";
 import { useState, useRef } from 'react';
 import { useAudioConverter } from '@/hooks/useAudioConverter'; // useAudioConverter 훅 임포트
 import { useTestStore } from '@/store/testStore';
@@ -18,7 +19,7 @@ interface TestRecordProps {
 };
 
 export default function TestRecord({
-  testtype = "voice_a", // 기본값을 "ah"로 설정
+  testtype = "voice_ah", // 기본값을 "ah"로 설정
 }: TestRecordProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -35,6 +36,24 @@ export default function TestRecord({
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
 
   const { convertToWav } = useAudioConverter(); // 훅 사용
+
+  const messages: string[] = [
+    "그리워하면 언젠가 만나게되는",
+    "사랑했나봐 잊을 수 없나봐",
+    "어쩌다 마주친 그대 모습에",
+    "눈이 부시게 아름다운 바닷가",
+    "내 맘 속에 그대가 분다.",
+  ];
+
+  const testMessages = useTestStore((state) => state.testMessages);
+  const setTestMessage = useTestStore((state) => state.setTestMessage);
+
+  useEffect(() => {
+    if (testMessages.length === 0) {
+      const random = messages[Math.floor(Math.random() * messages.length)];
+      setTestMessage([random]);
+    }
+  }, [setTestMessage, testMessages]);
 
   const startRecording = async () => {
     try {
@@ -130,11 +149,11 @@ export default function TestRecord({
   const handleSubmit = async (data: any) => {
     console.log("handleSubmit called with data:", data);
     // You can use the 'data' received from the SubmitButton if needed
-    nextTest = testtype === 'voice_a' ? "/test/sentencetest" : "/test/result";
+    nextTest = testtype === 'voice_ah' ? "/test/sentencetest" : "/test/result";
     router.push(nextTest);
   };
 
-  if (testtype === "voice_a") {
+  if (testtype === "voice_ah") {
     testWord = "5초간 \"아\" 발음"
   } else if (testtype === "voice_sentence") {
     const { testMessages } = useTestStore.getState();

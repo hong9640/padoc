@@ -1,25 +1,62 @@
 import { create } from 'zustand';
 
+interface VoiceAhState {
+  jitter_local: number,
+  jitter_rap: number,
+  jitter_ppq5: number,
+  jitter_ddp: number,
+  shimmer_local: number,
+  shimmer_apq3: number,
+  shimmer_apq5: number,
+  shimmer_apq11: number,
+  shimmer_dda: number,
+  hnr: number,
+  nhr: number,
+  f0: number,
+  max_f0: number,
+  min_f0: number
+}
+
+interface VoiceSentenceState {
+  ai_score: number
+}
+
 interface TestState {
   answers: { [key: string]: string };
+  voice_ah: VoiceAhState;
+  voice_sentence: VoiceSentenceState;
   testMessages: string[];
   setAnswer: (questionId: string, value: string) => void;
+  setTestMessage: (messages: string[]) => void;
   reset: () => void;
 }
 
-const messages: string[] = [
-  "그리워하면 언젠가 만나게되는",
-  "사랑했나봐 잊을 수 없나봐",
-  "어쩌다 마주친 그대 모습에",
-  "눈이 부시게 아름다운 바닷가",
-  "내 맘 속에 그대가 분다.",
-];
-
-const initialState = { answers: {}, testMessages: [messages[Math.floor(Math.random() * messages.length)]] };
+const initialState = {
+  answers: {},
+  testMessages: [],
+  voice_ah: {
+    jitter_local: 0,
+    jitter_rap: 0,
+    jitter_ppq5: 0,
+    jitter_ddp: 0,
+    shimmer_local: 0,
+    shimmer_apq3: 0,
+    shimmer_apq5: 0,
+    shimmer_apq11: 0,
+    shimmer_dda: 0,
+    hnr: 0,
+    nhr: 0,
+    f0: 0,
+    max_f0: 0,
+    min_f0: 0
+  },
+  voice_sentence: {
+    ai_score: 0,
+  },
+};
 
 export const useTestStore = create<TestState>((set) => ({
   ...initialState,
-  testMessages: [initialState.testMessages[0]],
   setAnswer: (questionId, value) =>
     set((state) => ({
       answers: {
@@ -27,5 +64,6 @@ export const useTestStore = create<TestState>((set) => ({
         [questionId]: value,
       },
     })),
+  setTestMessage: (messages) => set({ testMessages: messages }),
   reset: () => set(initialState),
 }));

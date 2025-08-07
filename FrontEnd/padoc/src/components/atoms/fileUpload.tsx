@@ -2,14 +2,17 @@
 
 import { useRef, useState } from 'react';
 import { useAudioConverter } from '@/hooks/useAudioConverter';
+import { useRouter } from 'next/navigation';
+
 
 interface FileUploadProps {
   apiUrl: string;
+  recording_type: string;
   onSubmitStart?: () => void;
   onSubmitEnd?: () => void;
 }
 
-export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileUploadProps) {
+export default function FileUpload({ apiUrl, recording_type, onSubmitStart, onSubmitEnd }: FileUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [originalFile, setOriginalFile] = useState<File | null>(null);
@@ -17,6 +20,16 @@ export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileU
   const [wavFileUrl, setWavFileUrl] = useState<string | null>(null);
 
   const { convertToWav } = useAudioConverter();
+
+  const router = useRouter();
+
+  let nextRoute = ''
+  if (recording_type === 'voice_ah') {
+    nextRoute = '/test/sentencetest'
+  } else if (recording_type === 'voice_sentence') {
+    nextRoute = '/test/result'
+  }
+
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -70,21 +83,24 @@ export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileU
 
     try {
       const formData = new FormData();
-      // 백엔드에 보낼 때는 wavFile을 사용
-      formData.append('file', wavFile, fileName ? fileName.replace(/\.[^/.]+$/, ".wav") : "uploaded_audio.wav");
+      formData.append('voice_file', wavFile, fileName ? fileName.replace(/\.[^/.]+$/, ".wav") : "uploaded_audio.wav");
+      formData.append('recording_type', recording_type)
 
-      // 나중에 API로 파일을 보내는 로직
-      // const response = await fetch(apiUrl, {
-      //   method: 'POST',
-      //   body: formData,
-      // });
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        body: formData,
+      });
 
-      // if (!response.ok) {
-      //   throw new Error('업로드 실패');
-      // }
+      if (!response.ok) {
+        throw new Error('업로드 실패');
+      }
+
+      const data = await response.json()
+      console.log(`분석 결과 : ${data}`)
 
       alert('파일 업로드 성공!');
       handleClearFile();
+      router.push(nextRoute);
     } catch (error) {
       console.error(error);
       alert('파일 업로드 중 오류가 발생했습니다.');
@@ -144,9 +160,8 @@ export default function FileUpload({ apiUrl, onSubmitStart, onSubmitEnd }: FileU
       <button
         onClick={handleSubmit}
         disabled={!wavFile}
-        className={`px-4 py-2 rounded text-white transition ${
-          !wavFile ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'
-        }`}
+        className={`px-4 py-2 rounded text-white transition ${!wavFile ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'
+          }`}
       >
         제출
       </button>

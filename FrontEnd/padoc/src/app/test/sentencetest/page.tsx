@@ -6,7 +6,8 @@ import Container from "@/components/atoms/container"
 import FileUpload from "@/components/atoms/fileUpload"
 
 export default function Page() {
-  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL + "/screening";
+
   return (
     <div style={{
       display: 'flex',
@@ -19,7 +20,7 @@ export default function Page() {
         <TestRecord testtype="voice_sentence" />
         <div>
           <Text>또는 파일 업로드</Text>
-          <FileUpload apiUrl={beApiUrl} />
+          <FileUpload apiUrl={beApiUrl} recording_type="voice_sentence" />
         </div>
       </Container>
       <div style={{ textAlign: "center", marginTop: "20px" }}>
