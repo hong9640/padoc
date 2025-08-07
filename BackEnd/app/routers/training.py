@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import boto3
 import botocore
 import os
-
+from app.schemas.base import SuccessResponse
 from sqlmodel import select
 from app import storage
 from app import db
@@ -12,7 +12,7 @@ from app.models.voice_records import VoiceRecord
 from app.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,
-    AdvancedTrainingRequest,
+    AdvTrainingInfromation,
     AdvancedTrainingResultResponse,
     UploadStatusResponse, 
     UploadStatusRequest,
@@ -117,26 +117,25 @@ async def get_upload_status(
 
 @router.post(
     "/advanced",
-    response_model=AdvancedTrainingResultResponse,
+    response_model=SuccessResponse,
     responses={
         409: {"model": ErrorResponse, "description": "ID가 중복될 경우"},
         500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
     },
 )
 async def submit_advanced_training_result(
-    payload: AdvancedTrainingRequest,
+    payload: AdvTrainingInfromation,
     current_user: dict = Depends(auth_service.get_current_active_session_info),
-    s3_client: boto3.client = Depends(storage.get_s3_client),
     session: AsyncSession = Depends(db.get_session),
 ):
     """
-    심화 훈련을 시작하고, AI 모델 처리 결과를 반환합니다.
+    심화 훈련을 시작하고, 게이밍 점수를 반환합니다.
     """
+    patient_id = current_user.get("account_id")
     return await training_service.process_advanced_training(
         db=session,
-        s3_client=s3_client,
-        record_id=payload.record_id,
-        current_user=current_user,
+        training_data=payload,
+        patient_id=patient_id,
     )
 
 @router.get(
