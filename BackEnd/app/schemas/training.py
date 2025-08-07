@@ -8,13 +8,14 @@ from app.schemas.screening import SentenceScreeningResult
 
 
 # 훈련 음성 파일 제출 요청 시 받는 데이터
-class TrainingBasicUploadRequest(BaseModel):
+class BasicTrainingUploadRequest(BaseModel):
     file_name: str = Field(..., example="training_voice_20250804.wav")
-    patient_id: int = Field(..., example=1)
     type: enums.RecordingTypeEnum = Field(..., example="voice_ah")
+    related_voice_record_id: Optional[int] = Field(None, example=1)
+
 
 # 백엔드가 클라이언트에 응답할 데이터 (업로드 URL)
-class TrainingUploadUrlResponse(BaseModel):
+class TrainingBasicUploadResponse(BaseModel):
     record_id: int
     upload_url: str
 

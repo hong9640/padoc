@@ -10,8 +10,8 @@ from app.models.enums import FileStatusEnum, RecordingTypeEnum
 from app.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
 from app.schemas.training import (
-    TrainingBasicUploadRequest,
-    TrainingUploadUrlResponse,
+    BasicTrainingUploadRequest,
+    TrainingBasicUploadResponse,
     AdvancedTrainingResultResponse,
 )
 from app.schemas.screening import (
@@ -89,7 +89,7 @@ async def create_voice_record(
     patient_id: int,
     type: RecordingTypeEnum,
     related_voice_record_id: int = None,
-) -> TrainingUploadUrlResponse:
+) -> int:
     """
     훈련 음성 파일 업로드를 위해 DB 레코드를 생성
     """
@@ -106,10 +106,40 @@ async def create_voice_record(
     await db.commit()
     await db.refresh(new_record)
 
+    return new_record.id
+
 async def update_voice_record_status(
     db: AsyncSession, record_id: int, new_status: FileStatusEnum
 ) -> None:
-    pass
+    """
+    주어진 record_id에 해당하는 음성 기록의 상태(status)를 업데이트합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        record_id: 상태를 변경할 음성 기록의 고유 ID입니다.
+        new_status: 변경할 새로운 상태 값 (FileStatusEnum) 입니다.
+
+    Raises:
+        NotFoundError: 주어진 record_id에 해당하는 음성 기록이 없을 경우 발생합니다.
+    """
+    # 1. ID를 기반으로 업데이트할 음성 기록을 조회합니다.
+    record_to_update = await db.get(VoiceRecord, record_id)
+
+    # 2. 해당 기록이 없으면 에러를 발생시킵니다.
+    if not record_to_update:
+        raise NotFoundError(f"음성 기록(ID: {record_id})을 찾을 수 없습니다.")
+
+    # 3. 객체의 상태를 새로운 상태로 변경합니다.
+    record_to_update.status = new_status
+
+    # 4. 변경사항을 DB에 커밋(저장)합니다.
+    #    (db.add는 객체가 세션에 이미 있으므로 생략 가능하지만, 명시적으로 추가해도 괜찮습니다.)
+    db.add(record_to_update)
+    await db.commit()
+    await db.refresh(record_to_update)
+
+
+    
 
 
 def _flatten_a_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
