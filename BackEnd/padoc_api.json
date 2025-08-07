@@ -955,6 +955,22 @@
           "record_id",
           "upload_url"
         ]
+      },
+      "UploadStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "파일 업로드 상태",
+            "enum": [
+              "PENDING_UPLOAD",
+              "UPLOAD_COMPLETED",
+              "PROCESSING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          }
+        }
       }
     },
     "responses": {
@@ -1145,16 +1161,26 @@
             }
           }
         }
+      },
+      "UploadStatusResponse": {
+        "description": "파일 업로드 상태 요청에 대한 응답",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UploadStatus"
+            }
+          }
+        }
       }
     },
     "requestBodies": {
-      "BasicTrainingUploadRequest":{
+      "BasicTrainingUploadRequest": {
         "description": "기초 훈련 음성 파일 업로드 요청",
         "required": true,
-        "content":{
-          "application/json":{
-            "schema":{
-              "$ref":"#/components/schemas/BasicTrainingUploadRequest"
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BasicTrainingUploadRequest"
             }
           }
         }
@@ -1365,8 +1391,7 @@
             "$ref": "#/components/responses/SignUpSuccess"
           },
           "409": {
-            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
-            "$ref": "#/components/responses/Error"
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
           }
         }
       }
@@ -1386,12 +1411,10 @@
             "$ref": "#/components/responses/Success"
           },
           "400": {
-            "description": "의사 면허증이 유효하지 않을 경우",
-            "$ref": "#/components/responses/Error"
+            "description": "의사 면허증이 유효하지 않을 경우"
           },
           "409": {
-            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
-            "$ref": "#/components/responses/Error"
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
           }
         }
       }
@@ -1414,12 +1437,6 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1439,7 +1456,7 @@
             "$ref": "#/components/responses/Login"
           },
           "401": {
-            "$ref": "#/components/responses/Error"
+            "description": "존재하지 않는 id 또는 비밀번호 틀림으로 인한 로그인 실패"
           }
         }
       },
@@ -1459,8 +1476,7 @@
             "description": "로그아웃 성공"
           },
           "409": {
-            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
-            "$ref": "#/components/responses/Error"
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
           }
         }
       }
@@ -1483,9 +1499,6 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1517,6 +1530,23 @@
         }
       }
     },
+    "/auth/check-duplicate-id": {
+      "post": {
+        "tags": [
+          "회원관리"
+        ],
+        "summary": "아이디 중복 확인",
+        "description": "회원가입 시 아이디 중복 여부를 확인합니다.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CheckDuplicateId"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/VerificationResponse"
+          }
+        }
+      }
+    },
     "/training/basic/upload": {
       "post": {
         "tags": [
@@ -1535,26 +1565,45 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/TrainingBasicUploadResponse"
+          },
+          "400": {
+            "description": "허용되지 않는 파일확장자"
+          },
+          "403": {
+            "description": "권한 없음 (환자가 아닌 경우)"
+          },
+          "404": {
+            "description": "연결할 음성 기록을 찾을 수 없습니다."
           }
         }
       }
     },
-    "/auth/check-duplicate-id": {
-      "post": {
+    "/training/basic/upload-status/{record_id}": {
+      "get": {
         "tags": [
-          "회원관리"
+          "발성트레이닝"
         ],
-        "summary": "아이디 중복 확인",
-        "description": "회원가입 시 아이디 중복 여부를 확인합니다.",
-        "requestBody": {
-          "$ref": "#/components/requestBodies/CheckDuplicateId"
-        },
+        "summary": "기본 훈련 음성 파일 업로드 상태 조회",
+        "description": "기본 훈련 음성 파일의 업로드 여부를 확인합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "description": "조회할 기본 훈련 음성 파일의 고유 ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/VerificationResponse"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/UploadStatusResponse"
           }
         }
       }
@@ -1622,12 +1671,10 @@
             "$ref": "#/components/responses/SimpleDashboardResponse"
           },
           "400": {
-            "description": "잘못된 기간 요청",
-            "$ref": "#/components/responses/Error"
+            "description": "잘못된 기간 요청"
           },
           "403": {
-            "description": "권한 없음",
-            "$ref": "#/components/responses/Error"
+            "description": "권한 없음"
           }
         }
       }
@@ -1682,16 +1729,13 @@
             "$ref": "#/components/responses/DetailDashboardResponse"
           },
           "400": {
-            "description": "잘못된 기간 요청",
-            "$ref": "#/components/responses/Error"
+            "description": "잘못된 기간 요청"
           },
           "403": {
-            "description": "권한 없음",
-            "$ref": "#/components/responses/Error"
+            "description": "권한 없음"
           },
           "404": {
-            "description": "환자 정보를 찾을 수 없음",
-            "$ref": "#/components/responses/Error"
+            "description": "환자 정보를 찾을 수 없음"
           }
         }
       }
@@ -1751,8 +1795,8 @@
           "200": {
             "$ref": "#/components/responses/ScheduleList"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           }
         }
       },
@@ -1772,13 +1816,29 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Success"
+            "description": "추가된 스케줄 id를 반환",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schedule_id": {
+                      "type": "integer",
+                      "description": "추가된 스케줄 id"
+                    }
+                  }
+                },
+                "example": {
+                  "schedule_id": 1
+                }
+              }
+            }
           },
-          "400": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "409": {
+            "description": "이미 해당 날짜에 스케줄이 있습니다."
           }
         }
       }
@@ -1799,8 +1859,11 @@
           "204": {
             "description": "성공적으로 처리되었으며, 반환할 콘텐츠가 없습니다."
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
+          },
+          "409": {
+            "description": "이미 해당 날짜에 스케줄이 없습니다."
           }
         }
       },
@@ -1832,9 +1895,6 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/ConnectionListResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1858,11 +1918,11 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사가 아닙니다."
           },
-          "404": {
-            "$ref": "#/components/responses/Error"
+          "409": {
+            "description": "이미 연결이 되어있습니다."
           }
         }
       }
@@ -1886,11 +1946,14 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "description": "요청 자체가 존재하지 않습니다."
+          },
+          "409": {
+            "description": "튜플 상태가 대기 중이 아닙니다."
           }
         }
       }
@@ -1914,11 +1977,14 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "description": "요청 자체가 존재하지 않습니다."
+          },
+          "409": {
+            "description": "튜플 상태가 대기 중이 아닙니다."
           }
         }
       }
@@ -1951,11 +2017,11 @@
           "204": {
             "description": "성공적으로 처리되었으며, 반환할 콘텐츠가 없습니다."
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "description": "요청 자체가 존재하지 않습니다."
+          },
+          "409": {
+            "description": "튜플 상태가 연결 중이 아닙니다."
           }
         }
       }
@@ -1976,8 +2042,8 @@
           "200": {
             "$ref": "#/components/responses/PatientOrderResponse"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사가 아닙니다."
           }
         }
       },
@@ -1999,11 +2065,8 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사가 아닙니다."
           }
         }
       }
@@ -2036,21 +2099,17 @@
             "description": "검색 성공",
             "$ref": "#/components/responses/UserSearchResponse"
           },
-          "403":{
-            "description": "의사만 환자 검색 가능",
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사만 환자 검색 가능"
           },
-          "422":{
-            "description": "쿼리 파라미터 누락",
-            "$ref": "#/components/responses/Error"
+          "422": {
+            "description": "쿼리 파라미터 누락"
           },
-          "400":{
-            "description": "쿼리 파라미터에 빈 문자열 입력",
-            "$ref": "#/components/responses/Error"
+          "400": {
+            "description": "쿼리 파라미터에 빈 문자열 입력"
           },
           "500": {
-            "description": "서버 내부 오류",
-            "$ref": "#/components/responses/Error"
+            "description": "서버 내부 오류"
           }
         }
       }
