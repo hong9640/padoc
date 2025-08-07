@@ -1590,6 +1590,17 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "description": "조회할 기본 훈련 음성 파일의 고유 ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/UploadStatusResponse"
