@@ -23,6 +23,10 @@ from app.extern.praat_service import analyze_ah_sound
 from app.extern.parkinson_model_service import analyze_sentence
 import boto3
 from botocore.exceptions import ClientError
+from fastapi import HTTPException, status
+import botocore
+
+
 
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
 DEFAULT_EXPIRES_IN = 3600
@@ -239,4 +243,43 @@ async def process_check_status(
         raise NotFoundError("해당 음성 기록을 찾을 수 없습니다.")
     
     return UploadStatusResponse(status=record.status)
+
+async def generate_download_url_for_patient(
+    db: AsyncSession,
+    s3_client: botocore.client.BaseClient,
+    record_id: int,
+    patient_id: int,
+) -> str:
+    """
+    환자 본인의 음성 파일 다운로드 URL을 생성합니다.
+    """
+    # 1. record_id로 VoiceRecord 조회
+    statement = select(VoiceRecord).where(VoiceRecord.id == record_id)
+    result = await db.execute(statement)
+    record = result.scalars().first()
+
+    # 2. 레코드 존재 여부 및 소유권 확인
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"ID가 {record_id}인 레코드를 찾을 수 없습니다."
+        )
+
+    if record.patient_id != int(patient_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="자신의 데이터에만 접근할 수 있습니다."
+        )
+    
+    # 3. S3 키 생성
+    s3_key = record.file_path
+    
+
+    # 4. Presigned URL 생성
+    download_url = await create_download_presigned_url(
+        s3_client,
+        s3_key,
+    )
+
+    return download_url
 

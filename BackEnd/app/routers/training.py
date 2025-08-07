@@ -12,7 +12,8 @@ from app.schemas.training import (
     AdvancedTrainingRequest,
     AdvancedTrainingResultResponse,
     UploadStatusResponse, 
-    UploadStatusRequest
+    UploadStatusRequest,
+    TrainingBasicDownloadResponse,
 )
 from app.services import training_service
 from app.models import Account
@@ -148,3 +149,35 @@ async def get_upload_status(
         record_id=record_id,
         current_user=current_user
     )
+
+@router.get(
+        "/basic/download/{record_id}", 
+        response_model=TrainingBasicDownloadResponse,
+        responses={
+            400: {"model": ErrorResponse, "description": "허용되지 않는 파일확장자"},
+            403: {"model": ErrorResponse, "description": "환자가 아닌 경우"},
+            500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+        },
+    )
+async def get_download_url(
+    record_id: int,
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
+    s3_client: botocore.client.BaseClient = Depends(storage.get_s3_client),
+    db: AsyncSession = Depends(db.get_session),
+):
+    account_id = session_info["account_id"]
+    role = session_info["role"]
+
+    if role != UserRoleEnum.PATIENT:
+        raise PermissionDeniedError("환자가 아닙니다.")
+    
+    
+    download_url = await training_service.generate_download_url_for_patient(
+        db=db,
+        s3_client=s3_client,
+        record_id=record_id,
+        patient_id=account_id,
+    )
+
+    return TrainingBasicDownloadResponse(download_url=download_url)
+    

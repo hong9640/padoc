@@ -36,3 +36,7 @@ class UploadStatusResponse(BaseModel):
 
 class UploadStatusRequest(BaseModel):
     record_id: int = Field(..., alias='id', example=1)
+
+# S3에서 받아올 데이터 (다운로드 URL)
+class TrainingBasicDownloadResponse(BaseModel):
+    download_url: str
