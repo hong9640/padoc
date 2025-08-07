@@ -34,7 +34,7 @@ const PatientNavButton: React.FC<PatientNavButtonProps> = ({
       }}
       title={fullName}
     >
-      {fullName}
+      {fullName} {id}
     </button>
   );
 };

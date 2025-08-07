@@ -9,11 +9,12 @@ import React from "react";
 import RejectButton from "@/components/atoms/rejectButton";
 
 interface Props {
+  id: number;
   patientName: string;
   onCancelRequest: () => void;
 }
 
-const PendingRequestPatientItem: React.FC<Props> = ({ patientName, onCancelRequest }) => {
+const PendingRequestPatientItem: React.FC<Props> = ({ id, patientName, onCancelRequest }) => {
   return (
     <div
       style={{

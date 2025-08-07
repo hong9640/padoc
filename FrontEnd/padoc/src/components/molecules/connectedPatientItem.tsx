@@ -1,24 +1,18 @@
-// ✅ 역할: 이미 연결 완료된 환자 항목
-
-// ✅ 구성: patientName + ❌ 버튼 (RejectButton 대신 직접 구현)
-
-// ✅ 동작: 연결 해제 확인 후 상태 이동
-
-// ✅ ConnectedPatientItem.tsx (Molecule)
+// components/molecules/ConnectedPatientItem.tsx
 "use client";
 
 import React from "react";
-import RejectButton from "@/components/atoms/rejectButton";
 
 interface Props {
+  /** 서버 식별용 ID */
+  id: number;
   patientName: string;
   onDisconnect: () => void;
 }
 
-const ConnectedPatientItem: React.FC<Props> = ({ patientName, onDisconnect }) => {
+const ConnectedPatientItem: React.FC<Props> = ({ id, patientName, onDisconnect }) => {
   const handleClick = () => {
-    const confirmed = window.confirm("정말 연결을 해제하시겠습니까?");
-    if (confirmed) {
+    if (window.confirm("정말 연결을 해제하시겠습니까?")) {
       onDisconnect();
     }
   };
@@ -34,7 +28,8 @@ const ConnectedPatientItem: React.FC<Props> = ({ patientName, onDisconnect }) =>
         justifyContent: "space-between",
       }}
     >
-      <span>{patientName}</span>
+      {/* id를 UI에 표시하려면 이렇게 */}
+      <span>{patientName} ({id})</span>
       <button
         onClick={handleClick}
         style={{

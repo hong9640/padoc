@@ -9,11 +9,12 @@ import React from "react";
 import AcceptButton from "@/components/atoms/acceptButton";
 
 interface Props {
+  id: number;
   patientName: string;
   onConnect: () => void;
 }
 
-const UnconnectedPatientItem: React.FC<Props> = ({ patientName, onConnect }) => {
+const UnconnectedPatientItem: React.FC<Props> = ({ id, patientName, onConnect }) => {
   return (
     <div
       style={{
