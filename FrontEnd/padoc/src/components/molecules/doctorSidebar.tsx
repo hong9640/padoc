@@ -1,6 +1,7 @@
-"use client";
+// components/molecules/doctorSidebar.tsx
+'use client';
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -8,107 +9,99 @@ import {
   useSensors,
   PointerSensor,
   DragEndEvent,
-} from "@dnd-kit/core";
+} from '@dnd-kit/core';
 import {
   SortableContext,
   verticalListSortingStrategy,
   arrayMove,
-} from "@dnd-kit/sortable";
-import SortablePatientButton from "@/components/molecules/sortablePatientButton";
-import axios from "axios";
+} from '@dnd-kit/sortable';
+import SortablePatientButton from './sortablePatientButton';
 
 interface Patient {
-  id: number;
-  fullName: string;
+  account_id: number;
+  full_name: string;
 }
 
-const DoctorSidebar = () => {
+interface DoctorSidebarProps {
+  onSelectPatient: (id: number | null, fullName: string) => void;
+}
+
+export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const sensors = useSensors(useSensor(PointerSensor));
+  // PointerSensor with activationConstraint to distinguish click vs drag
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+  );
 
-  // ✅ 연결된 환자 리스트 API 호출
+  // Fetch connected patients once
   useEffect(() => {
     const fetchConnections = async () => {
       try {
-        const token = localStorage.getItem("access_token");
-        const response = await axios.get(
-          "http://i13a106.p.ssafy.io:8000/users/connections",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BE_API_URL}/users/connections`,
+          { headers: { Authorization: `Bearer ${token}` } }
         );
-
-        const connected = response.data.connections.filter(
-          (conn: any) => conn.connection_status === "connected"
-        );
-
-        const patientList = connected.map((conn: any) => ({
-          id: conn.patient_id,
-          fullName: conn.patient_name,
+        if (!res.ok) return;
+        const { connections } = await res.json();
+        const approved = connections.filter((c: any) => c.connection_status === 'approved');
+        const list = approved.map((c: any) => ({
+          account_id: c.patient_id,
+          full_name: c.patient_name,
         }));
-
-        setPatients(patientList);
-        if (patientList.length > 0) setSelectedId(patientList[0].id);
-      } catch (error) {
-        console.error("Error fetching patients:", error);
+        setPatients(list);
+        if (list.length > 0) {
+          setSelectedId(list[0].account_id);
+          onSelectPatient(list[0].account_id, list[0].full_name);
+        }
+      } catch (e) {
+        console.error(e);
       }
     };
-
     fetchConnections();
-  }, []);
+  }, [onSelectPatient]);
 
+  // Handle drag end: reorder list and log
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (active.id !== over?.id) {
-      const oldIndex = patients.findIndex((p) => p.id === active.id);
-      const newIndex = patients.findIndex((p) => p.id === over?.id);
-      const newOrder = arrayMove(patients, oldIndex, newIndex);
-      setPatients(newOrder);
-      console.log("변경된 환자 순서:", newOrder.map((p) => p.fullName));
+    if (!over || active.id === over.id) return;
+    setPatients(prev => {
+      const oldIndex = prev.findIndex(p => p.account_id === (active.id as number));
+      const newIndex = prev.findIndex(p => p.account_id === (over.id as number));
+      const newOrder = arrayMove(prev, oldIndex, newIndex);
+      console.log('변경된 환자 순서:', newOrder.map(p => p.full_name));
+      return newOrder;
+    });
+  };
+
+  // Handle click: receive only id, find fullName and notify parent
+  const handleSelect = (id: number) => {
+    setSelectedId(id);
+    const patient = patients.find(p => p.account_id === id);
+    if (patient) {
+      onSelectPatient(id, patient.full_name);
     }
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "8px",
-        width: "180px",
-        padding: "1rem",
-        backgroundColor: "#f0f0f0",
-      }}
-    >
-      {patients.length === 0 ? (
-        <div style={{ color: "gray" }}>연결된 환자가 없습니다.</div>
-      ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={patients.map((p) => p.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {patients.map((p) => (
-              <SortablePatientButton
-                key={p.id}
-                id={p.id}
-                fullName={p.fullName}
-                isActive={p.id === selectedId}
-                onClick={setSelectedId}
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
-      )}
-    </div>
+    <aside style={{ width: 200, padding: 16, background: '#f0f0f0' }}>
+      <h2>연결된 환자</h2>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={patients.map(p => p.account_id)} strategy={verticalListSortingStrategy}>
+          {patients.map(p => (
+            <SortablePatientButton
+              key={p.account_id}
+              id={p.account_id}
+              fullName={p.full_name}
+              isActive={p.account_id === selectedId}
+              onClick={handleSelect}
+            />
+          ))}
+        </SortableContext>
+      </DndContext>
+      {patients.length === 0 && <p>연결된 환자가 없습니다.</p>}
+    </aside>
   );
-};
-
-export default DoctorSidebar;
+}

@@ -1,22 +1,43 @@
+// app/doctor/dashboard/page.tsx
+// 이 컴포넌트는 의사 대시보드 페이지를 렌더링합니다.
 'use client';
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import useUserStore from "@/store/userStore";
-import NavBar from "@/components/molecules/navBar";
-import LogoutButton from "@/components/atoms/logout";
-import SubmitButton from "@/components/atoms/submitButton";
+import React, { useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import useUserStore from '@/store/userStore';
+import NavBar from '@/components/molecules/navBar';
+import LogoutButton from '@/components/atoms/logout';
+import SubmitButton from '@/components/atoms/submitButton';
+import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
+import DoctorSidebar from '@/components/molecules/doctorSidebar';
 
-interface CommonUserProfile {
-  login_id: string;
-  full_name: string;
-  email: string;
-  phone_number: string;
-  role: "doctor" | "patient";
-  address: string;
-  gender: string;
-  age: number;
+// 간소화된 환자 프로필 타입
+interface PatientProfile {
   account_id: number;
+  full_name: string;
+}
+
+// 음성 훈련 데이터 타입
+interface VoiceData {
+  voice_id: number;
+  patient_id: number;
+  related_voice_info_id: number | null;
+  file_path: string;
+  recording_type: string;
+  a_features: {
+    jitter: { local: number };
+    shimmer: { local: number };
+    hnr: number;
+    nhr: number;
+    f0: number;
+    max_f0: number;
+    min_f0: number;
+  };
+  sentence_features: {
+    cpp: number;
+    csid: number;
+  };
+  created_at: string;
 }
 
 const doctorTabs = [
@@ -25,116 +46,162 @@ const doctorTabs = [
 ];
 
 export default function DoctorDashboardPage() {
-  const [connectedPatients, setConnectedPatients] = useState<CommonUserProfile[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { userData, setUser } = useUserStore();
   const router = useRouter();
-  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
-   const handleRequestConnection = async () => {
-    router.push("/doctor/connection/request"); // ✅ 연결 요청 페이지로 이동
-  };
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
+  const { userData, setUser } = useUserStore();
 
+  // 사이드바에서 선택된 환자
+  const [selectedPatient, setSelectedPatient] = useState<PatientProfile | null>(null);
+  // 해당 환자의 음성 데이터
+  const [voiceData, setVoiceData] = useState<VoiceData[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // onSelectPatient 콜백을 useCallback으로 고정
+  const handleSelectPatient = useCallback((id: number | null, name: string) => {
+    console.log('▶️ 환자 선택됨:', id, name);
+    if (id !== null) {
+      setSelectedPatient({ account_id: id, full_name: name });
+      setVoiceData([]);
+    } else {
+      setSelectedPatient(null);
+      setVoiceData([]);
+    }
+  }, []);
+
+  // 사용자 프로필 로드
   useEffect(() => {
-    const fetchData = async () => {
-      const accessToken = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-      if (!accessToken) {
-        router.push("/login");
+    const fetchProfile = async () => {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        router.push('/');
         return;
       }
-
-      setLoading(true);
-      try {
-        if (!userData) {
-          const profileRes = await fetch(`${beApiUrl}/users/profile`, {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-          });
-
-          if (!profileRes.ok) {
-            throw new Error("프로필 정보를 불러오지 못했습니다.");
-          }
-
-          const profileData = await profileRes.json();
-          setUser(profileData);
-        }
-
-        const connectionsRes = await fetch(`${beApiUrl}/users/connections`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
-          },
+      if (!userData) {
+        const res = await fetch(`${beApiUrl}/users/profile`, {
+          headers: { Authorization: `Bearer ${token}` }
         });
+        if (res.ok) setUser(await res.json());
+      }
+    };
+    fetchProfile();
+  }, [beApiUrl, router, setUser, userData]);
 
-        if (!connectionsRes.ok) {
-          throw new Error("연결된 환자 목록을 불러오지 못했습니다.");
+  // 선택된 환자 변경 시 음성 데이터 로드
+  useEffect(() => {
+    if (!selectedPatient) {
+      setVoiceData([]);
+      return;
+    }
+
+    const fetchVoice = async () => {
+      const token = localStorage.getItem('access_token');
+      setLoading(true);
+      setError(null);
+
+      // 오늘 날짜와 7일 전 날짜를 ISO(YYYY-MM-DD)로 계산
+      const today = new Date();
+      const endDate = today.toISOString().slice(0,10);
+      const weekAgo = new Date(today.getTime() - 7*24*60*60*1000);
+      const startDate = weekAgo.toISOString().slice(0,10);
+
+      try {
+        // 쿼리 파라미터로 기간 지정
+        const res = await fetch(
+          `${beApiUrl}/dashboard/doctor/${selectedPatient.account_id}` +
+          `?start_date=${startDate}&end_date=${endDate}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+        if (!res.ok) throw new Error('음성 데이터 조회 실패');
+
+        const list = (await res.json()) as VoiceData[];
+        if (list.length === 0) {
+          setVoiceData([]);
+          return;
         }
 
-        const patientsData = await connectionsRes.json();
-        setConnectedPatients(patientsData);
+        // created_at 기준 최신 한 건만
+        const latest = list.reduce((prev, curr) =>
+          new Date(curr.created_at) > new Date(prev.created_at) ? curr : prev
+        , list[0]);
 
-      } catch (err: any) {
-        setError(err.message || "데이터를 불러오는 중 오류 발생");
-        console.error(err);
+        // jitter/shimmer 값 꺼내서 로그
+        console.log(
+          `👉 최신 훈련 데이터 (voice_id=${latest.voice_id}):`,
+          `jitter=${latest.a_features.jitter.local}`,
+          `shimmer=${latest.a_features.shimmer.local}`
+        );
+
+        // 테이블에는 단 한 건만 전달
+        setVoiceData([latest]);
+
+      } catch (e: any) {
+        setError(e.message);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
-  }, [router, beApiUrl, setUser, userData]);
+    fetchVoice();
+  }, [beApiUrl, selectedPatient]);
+  
+
+  // 환자 연결 신청 페이지 이동
+  const handleRequestConnection = async () => {
+    await router.push('/doctor/connection');
+  };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        {userData ? (
-          <h1>{userData.full_name}님, 안녕하세요!</h1>
-        ) : (
-          <h1>의사 대시보드</h1>
-        )}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
+      {/* 헤더 */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1>{userData?.full_name ?? '의사'}님, 안녕하세요!</h1>
         <LogoutButton />
-      </div>
-            
+      </header>
+
+      {/* 네비게이션 */}
       <NavBar tabs={doctorTabs} />
+
+      {/* 환자 연결 신청 버튼 */}
       <SubmitButton
-        value="환자 연결 신청하러 가기"
-        onClick={async () => {
-          router.push("/doctor/connection");
-          return {}; // onSuccess에서 에러 안 나도록 더미 객체 반환
-        }}
-        onSuccess={() => console.log("페이지 이동 성공")}
-        onError={(err) => console.error("페이지 이동 실패:", err)}
-        height="40px"
-        width="100%"
-        backgroundColor="#113172"
-        color="white"
-        fontSize="1rem"
-        borderRadius="8px"
-        border="none"
+        value='환자 연결 신청'
+        onClick={handleRequestConnection}
+        height='40px'
+        width='100%'
+        backgroundColor='#113172'
+        color='white'
+        fontSize='1rem'
+        borderRadius='8px'
+        border='none'
       />
 
+      {/* 사이드바 + 메인 영역 */}
+      <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
+        {/* 드래그 가능한 환자 사이드바 */}
+        <DoctorSidebar onSelectPatient={handleSelectPatient} />
 
-      <div style={{ padding: "2rem" }}>
-        <h2 style={{ color: "#113172", marginTop: "2rem" }}>연결된 환자 목록</h2>
-        {loading && <p>환자 목록을 불러오는 중입니다...</p>}
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        {!loading && !error && (
-          <div>
-            {connectedPatients.length > 0 ? (
-              <ul>
-                {connectedPatients.map((patient) => (
-                  <li key={patient.account_id}>{patient.full_name} ({patient.email})</li>
-                ))}
-              </ul>
-            ) : (
-              <p>연결된 환자가 없습니다.</p>
-            )}
-          </div>
-        )}
+        {/* 메인: 선택된 환자의 음성 데이터 테이블 */}
+        <section style={{ flex: 1 }}>
+          {selectedPatient ? (
+            <>
+              <h2 style={{ color: '#113172' }}>{selectedPatient.full_name}님의 훈련 데이터</h2>
+              {loading && <p>로딩 중…</p>}
+              {error && <p style={{ color: 'red' }}>{error}</p>}
+              {!loading && !error && (
+                voiceData.length > 0
+                  ? <PatientVoiceTrainingTable data={voiceData} />
+                  : <p>훈련 정보가 없습니다.</p>
+              )}
+            </>
+          ) : (
+            <p>환자를 선택해주세요.</p>
+          )}
+        </section>
       </div>
     </div>
   );
