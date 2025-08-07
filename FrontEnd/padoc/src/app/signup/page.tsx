@@ -33,8 +33,8 @@ export default function SignupPage() {
 
   const url =
     accountType === 'doctor'
-      ? beApiUrl+"/auth/doctors"
-      : beApiUrl+"/auth/patients";
+      ? beApiUrl + "/auth/doctors"
+      : beApiUrl + "/auth/patients";
 
   const handleSuccess = () => {
     alert('회원가입이 완료되었습니다.');
@@ -102,7 +102,7 @@ export default function SignupPage() {
     }
 
     try {
-      const res = await fetch(beApiUrl+'/auth/check-duplicate-id', {
+      const res = await fetch(beApiUrl + '/auth/check-duplicate-id', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login_id: loginId }),
@@ -131,7 +131,7 @@ export default function SignupPage() {
     }
 
     try {
-      const res = await fetch(beApiUrl+'/auth/verify-doctor-license', {
+      const res = await fetch(beApiUrl + '/auth/verify-doctor-license', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ valid_license_id: licenseId }),
@@ -154,15 +154,15 @@ export default function SignupPage() {
   };
 
   // age 입력 처리 함수
-const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const value = e.target.value;
-  if (/^\d*$/.test(value)) {
-    setAge(Number(value));
-    setAgeError(null);
-  } else {
-    setAgeError('숫자만 입력해주세요.');
-  }
-};
+  const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (/^\d*$/.test(value)) {
+      setAge(Number(value));
+      setAgeError(null);
+    } else {
+      setAgeError('숫자만 입력해주세요.');
+    }
+  };
 
   return (
     <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', border: '1px solid #ddd', borderRadius: '20px', backgroundColor: 'white' }}>
@@ -210,15 +210,14 @@ const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             </p>
           </>
         )}
-
+      </div>
+      <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
+        <Label color="white">선택사항</Label>
         <Label color="white">gender</Label>
         <select onChange={(e) => setGender(e.target.value as 'male' | 'female')} style={{ width: '100%', padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc', fontSize: '1rem' }}>
-          <option value="male">남성</option>
-          <option value="female">여성</option>
+          <option value="male" style={{color:'black'}}>남성</option>
+          <option value="female" style={{color:'black'}}>여성</option>
         </select>
-      </div>
-
-      <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
         <Label color="white">age</Label>
         <TextInputForm
           placeholder="숫자만 입력해주세요"
@@ -229,7 +228,7 @@ const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             {ageError}
           </p>
         )}
-        <Label color="white">선택사항</Label>
+
         <Label color="white">phone</Label>
         <TextInputForm onChange={(e) => setPhone(e.target.value)} />
         <Label color="white">email</Label>

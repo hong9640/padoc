@@ -3,7 +3,13 @@ import { persist } from 'zustand/middleware';
 
 // 사용자 데이터 타입
 interface UserData {
+  login_id: string;
   full_name: string;
+  email: string | null;
+  phone_number: string | null;
+  address: string | null;
+  gender: string | null;
+  age: number | null;
 }
 
 // 상태 타입

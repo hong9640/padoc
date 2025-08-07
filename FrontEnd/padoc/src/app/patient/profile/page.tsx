@@ -4,6 +4,8 @@ import React from 'react';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore';
+import MoveButton from '@/components/atoms/moveButton';
+import Link from 'next/link';
 
 // 네비게이션 탭 목록 (대시보드와 동일하게 사용)
 const patientTabs = [
@@ -17,8 +19,10 @@ interface UserData {
   full_name: string;
   email: string | null;
   phone_number: string | null;
-  role: string;
-  [key: string]: any; // 그 외 다른 속성들도 포함할 수 있도록
+  address: string | null;
+  gender: string | null;
+  age: number | null;
+  // [key: string]: any; // 그 외 다른 속성들도 포함할 수 있도록
 }
 
 export default function ProfilePage() {
@@ -42,18 +46,23 @@ export default function ProfilePage() {
       <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: '#f9f9f9', borderRadius: '8px' }}>
         <h2>사용자 정보</h2>
         {userData ? (
-          // userData 객체를 보기 좋게 key-value 형태로 출력합니다.
-          <ul>
-            {Object.entries(userData).map(([key, value]) => (
-              <li key={key} style={{ padding: '0.5rem 0' }}>
-                <strong style={{ minWidth: '120px', display: 'inline-block' }}>{key}:</strong> 
-                <span>{String(value !== null ? value : 'N/A')}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
-        )}
+          <div>
+            <ul>
+              {Object.entries(userData).map(([key, value]) => (
+                (key !== 'role' && key !== 'account_id') &&
+                (<li key={key} style={{ padding: '0.5rem 0' }}>
+                  <strong style={{ minWidth: '120px', display: 'inline-block' }}>{key}:</strong>
+                  <span>{String(value !== null ? value : '입력 정보 없음')}</span>
+                </li>)
+              ))}
+            </ul>
+            <Link href={'/profile/checkpassword'}><MoveButton value='회원 정보 수정' width='auto' /></Link>
+          </div>
+        )
+          :
+          (
+            <p>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
+          )}
       </div>
     </div>
   );
