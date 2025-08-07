@@ -105,14 +105,14 @@ export default function DoctorGraphMolecule() {
     return [...allData].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }, [allData]);
 
-  const [selectedDate, setSelectedDate] = useState<string>(sorted[0].created_at); // 최신 날짜
+  const [selectedDates, setSelectedDates] = useState<string[]>([sorted[0].created_at]); // 최신 날짜
 
   // 🔸 선택된 날짜 기준으로 7개 추출
   const filteredData = useMemo(() => {
-    const startIndex = sorted.findIndex((d) => d.created_at === selectedDate);
+    const startIndex = sorted.findIndex((d) => d.created_at === selectedDates[0]);
     const sliced = sorted.slice(startIndex, startIndex + 7);
     return [...sliced].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-  }, [selectedDate, sorted]);
+  }, [selectedDates, sorted]);
 
   // 🔸 현재 보여줄 지표 (향후 상태로 분리 가능)
   const selectedFeatures = ['jitter.local', 'nhr'];
@@ -134,8 +134,8 @@ export default function DoctorGraphMolecule() {
         <Text>분석된 음성 데이터 날짜</Text>
         <DateSelector
           availableDates={sorted.map((d) => d.created_at)}
-          selectedDate={selectedDate}
-          onChange={setSelectedDate}
+          selectedDates={selectedDates}
+          onChange={setSelectedDates}
         />
 
         <div style={{ width: '100%', maxWidth: '400px', height: '300px' }}>

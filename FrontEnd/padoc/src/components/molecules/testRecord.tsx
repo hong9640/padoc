@@ -13,6 +13,7 @@ import SubmitButton from '../atoms/submitButton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import TestPaperweight from '../organisms/testPaperweight';
+import test from "node:test";
 
 interface TestRecordProps {
   testtype: string;
@@ -47,6 +48,9 @@ export default function TestRecord({
 
   const testMessages = useTestStore((state) => state.testMessages);
   const setTestMessage = useTestStore((state) => state.setTestMessage);
+
+  const { voice_ah, setVoiceAh } = useTestStore();
+  const { voice_sentence, setVoiceSentence } = useTestStore();
 
   useEffect(() => {
     if (testMessages.length === 0) {
@@ -184,7 +188,12 @@ export default function TestRecord({
       throw new Error(errorText || "서버 응답 오류");
     }
 
-    return await response.json();
+    const data =  await response.json();
+    if (testtype === "voice_ah") {
+      setVoiceAh(data);
+    } else if (testtype === "voice_sentence") {
+      setVoiceSentence(data);
+    }
   };
 
   return (

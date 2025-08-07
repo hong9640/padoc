@@ -10,15 +10,16 @@ import {
   Legend,
 } from 'chart.js';
 import { Radar } from 'react-chartjs-2';
-import React from 'react';
+import React, { use } from 'react';
+import { useTestStore } from '@/store/testStore';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
 interface VoiceData {
-  date: string;
-  jitter: number;
-  shimmer: number;
-  NHR: number;
+  date?: string;
+  jitter_local: number;
+  shimmer_local: number;
+  nhr: number;
   f0: number;
   max_f0: number;
   min_f0: number;
@@ -33,32 +34,25 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
   const labels = ['Jitter', 'Shimmer', 'NHR', 'F0', 'Max F0', 'Min F0'];
 
   // ✅ 정상 범위 값
-  const normalRange = {
-    jitter: 0.0067,
-    shimmer: 0.0648,
-    NHR: 0.0042,
-    f0: 200,
-    max_f0: 250,
-    min_f0: 150,
-  };
+  const normalRange = useTestStore((state) => state.normalRange);
 
   // ✅ 정규화: 정상값을 0.5로 만들고 ±range에 따라 0~1로 조정
   const normalizeWithCenter = (value: number, center: number, range: number) =>
     Math.max(0, Math.min(1, 0.5 + (value - center) / (2 * range)));
 
   const normalizeVoiceData = (data: VoiceData) => [
-    normalizeWithCenter(data.jitter, normalRange.jitter, 0.005),
-    normalizeWithCenter(data.shimmer, normalRange.shimmer, 0.05),
-    normalizeWithCenter(data.NHR, normalRange.NHR, 0.01),
+    normalizeWithCenter(data.jitter_local, normalRange.jitter_local, 0.005),
+    normalizeWithCenter(data.shimmer_local, normalRange.shimmer_local, 0.05),
+    normalizeWithCenter(data.nhr, normalRange.nhr, 0.01),
     normalizeWithCenter(data.f0, normalRange.f0, 100),
     normalizeWithCenter(data.max_f0, normalRange.max_f0, 100),
     normalizeWithCenter(data.min_f0, normalRange.min_f0, 70),
   ];
 
   const originalValues1 = [
-    data1.jitter,
-    data1.shimmer,
-    data1.NHR,
+    data1.jitter_local,
+    data1.shimmer_local,
+    data1.nhr,
     data1.f0,
     data1.max_f0,
     data1.min_f0,
@@ -66,9 +60,9 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
 
   const originalValues2 = data2
     ? [
-      data2.jitter,
-      data2.shimmer,
-      data2.NHR,
+      data2.jitter_local,
+      data2.shimmer_local,
+      data2.nhr,
       data2.f0,
       data2.max_f0,
       data2.min_f0,
@@ -153,9 +147,9 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
             let value;
 
             const normalValues = [
-              normalRange.jitter,
-              normalRange.shimmer,
-              normalRange.NHR,
+              normalRange.jitter_local,
+              normalRange.shimmer_local,
+              normalRange.nhr,
               normalRange.f0,
               normalRange.max_f0,
               normalRange.min_f0,

@@ -5,14 +5,23 @@ import Link from "next/link"
 import Container from "@/components/atoms/container"
 import Text from "@/components/atoms/text"
 import MoveButton from "@/components/atoms/moveButton"
+import RadarChart from "@/components/atoms/radarChart";
 
 export default function ResultPage() {
   const answers = useTestStore((state) => state.answers);
   const yesCount = Object.values(answers).filter(answer => answer === 'yes').length;
+  const voice_ah = useTestStore((state) => state.voice_ah);
+  const voice_sentence = useTestStore((state) => state.voice_sentence);
+  const exceedNormalCount = useTestStore((state) => state.exceedNormalCount);
+
 
   let status = "";
   let resultMent = "";
   if (yesCount > 0) {
+    status = "danger";
+  } else if (voice_sentence.ai_score > 50) {
+    status = "danger";
+  } else if (exceedNormalCount > 0) {
     status = "danger";
   } else {
     status = "good";
@@ -37,11 +46,14 @@ export default function ResultPage() {
           </Container>
           <Container backgroundColor="ivory" borderRadius="30px" width="30%" padding="20px">
             <Text> 1차 음성 테스트 결과 </Text>
-            <Container backgroundColor="#113172" borderRadius="20px"><Text color="white">{yesCount}/9</Text></Container>
+            <Container backgroundColor="#113172" borderRadius="20px"><Text color="white">
+              <RadarChart data1={voice_ah} />
+              초과 갯수 : {exceedNormalCount}
+              </Text></Container>
           </Container>
           <Container backgroundColor="ivory" borderRadius="30px" width="30%" padding="20px">
             <Text> 2차 음성 테스트 결과 </Text>
-            <Container backgroundColor="#113172" borderRadius="20px"><Text color="white">{yesCount}/9</Text></Container>
+            <Container backgroundColor="#113172" borderRadius="20px"><Text color="white">ai분석 결과, 의심도 : {voice_sentence.ai_score}%</Text></Container>
           </Container>
         </div>
         <div style={{ margin: "10px" }}>
