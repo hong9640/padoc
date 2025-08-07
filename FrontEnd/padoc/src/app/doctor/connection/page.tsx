@@ -8,6 +8,8 @@ import ConnectedPatientItem from "@/components/molecules/connectedPatientItem";
 import PatientSearchBar from "@/components/atoms/patientSearchBar";
 import useUserStore from "@/store/userStore";
 import LogoutButton from "@/components/atoms/logout";
+import MoveButton from "@/components/atoms/moveButton";
+import Link from "next/link";
 
 type ConnectionStatus = 'unconnected' | 'pending' | 'approved' | 'rejected' | 'disconnected';
 
@@ -191,6 +193,8 @@ const PatientConnectionManager: React.FC = () => {
           onDisconnect={() => handleDisconnect(p.id)}
         />
       ))}
+
+      <Link href={'/doctor/dashboard'}><MoveButton value="대시보드로 이동"/></Link>
     </div>
   );
 };

@@ -20,7 +20,7 @@ export default function Page() {
   if (role === 'patient') {
     nextRoute = '/patient/profile/modify'
   } else if (role === 'doctor') {
-    nextRoute = '/doctor/profile'
+    nextRoute = '/doctor/profile/modify'
   } else {
     nextRoute = '/'
   }
