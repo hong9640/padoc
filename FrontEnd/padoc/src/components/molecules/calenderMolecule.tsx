@@ -171,7 +171,8 @@ export default function CalendarMolecule() {
           body: JSON.stringify({ date: dateString }),
         });
         if (!response.ok) throw new Error('예약에 실패했습니다.');
-        await fetchReservedDates(accessToken);
+        const newReservation = await response.json();
+        setReservedDates((prev) => [...prev, { schedule_id: newReservation.schedule_id, date: date }]);
       }
     } catch (err: any) {
       setError(err.message || '예약 처리 중 오류가 발생했습니다.');
