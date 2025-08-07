@@ -1,52 +1,65 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import PatientGameGraph, { PatientGameData } from '@/components/atoms/patientGameGraph';
+import React, { useMemo, useState, useEffect } from 'react';
+import PatientGameGraph from '@/components/atoms/patientGameGraph';
 import DateSelector from '@/components/atoms/dateSelector';
 import Container from '../atoms/container';
-import Text from '../atoms/text';
+import { useTrainStore } from '@/store/trainStore';
+import { format } from 'date-fns'
+import DateRangeSelector from '../atoms/dateRangeSelector';
 
 export default function PatientGraphMolecule() {
-  const allData: PatientGameData[] = [
-    { avg_score: 88, progress: 'level1', date: '2025-08-01T00:00:00Z' },
-    { avg_score: 75, progress: 'level2', date: '2025-08-02T00:00:00Z' },
-    { avg_score: 92, progress: 'level2', date: '2025-08-03T00:00:00Z' },
-    { avg_score: 60, progress: 'level3', date: '2025-08-04T00:00:00Z' },
-    { avg_score: 83, progress: 'level4', date: '2025-08-05T00:00:00Z' },
-    { avg_score: 67, progress: 'level4', date: '2025-08-06T00:00:00Z' },
-    { avg_score: 74, progress: 'level5', date: '2025-08-07T00:00:00Z' },
-    { avg_score: 91, progress: 'level5', date: '2025-08-08T00:00:00Z' }, // 가장 최신
-  ];
+  const trainings = useTrainStore((state) => state.trainings);
 
   // 날짜 내림차순 정렬
   const sorted = useMemo(() => {
-    return [...allData].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [allData]);
+    return [...trainings].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [trainings]);
 
-  const [selectedDate, setSelectedDate] = useState<string>(sorted[0].date); // 최신 날짜로 초기화
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
 
-  // 선택된 날짜 기준으로 7개만 추출
+  // 최초 로딩 시 최신 7개만 선택
+  useEffect(() => {
+    if (sorted.length > 0 && selectedDates.length === 0) {
+      const initial = sorted.slice(0, 7).map((t) => format(new Date(t.date), 'yyyy-MM-dd'));
+      setSelectedDates(initial);
+    }
+  }, [sorted]);
+
   const filteredData = useMemo(() => {
-    const startIndex = sorted.findIndex((d) => d.date === selectedDate);
-    const sliced = sorted.slice(startIndex, startIndex + 7);
-    return [...sliced].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  }, [selectedDate, sorted]);
+    return trainings
+      .filter((t) => selectedDates.includes(format(new Date(t.date), 'yyyy-MM-dd')))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }, [selectedDates, trainings]);
 
   return (
-    <div
-      className="h-full flex flex-col items-center justify-center bg-gray-50 p-6 box-border"
-    >
+    <div className="h-full flex flex-col items-center justify-center bg-gray-50 p-6 box-border">
       <Container className="flex flex-col items-center">
+        <DateRangeSelector
+          minDate="2025-06-01"
+          maxDate={format(new Date(), 'yyyy-MM-dd')}
+          onChange={(start, end) => {
+            console.log('범위 선택됨:', start, end);
+            // store에 없는 범위라면 API 요청 추가
+            // store에서 선택된 범위만 필터링해서 그래프에 전달
+          }}
+        />
         <p className="flex flex-col items-center">훈련 데이터가 있는 날짜</p>
-      <DateSelector
-        availableDates={sorted.map((d) => d.date)}
-        selectedDate={selectedDate}
-        onChange={setSelectedDate}
-      />
-
-      <div className="flex flex-col items-center" style={{ width: '100%', maxWidth: '400px', height: '300px' }}>
-        <PatientGameGraph data={filteredData} />
-      </div>
+        <DateSelector
+          availableDates={sorted.map((d) => format(new Date(d.date), 'yyyy-MM-dd'))}
+          selectedDates={selectedDates}
+          onChange={setSelectedDates}
+        />
+        <div
+          className="flex flex-col items-center"
+          style={{ width: '100%', maxWidth: '400px', height: '300px' }}
+        >
+          {filteredData.length > 0 ? (
+            <PatientGameGraph data={filteredData} />
+          ) : (
+            <p className="text-gray-500 text-sm">선택된 날짜에 훈련 데이터가 없습니다.</p>
+          )}
+        </div>
       </Container>
     </div>
   );
