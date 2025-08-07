@@ -13,6 +13,7 @@ from app.schemas.training import (
     TrainingBasicUploadRequest,
     TrainingUploadUrlResponse,
     AdvancedTrainingResultResponse,
+    UploadStatusResponse
 )
 from app.schemas.screening import (
     AhScreeningResult as AFeaturesResponse,
@@ -190,3 +191,22 @@ async def process_advanced_training(
     except Exception as e:
         await db.rollback()
         raise BackEndInternalError(f"심화 훈련 처리 중 오류 발생: {e}")
+
+async def process_check_status(
+    db: AsyncSession, record_id: int, current_user: dict
+) -> UploadStatusResponse:
+    """
+    db에서 record_id에 해당하는 status를 확인해 iot에 상태를 보냅니다.
+    """
+    statement = select(VoiceRecord).where(VoiceRecord.id == record_id)
+    result = await db.execute(statement)
+    record = result.scalars().first()
+    
+    if record.patient_id != current_user.get("account_id"):
+        raise PermissionDeniedError("접근 권한이 없습니다.")
+
+    if not record:
+        raise NotFoundError("해당 음성 기록을 찾을 수 없습니다.")
+    
+    return UploadStatusResponse(status=record.status)
+

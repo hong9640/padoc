@@ -28,3 +28,10 @@ class AdvancedTrainingResultResponse(BaseModel):
     record_id: int
     # 수정된 부분: screening 스키마의 응답 모델을 사용합니다.
     result: Optional[Union[AFeature, SentenceScreeningResult]]
+
+class UploadStatusResponse(BaseModel):
+    message: str = "업로드 요청이 처리되었습니다."
+    status: enums.FileStatusEnum = Field(..., example="PENDING_UPLOAD")
+
+class UploadStatusRequest(BaseModel):
+    record_id: int = Field(..., alias='id', example=1)
