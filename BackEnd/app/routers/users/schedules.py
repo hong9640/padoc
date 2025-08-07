@@ -46,7 +46,6 @@ async def get_schedules(
 
 @router.post(
     "",
-    response_model=SuccessResponse,
     summary="스케줄 생성",
     responses={
         403: {"model": ErrorResponse, "description": "권한 없음"},
@@ -74,7 +73,7 @@ async def create_schedule(
     if not new_schedule:
         raise BackEndInternalError(message="스케줄 생성에 실패했습니다.")
         
-    return SuccessResponse(message="스케줄이 성공적으로 생성되었습니다.")
+    return {"schedule_id": new_schedule.id}
 
 
 @router.delete(

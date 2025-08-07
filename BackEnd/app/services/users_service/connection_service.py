@@ -121,21 +121,29 @@ async def create_connection_request(
         db, doctor_id=doctor_id, patient_id=patient_id
     )
     if existing:
-        raise AlreadyConnectedError("이미 연결이 존재합니다.")
+        if existing.connection_status == ConnectionStatusEnum.APPROVED:
+            raise AlreadyConnectedError("이미 승인된 연결입니다.")
+        elif existing.connection_status == ConnectionStatusEnum.PENDING:
+            raise AlreadyConnectedError("이미 요청 중인 연결입니다.")
+        else:
+            existing.connection_status = ConnectionStatusEnum.PENDING
+            await db.commit()
+            await db.refresh(existing)
+            return existing
+    else:
+        # 2. 새로운 연결 요청 객체 생성 (기본 상태: PENDING)
+        new_connection = PatientDoctorAccess(
+            doctor_id=doctor_id,
+            patient_id=patient_id,
+            connection_status=ConnectionStatusEnum.PENDING,
+        )
 
-    # 2. 새로운 연결 요청 객체 생성 (기본 상태: PENDING)
-    new_connection = PatientDoctorAccess(
-        doctor_id=doctor_id,
-        patient_id=patient_id,
-        connection_status=ConnectionStatusEnum.PENDING,
-    )
+        # 3. DB에 추가 및 저장
+        db.add(new_connection)
+        await db.commit()
+        await db.refresh(new_connection)
 
-    # 3. DB에 추가 및 저장
-    db.add(new_connection)
-    await db.commit()
-    await db.refresh(new_connection)
-
-    return new_connection
+        return new_connection
 
 
 async def update_connection_status(

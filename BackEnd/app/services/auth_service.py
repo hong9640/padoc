@@ -216,6 +216,13 @@ async def register_doctor(db: AsyncSession, signup_data: DoctorCreate):
         raise LicenseVerificationError(
             "유효하지 않은 면허 ID이거나 확인에 실패했습니다."
         )
+    
+    exist = select(Doctor).where(Doctor.valid_license_id == doctor_data["valid_license_id"])
+    if (await db.execute(exist)).scalars().first():
+        raise LicenseVerificationError(
+            "이미 사용중인 면허입니다."
+        )
+
     doctor_data["is_verified"] = True
     new_doctor = Doctor(**doctor_data, account=new_account)
     db.add(new_doctor)

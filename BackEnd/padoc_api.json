@@ -1816,7 +1816,23 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Success"
+            "description": "추가된 스케줄 id를 반환",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schedule_id": {
+                      "type": "integer",
+                      "description": "추가된 스케줄 id"
+                    }
+                  }
+                },
+                "example": {
+                  "schedule_id": 1
+                }
+              }
+            }
           },
           "403": {
             "description": "환자가 아닙니다."
