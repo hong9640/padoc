@@ -11,6 +11,8 @@ from app.schemas.training import (
     TrainingBasicUploadResponse,
     AdvancedTrainingRequest,
     AdvancedTrainingResultResponse,
+    UploadStatusResponse, 
+    UploadStatusRequest
 )
 from app.services import training_service
 from app.models import Account
@@ -126,4 +128,23 @@ async def submit_advanced_training_result(
         s3_client=s3_client,
         record_id=payload.record_id,
         current_user=current_user,
+    )
+
+@router.get(
+        "/basic/upload_status/{record_id}", 
+        response_model=UploadStatusResponse,
+        responses={
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+        },
+        )
+async def get_upload_status(
+    record_id: int,
+    current_user: dict = Depends(auth_service.get_current_active_session_info),
+    session: AsyncSession = Depends(db.get_session)
+):
+    
+    return await training_service.process_check_status(
+        db=session,
+        record_id=record_id,
+        current_user=current_user
     )
