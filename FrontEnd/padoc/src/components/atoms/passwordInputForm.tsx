@@ -1,5 +1,6 @@
 interface PasswordInputFormProps {
   id?: string;
+  value?: string;
   height?: string;
   width?: string;
   color?: string;
@@ -8,11 +9,13 @@ interface PasswordInputFormProps {
   fontFamily?: string;
   fontStyle?: React.CSSProperties['fontStyle'];
   placeholder?: string;
+  className?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; // 추가
 }
 
 export default function PasswordInputForm({
   id,
+  value,
   height = 'auto',
   width = '100%',
   color = 'black',
@@ -21,14 +24,17 @@ export default function PasswordInputForm({
   fontFamily = 'Arial',
   fontStyle = 'normal',
   placeholder = '입력해주세요',
+  className = '',
   onChange, // 추가
 }: PasswordInputFormProps) {
   return (
     <input
       type="password"
       id={id}
+      value={value}
       placeholder={placeholder}
       onChange={onChange} // 추가
+      className={className}
       style={{
         display: 'inline-block',
         height,

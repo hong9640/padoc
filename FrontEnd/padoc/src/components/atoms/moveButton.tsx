@@ -12,6 +12,7 @@ interface MoveButtonProps {
   borderRadius?: string;
   border?: string;
   margin?: string;
+  className?: string;
   onClick?: () => void;
 }
 
@@ -26,6 +27,7 @@ export default function MoveButton({
   borderRadius = '6px',
   border = 'none',
   margin,
+  className='',
   onClick,
 }: MoveButtonProps) {
   const router = useRouter();
@@ -41,6 +43,7 @@ export default function MoveButton({
   return (
     <button
       onClick={handleClick}
+      className={className}
       style={{
         minHeight: height,
         width,
