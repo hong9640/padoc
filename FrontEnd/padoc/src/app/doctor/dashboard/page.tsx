@@ -17,31 +17,17 @@ interface PatientProfile {
   full_name: string;
 }
 
-// 음성 훈련 데이터 타입
-interface VoiceData {
-  voice_id: number;
-  patient_id: number;
-  related_voice_info_id: number | null;
-  file_path: string;
-  recording_type: string;
-  a_features: {
-    jitter: { local: number };
-    shimmer: { local: number };
-    hnr: number;
-    nhr: number;
-    f0: number;
-    max_f0: number;
-    min_f0: number;
-  };
-  sentence_features: {
-    cpp: number;
-    csid: number;
-  };
-  created_at: string;
+import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
+
+// 간소화된 환자 프로필 타입
+interface PatientProfile {
+  account_id: number;
+  full_name: string;
 }
 
 const doctorTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
+  { label: '상세지표', path: '/doctor/datatable'},
   { label: '개인정보', path: '/doctor/profile' },
 ];
 
@@ -49,25 +35,21 @@ export default function DoctorDashboardPage() {
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
+  const { voiceData, loading, error, reset } = usePatientTrainingStore();
 
   // 사이드바에서 선택된 환자
   const [selectedPatient, setSelectedPatient] = useState<PatientProfile | null>(null);
-  // 해당 환자의 음성 데이터
-  const [voiceData, setVoiceData] = useState<VoiceData[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   // onSelectPatient 콜백을 useCallback으로 고정
   const handleSelectPatient = useCallback((id: number | null, name: string) => {
     console.log('▶️ 환자 선택됨:', id, name);
     if (id !== null) {
       setSelectedPatient({ account_id: id, full_name: name });
-      setVoiceData([]);
     } else {
       setSelectedPatient(null);
-      setVoiceData([]);
+      reset(); // 환자 선택 해제 시 store 리셋
     }
-  }, []);
+  }, [reset]);
 
   // 사용자 프로필 로드
   useEffect(() => {
@@ -86,69 +68,6 @@ export default function DoctorDashboardPage() {
     };
     fetchProfile();
   }, [beApiUrl, router, setUser, userData]);
-
-  // 선택된 환자 변경 시 음성 데이터 로드
-  useEffect(() => {
-    if (!selectedPatient) {
-      setVoiceData([]);
-      return;
-    }
-
-    const fetchVoice = async () => {
-      const token = localStorage.getItem('access_token');
-      setLoading(true);
-      setError(null);
-
-      // 오늘 날짜와 7일 전 날짜를 ISO(YYYY-MM-DD)로 계산
-      const today = new Date();
-      const endDate = today.toISOString().slice(0,10);
-      const weekAgo = new Date(today.getTime() - 7*24*60*60*1000);
-      const startDate = weekAgo.toISOString().slice(0,10);
-
-      try {
-        // 쿼리 파라미터로 기간 지정
-        const res = await fetch(
-          `${beApiUrl}/dashboard/doctor/${selectedPatient.account_id}` +
-          `?start_date=${startDate}&end_date=${endDate}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            }
-          }
-        );
-        if (!res.ok) throw new Error('음성 데이터 조회 실패');
-
-        const list = (await res.json()) as VoiceData[];
-        if (list.length === 0) {
-          setVoiceData([]);
-          return;
-        }
-
-        // created_at 기준 최신 한 건만
-        const latest = list.reduce((prev, curr) =>
-          new Date(curr.created_at) > new Date(prev.created_at) ? curr : prev
-        , list[0]);
-
-        // jitter/shimmer 값 꺼내서 로그
-        console.log(
-          `👉 최신 훈련 데이터 (voice_id=${latest.voice_id}):`,
-          `jitter=${latest.a_features.jitter.local}`,
-          `shimmer=${latest.a_features.shimmer.local}`
-        );
-
-        // 테이블에는 단 한 건만 전달
-        setVoiceData([latest]);
-
-      } catch (e: any) {
-        setError(e.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchVoice();
-  }, [beApiUrl, selectedPatient]);
   
 
   // 환자 연결 신청 페이지 이동

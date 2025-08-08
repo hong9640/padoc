@@ -17,6 +17,8 @@ import {
 } from '@dnd-kit/sortable';
 import SortablePatientButton from './sortablePatientButton';
 
+import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
+
 interface Patient {
   account_id: number;
   full_name: string;
@@ -29,6 +31,7 @@ interface DoctorSidebarProps {
 export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const { fetchVoiceData, reset } = usePatientTrainingStore();
 
   // PointerSensor with activationConstraint to distinguish click vs drag
   const sensors = useSensors(
@@ -53,15 +56,17 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
         }));
         setPatients(list);
         if (list.length > 0) {
-          setSelectedId(list[0].account_id);
-          onSelectPatient(list[0].account_id, list[0].full_name);
+          const firstPatient = list[0];
+          setSelectedId(firstPatient.account_id);
+          onSelectPatient(firstPatient.account_id, firstPatient.full_name);
+          fetchVoiceData(firstPatient.account_id);
         }
       } catch (e) {
         console.error(e);
       }
     };
     fetchConnections();
-  }, [onSelectPatient]);
+  }, [onSelectPatient, fetchVoiceData]);
 
   // Handle drag end: reorder list and log
   const handleDragEnd = (event: DragEndEvent) => {
@@ -78,10 +83,14 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
 
   // Handle click: receive only id, find fullName and notify parent
   const handleSelect = (id: number) => {
+    if (selectedId === id) return;
+
+    reset(); // 다른 환자 선택 시 store 리셋
     setSelectedId(id);
     const patient = patients.find(p => p.account_id === id);
     if (patient) {
       onSelectPatient(id, patient.full_name);
+      fetchVoiceData(id);
     }
   };
 

@@ -1,0 +1,94 @@
+// store/patientTrainingInformationStore.ts
+// 환자의 훈련 데이터(음성)를 관리하는 store
+import { create } from 'zustand';
+
+// 음성 훈련 데이터 타입
+interface VoiceData {
+  voice_id: number;
+  patient_id: number;
+  related_voice_info_id: number | null;
+  file_path: string;
+  recording_type: string;
+  a_features: {
+    jitter: { local: number };
+    shimmer: { local: number };
+    hnr: number;
+    nhr: number;
+    f0: number;
+    max_f0: number;
+    min_f0: number;
+  };
+  sentence_features: {
+    cpp: number;
+    csid: number;
+  };
+  created_at: string;
+}
+
+interface PatientTrainingStore {
+  voiceData: VoiceData[];
+  loading: boolean;
+  error: string | null;
+  fetchVoiceData: (patientId: number) => Promise<void>;
+  reset: () => void;
+}
+
+const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
+  voiceData: [],
+  loading: false,
+  error: null,
+  
+  // 환자 음성 데이터 요청
+  fetchVoiceData: async (patientId) => {
+    set({ loading: true, error: null });
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      set({ loading: false, error: '로그인이 필요합니다.' });
+      return;
+    }
+
+    const today = new Date();
+    const endDate = today.toISOString().slice(0, 10);
+    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const startDate = weekAgo.toISOString().slice(0, 10);
+    const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
+
+    try {
+      const res = await fetch(
+        `${beApiUrl}/dashboard/doctor/${patientId}?start_date=${startDate}&end_date=${endDate}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error('음성 데이터 조회 실패');
+      }
+
+      const { voices: list } = (await res.json()) as { voices: VoiceData[] };
+
+      console.log(res.json())
+      if (!list || list.length === 0) {
+        set({ voiceData: [], loading: false });
+        return;
+      }
+
+      const latest = list.reduce((prev, curr) =>
+        new Date(curr.created_at) > new Date(prev.created_at) ? curr : prev
+      , list[0]);
+
+      set({ voiceData: [latest], loading: false });
+    } catch (e: any) {
+      set({ error: e.message, loading: false });
+    }
+  },
+
+  // store 리셋
+  reset: () => set({ voiceData: [], loading: false, error: null }),
+}));
+
+export default usePatientTrainingStore;
+""

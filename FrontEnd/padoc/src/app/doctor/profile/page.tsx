@@ -10,6 +10,7 @@ import Link from 'next/link';
 // 네비게이션 탭 목록 (대시보드와 동일하게 사용)
 const patientTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
+  { label: '상세지표', path: '/doctor/datatable'},
   { label: '개인정보', path: '/doctor/profile' },
 ];
 
