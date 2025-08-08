@@ -8,6 +8,7 @@ from app.services import auth_service, dashboard_service
 from app.services.users_service import connection_service
 from app.schemas.dashboard import (
     AdvTrainingInformationList as PatientDashboardResponse,
+    VoiceInformation,
     VoiceInformationList as DoctorDashboardResponse,
 )
 from app.schemas.base import ErrorResponse
@@ -15,6 +16,7 @@ from app.models.patients import Patient
 from app.models.doctors import Doctor
 import app.exceptions as exc
 from app.models.enums import UserRoleEnum
+from app.services.features_service import nest_ah_features
 
 router = APIRouter(
     prefix="/dashboard",
@@ -91,4 +93,14 @@ async def get_patient_details_for_doctor(
         db, patient_id, start_date, end_date
     )
 
-    return DoctorDashboardResponse(voices=patient_voices)
+    wrapped_patient_voices = []
+    for voice in patient_voices:
+        voice_info = VoiceInformation(
+            **voice.model_dump(),
+            ah_features= nest_ah_features(voice.ah_features) if voice.ah_features else None,
+            sentence_features=voice.sentence_features.model_dump() if voice.sentence_features else None,
+        )
+        
+        wrapped_patient_voices.append(voice_info)
+
+    return DoctorDashboardResponse(voices=wrapped_patient_voices)

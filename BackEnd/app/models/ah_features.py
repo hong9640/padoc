@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 # =================================================================
 
 class AhFeaturesBase(SQLModel):
-    """AhFeatures의 공통 필드"""
+    """AhFeaturess의 공통 필드"""
     jitter_local: Optional[float] = None
     jitter_rap: Optional[float] = None
     jitter_ppq5: Optional[float] = None
@@ -33,15 +33,15 @@ class AhFeatures(AhFeaturesBase, table=True):
     record: "VoiceRecord" = Relationship(back_populates="ah_features")
 
 class AhFeaturesCreate(AhFeaturesBase):
-    """내부적으로 AhFeatures를 생성할 때 사용하는 스키마"""
+    """내부적으로 AhFeaturess를 생성할 때 사용하는 스키마"""
     pass
 
 class AhFeaturesRead(AhFeaturesBase):
-    """API 응답으로 AhFeatures 정보를 보낼 때 사용하는 스키마"""
+    """API 응답으로 AhFeaturess 정보를 보낼 때 사용하는 스키마"""
     record_id: int
 
 class AhFeaturesUpdate(SQLModel):
-    """AhFeatures를 업데이트할 때 사용하는 스키마"""
+    """AhFeaturess를 업데이트할 때 사용하는 스키마"""
     jitter_local: Optional[float] = None
     jitter_rap: Optional[float] = None
     jitter_ppq5: Optional[float] = None

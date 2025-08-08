@@ -4,6 +4,7 @@ import uuid
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any
+from app.models.advanced_training_informations import AdvancedTrainingInformation
 from app.schemas.training import AdvTrainingInfromation
 from app import storage
 from app.models import Account, AhFeatures, SentenceFeatures
@@ -155,35 +156,6 @@ async def update_voice_record_status(
     db.add(record_to_update)
     await db.commit()
     await db.refresh(record_to_update)
-
-
-
-
-
-def _flatten_ah_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
-    """'a' 소리 분석 결과를 DB 저장을 위해 평탄화합니다."""
-    flat_dict = {}
-    jitter = nested_dict.get("jitter", {})
-    shimmer = nested_dict.get("shimmer", {})
-
-    flat_dict["jitter_local"] = jitter.get("local")
-    flat_dict["jitter_rap"] = jitter.get("rap")
-    flat_dict["jitter_ppq5"] = jitter.get("ppq5")
-    flat_dict["jitter_ddp"] = jitter.get("ddp")
-
-    flat_dict["shimmer_local"] = shimmer.get("local")
-    flat_dict["shimmer_apq3"] = shimmer.get("apq3")
-    flat_dict["shimmer_apq5"] = shimmer.get("apq5")
-    flat_dict["shimmer_apq11"] = shimmer.get("apq11")
-    flat_dict["shimmer_dda"] = shimmer.get("dda")
-
-    flat_dict["hnr"] = nested_dict.get("hnr")
-    flat_dict["nhr"] = nested_dict.get("nhr")
-    flat_dict["f0"] = nested_dict.get("f0")
-    flat_dict["max_f0"] = nested_dict.get("max_f0")
-    flat_dict["min_f0"] = nested_dict.get("min_f0")
-
-    return flat_dict
 
 
 async def process_advanced_training(
