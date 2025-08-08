@@ -189,6 +189,7 @@ export default function TestRecord({
     }
 
     const data =  await response.json();
+    console.log(data)
     if (testtype === "voice_ah") {
       setVoiceAh(data);
     } else if (testtype === "voice_sentence") {

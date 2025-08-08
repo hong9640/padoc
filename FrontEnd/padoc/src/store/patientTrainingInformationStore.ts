@@ -9,9 +9,20 @@ interface VoiceData {
   related_voice_info_id: number | null;
   file_path: string;
   recording_type: string;
-  a_features: {
-    jitter: { local: number };
-    shimmer: { local: number };
+  ah_features: {
+    jitter: {
+      local: number;
+      rap: number;
+      ppq5: number;
+      ddp: number;
+    };
+    shimmer: {
+      local: number;
+      apq3: number;
+      apq5: number;
+      apq11: number;
+      dda: number;
+    };
     hnr: number;
     nhr: number;
     f0: number;
@@ -21,6 +32,13 @@ interface VoiceData {
   sentence_features: {
     cpp: number;
     csid: number;
+    sampling_data: {
+      sampling_rate: number;
+      data_points: {
+        energe: number;
+        frequency: number;
+      };
+    };
   };
   created_at: string;
 }
@@ -70,7 +88,6 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
 
       const { voices: list } = (await res.json()) as { voices: VoiceData[] };
 
-      console.log(res.json())
       if (!list || list.length === 0) {
         set({ voiceData: [], loading: false });
         return;

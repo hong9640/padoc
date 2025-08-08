@@ -16,13 +16,41 @@ import { useTestStore } from '@/store/testStore';
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
 interface VoiceData {
-  date?: string;
-  jitter_local: number;
-  shimmer_local: number;
+  jitter: {
+    local: number;
+    rap: number;
+    ppq5: number;
+    ddp: number;
+  },
+  shimmer: {
+    local: number;
+    apq3: number;
+    apq5: number;
+    apq11: number;
+    dda: number;
+  },
+  hnr: number;
   nhr: number;
   f0: number;
   max_f0: number;
   min_f0: number;
+  voice_id?: number;
+  patient_id?: number;
+  related_voice_info_id?: number | null;
+  file_path?: string;
+  recording_type?: string;
+  sentence_features?: {
+    cpp: number;
+    csid: number;
+    sampling_data?: {
+      sampling_rate: number;
+      data_points?: {
+        energe: number;
+        frequency: number;
+      };
+    };
+  };
+  created_at?: string;
 }
 
 interface RadarChartProps {
@@ -41,8 +69,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     Math.max(0, Math.min(1, 0.5 + (value - center) / (2 * range)));
 
   const normalizeVoiceData = (data: VoiceData) => [
-    normalizeWithCenter(data.jitter_local, normalRange.jitter_local, 0.005),
-    normalizeWithCenter(data.shimmer_local, normalRange.shimmer_local, 0.05),
+    normalizeWithCenter(data.jitter.local, normalRange.jitter.local, 0.005),
+    normalizeWithCenter(data.shimmer.local, normalRange.shimmer.local, 0.05),
     normalizeWithCenter(data.nhr, normalRange.nhr, 0.01),
     normalizeWithCenter(data.f0, normalRange.f0, 100),
     normalizeWithCenter(data.max_f0, normalRange.max_f0, 100),
@@ -50,8 +78,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
   ];
 
   const originalValues1 = [
-    data1.jitter_local,
-    data1.shimmer_local,
+    data1.jitter.local,
+    data1.shimmer.local,
     data1.nhr,
     data1.f0,
     data1.max_f0,
@@ -60,8 +88,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
 
   const originalValues2 = data2
     ? [
-      data2.jitter_local,
-      data2.shimmer_local,
+      data2.jitter.local,
+      data2.shimmer.local,
       data2.nhr,
       data2.f0,
       data2.max_f0,
@@ -76,7 +104,6 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     datasets.push({
       label: '정상 범위',
       data: normalizeVoiceData({
-        date: '',
         ...normalRange,
       }),
       backgroundColor: 'rgba(144, 238, 144, 0.6)', // 연두색
@@ -85,9 +112,11 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     });
   }
 
+  const data1Label = data1.created_at ? data1.created_at : '테스트 결과'
+
   // ✅ 첫 번째 측정값
   datasets.push({
-    label: data1.date,
+    label: data1Label,
     data: normalizeVoiceData(data1),
     backgroundColor: 'rgba(100, 149, 237, 0.3)', // 파랑
     borderColor: 'rgba(100, 149, 237, 1)',
@@ -97,13 +126,14 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
   // ✅ 두 번째 측정값 (비교)
   if (data2) {
     datasets.unshift({
-      label: data2.date,
+      label: data2.created_at,
       data: normalizeVoiceData(data2),
       backgroundColor: 'rgba(255, 99, 132, 0.3)', // 빨강
       borderColor: 'rgba(255, 99, 132, 1)',
       borderWidth: 3,
     });
   }
+
 
   const chartData = {
     labels,
@@ -147,8 +177,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
             let value;
 
             const normalValues = [
-              normalRange.jitter_local,
-              normalRange.shimmer_local,
+              normalRange.jitter.local,
+              normalRange.shimmer.local,
               normalRange.nhr,
               normalRange.f0,
               normalRange.max_f0,

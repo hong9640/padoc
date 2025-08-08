@@ -1,20 +1,24 @@
 import { create } from 'zustand';
 
 interface VoiceAhState {
-  jitter_local: number,
-  jitter_rap: number,
-  jitter_ppq5: number,
-  jitter_ddp: number,
-  shimmer_local: number,
-  shimmer_apq3: number,
-  shimmer_apq5: number,
-  shimmer_apq11: number,
-  shimmer_dda: number,
-  hnr: number,
-  nhr: number,
-  f0: number,
-  max_f0: number,
-  min_f0: number
+  jitter: {
+    local: number;
+    rap: number;
+    ppq5: number;
+    ddp: number;
+  };
+  shimmer: {
+    local: number;
+    apq3: number;
+    apq5: number;
+    apq11: number;
+    dda: number;
+  };
+  hnr: number;
+  nhr: number;
+  f0: number;
+  max_f0: number;
+  min_f0: number;
 }
 
 interface VoiceSentenceState {
@@ -27,15 +31,19 @@ interface TestState {
   voice_sentence: VoiceSentenceState;
   testMessages: string[];
   normalRange: {
-    jitter_local: number,
-    jitter_rap: number,
-    jitter_ppq5: number,
-    jitter_ddp: number,
-    shimmer_local: number,
-    shimmer_apq3: number,
-    shimmer_apq5: number,
-    shimmer_apq11: number,
-    shimmer_dda: number,
+    jitter: {
+      local: number;
+      rap: number;
+      ppq5: number;
+      ddp: number;
+    };
+    shimmer: {
+      local: number;
+      apq3: number;
+      apq5: number;
+      apq11: number;
+      dda: number;
+    };
     hnr: number,
     nhr: number,
     f0: number,
@@ -55,15 +63,19 @@ const initialState = {
   answers: {},
   testMessages: [],
   voice_ah: {
-    jitter_local: 0,
-    jitter_rap: 0,
-    jitter_ppq5: 0,
-    jitter_ddp: 0,
-    shimmer_local: 0,
-    shimmer_apq3: 0,
-    shimmer_apq5: 0,
-    shimmer_apq11: 0,
-    shimmer_dda: 0,
+    jitter: {
+      local: 0,
+      rap: 0,
+      ppq5: 0,
+      ddp: 0,
+    },
+    shimmer: {
+      local: 0,
+      apq3: 0,
+      apq5: 0,
+      apq11: 0,
+      dda: 0,
+    },
     hnr: 0,
     nhr: 0,
     f0: 0,
@@ -71,15 +83,19 @@ const initialState = {
     min_f0: 0
   },
   normalRange: {
-    jitter_local: 0.0067,
-    jitter_rap: 0.0067,
-    jitter_ppq5: 0.0067,
-    jitter_ddp: 0.0067,
-    shimmer_local: 0.0648,
-    shimmer_apq3: 0.0648,
-    shimmer_apq5: 0.0648,
-    shimmer_apq11: 0.0648,
-    shimmer_dda: 0.0648,
+    jitter: {
+      local: 0.0067,
+      rap: 0.0067,
+      ppq5: 0.0067,
+      ddp: 0.0067,
+    },
+    shimmer: {
+      local: 0.0068,
+      apq3: 0.0068,
+      apq5: 0.0068,
+      apq11: 0.0068,
+      dda: 0.0068,
+    },
     hnr: 0.0042,
     nhr: 0.0042,
     f0: 200,
