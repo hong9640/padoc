@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 import { Radar } from 'react-chartjs-2';
 import React, { use } from 'react';
+import { format, parseISO } from 'date-fns';
 import { useTestStore } from '@/store/testStore';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
 
@@ -76,7 +77,13 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     });
   }
 
-  const data1Label = data1.created_at ? data1.created_at : '테스트 결과'
+  const data1Label = (() => {
+    try {
+      return data1.created_at ? format(parseISO(data1.created_at), 'MM/dd HH:mm') : '테스트 결과';
+    } catch (error) {
+      return '테스트 결과';
+    }
+  })();
 
   // ✅ 첫 번째 측정값
   datasets.push({
@@ -89,8 +96,16 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
 
   // ✅ 두 번째 측정값 (비교)
   if (data2) {
+    const data2Label = (() => {
+      try {
+        return data2.created_at ? format(parseISO(data2.created_at), 'MM/dd HH:mm') : '비교 데이터';
+      } catch (error) {
+        return '비교 데이터';
+      }
+    })();
+    
     datasets.unshift({
-      label: data2.created_at,
+      label: data2Label,
       data: normalizeVoiceData(data2),
       backgroundColor: 'rgba(255, 99, 132, 0.3)', // 빨강
       borderColor: 'rgba(255, 99, 132, 1)',

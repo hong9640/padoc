@@ -106,12 +106,13 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
         return;
       }
 
-      const latest = list.reduce((prev, curr) =>
-        new Date(curr.created_at) > new Date(prev.created_at) ? curr : prev
-      , list[0]);
+      // 날짜순으로 정렬 (최신이 먼저 오도록)
+      const sortedList = list.sort((a, b) => 
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
 
       set((state) => ({
-        voiceData: [latest],
+        voiceData: sortedList,
         loading: false,
         fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: false }, // Mark as data found
       }));

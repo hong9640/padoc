@@ -15,10 +15,9 @@ export default function DateSelector({
   onChange,
 }: DateSelectorProps) {
   const toggleDate = (date: string) => {
-    const formattedDate = format(new Date(date), 'yyyy-MM-dd');
-    const updated = selectedDates.includes(formattedDate)
-      ? selectedDates.filter((d) => d !== formattedDate)
-      : [...selectedDates, formattedDate];
+    const updated = selectedDates.includes(date)
+      ? selectedDates.filter((d) => d !== date)
+      : [...selectedDates, date];
 
     onChange(updated);
   };
