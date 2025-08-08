@@ -18,6 +18,7 @@ import {
 import SortablePatientButton from './sortablePatientButton';
 
 import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
+import useSelectedPatientStore from '@/store/selectedPatientStore';
 
 interface Patient {
   account_id: number;
@@ -32,6 +33,7 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const { fetchVoiceData, reset } = usePatientTrainingStore();
+  const { selectedPatient, setSelectedPatient } = useSelectedPatientStore();
 
   // PointerSensor with activationConstraint to distinguish click vs drag
   const sensors = useSensors(
@@ -73,11 +75,15 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
 
         setPatients(sortedList);
 
-        if (sortedList.length > 0) {
-          const firstPatient = sortedList[0];
-          setSelectedId(firstPatient.account_id);
-          onSelectPatient(firstPatient.account_id, firstPatient.full_name);
-          fetchVoiceData(firstPatient.account_id);
+        // Only select a patient if one isn't already selected in the global store
+        if (sortedList.length > 0 && !selectedPatient) { // <-- ADDED CONDITION HERE
+          const patientToSelect = sortedList[0]; // Always select the first if none is selected
+          setSelectedId(patientToSelect.account_id);
+          onSelectPatient(patientToSelect.account_id, patientToSelect.full_name);
+          fetchVoiceData(patientToSelect.account_id);
+        } else if (selectedPatient) { // If a patient is already selected, ensure local state matches
+          setSelectedId(selectedPatient.account_id);
+          fetchVoiceData(selectedPatient.account_id);
         }
       } catch (e) {
         console.error(e);
@@ -85,7 +91,7 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
     };
 
     fetchAndSortPatients();
-  }, [onSelectPatient, fetchVoiceData]);
+  }, [onSelectPatient, fetchVoiceData, selectedPatient]);
 
   // Handle drag end: reorder list and log
   const handleDragEnd = (event: DragEndEvent) => {
@@ -95,7 +101,6 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
       const oldIndex = prev.findIndex(p => p.account_id === (active.id as number));
       const newIndex = prev.findIndex(p => p.account_id === (over.id as number));
       const newOrder = arrayMove(prev, oldIndex, newIndex);
-      console.log('변경된 환자 순서:', newOrder.map(p => p.account_id));
       
       const updatePatientOrder = async () => {
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;

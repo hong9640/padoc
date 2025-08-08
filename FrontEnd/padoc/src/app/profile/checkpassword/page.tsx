@@ -12,6 +12,7 @@ export default function Page() {
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
 
   let nextRoute = '/'
+  let beforeRoute = '/'
 
   const accessToken = localStorage.getItem('access_token');
 
@@ -19,8 +20,10 @@ export default function Page() {
   
   if (role === 'patient') {
     nextRoute = '/patient/profile/modify'
+    beforeRoute = '/patient/profile'
   } else if (role === 'doctor') {
     nextRoute = '/doctor/profile/modify'
+    beforeRoute = '/doctor/profile'
   } else {
     nextRoute = '/'
   }
@@ -72,7 +75,7 @@ export default function Page() {
           height="auto"
           onClick={handleSubmit}
         />
-        <Link href={'/patient/profile'}><MoveButton value="이전 페이지로 이동" width="auto" /></Link>
+        <Link href={beforeRoute}><MoveButton value="이전 페이지로 이동" width="auto" /></Link>
       </div>
     </div>
   )

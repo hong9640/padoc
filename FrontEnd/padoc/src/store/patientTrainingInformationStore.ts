@@ -47,6 +47,7 @@ interface PatientTrainingStore {
   voiceData: VoiceData[];
   loading: boolean;
   error: string | null;
+  fetchedNoDataForPatient: { [patientId: number]: boolean }; // New state to track no data
   fetchVoiceData: (patientId: number) => Promise<void>;
   reset: () => void;
 }
@@ -55,6 +56,7 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
   voiceData: [],
   loading: false,
   error: null,
+  fetchedNoDataForPatient: {}, // Initialize new state
   
   // 환자 음성 데이터 요청
   fetchVoiceData: async (patientId) => {
@@ -62,6 +64,12 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
     const token = localStorage.getItem('access_token');
     if (!token) {
       set({ loading: false, error: '로그인이 필요합니다.' });
+      return;
+    }
+
+    // Check if we've already fetched and found no data for this patient
+    if (usePatientTrainingStore.getState().fetchedNoDataForPatient[patientId] && usePatientTrainingStore.getState().voiceData.length === 0) {
+      set({ loading: false });
       return;
     }
 
@@ -90,7 +98,11 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
       const { voices: list } = (await res.json()) as { voices: VoiceData[] };
 
       if (!list || list.length === 0) {
-        set({ voiceData: [], loading: false });
+        set((state) => ({
+          voiceData: [],
+          loading: false,
+          fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: true }, // Mark as no data
+        }));
         return;
       }
 
@@ -98,14 +110,22 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
         new Date(curr.created_at) > new Date(prev.created_at) ? curr : prev
       , list[0]);
 
-      set({ voiceData: [latest], loading: false });
+      set((state) => ({
+        voiceData: [latest],
+        loading: false,
+        fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: false }, // Mark as data found
+      }));
     } catch (e: any) {
-      set({ error: e.message, loading: false });
+      set((state) => ({
+        error: e.message,
+        loading: false,
+        fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: true }, // Mark as no data on error
+      }));
     }
   },
 
   // store 리셋
-  reset: () => set({ voiceData: [], loading: false, error: null }),
+  reset: () => set({ voiceData: [], loading: false, error: null, fetchedNoDataForPatient: {} }),
 }));
 
 export default usePatientTrainingStore;

@@ -19,6 +19,8 @@ interface PatientProfile {
   full_name: string;
 }
 
+import useSelectedPatientStore from '@/store/selectedPatientStore';
+
 const doctorTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
   { label: '상세지표', path: '/doctor/datatable'},
@@ -29,10 +31,8 @@ export default function DoctorDashboardPage() {
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
-  const { voiceData, loading, error, reset } = usePatientTrainingStore();
-
-  // 사이드바에서 선택된 환자
-  const [selectedPatient, setSelectedPatient] = useState<PatientProfile | null>(null);
+  const { voiceData, loading, error, reset, fetchedNoDataForPatient } = usePatientTrainingStore();
+  const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
 
   // onSelectPatient 콜백을 useCallback으로 고정
   const handleSelectPatient = useCallback((id: number | null, name: string) => {
@@ -40,10 +40,10 @@ export default function DoctorDashboardPage() {
     if (id !== null) {
       setSelectedPatient({ account_id: id, full_name: name });
     } else {
-      setSelectedPatient(null);
+      clearSelectedPatient(); // 환자 선택 해제 시 store 리셋
       reset(); // 환자 선택 해제 시 store 리셋
     }
-  }, [reset]);
+  }, [clearSelectedPatient, reset, setSelectedPatient]);
 
   // 사용자 프로필 로드
   useEffect(() => {
@@ -106,12 +106,16 @@ export default function DoctorDashboardPage() {
               {loading && <p>로딩 중…</p>}
               {error && <p style={{ color: 'red' }}>{error}</p>}
               {!loading && !error && (
-                voiceData.length > 0
-                  ? <div>
+                fetchedNoDataForPatient[selectedPatient.account_id] ? (
+                  <p>훈련 정보가 없습니다.</p>
+                ) : voiceData.length > 0 ? (
+                  <div>
                     <PatientVoiceTrainingTable data={voiceData} />
                     <RadarChart data1={voiceData[0]} data2={voiceData[1]} />
-                    </div>
-                  : <p>훈련 정보가 없습니다.</p>
+                  </div>
+                ) : (
+                  <p>훈련 정보가 없습니다.</p>
+                )
               )}
             </>
           ) : (
