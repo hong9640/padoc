@@ -69,8 +69,8 @@ async def get_patient_dashboard(
 )
 async def get_patient_details_for_doctor(
     patient_id: int = Path(..., title="환자 ID"),
-    start_date: Optional[date] = Query(default_factory=lambda: date.today() - timedelta(days=30), description="조회 시작일"),
-    end_date: Optional[date] = Query(default_factory=date.today, description="조회 종료일"),
+    start_date: Optional[date] = Query(default_factory=None, description="조회 시작일"),
+    end_date: Optional[date] = Query(default_factory=None, description="조회 종료일"),
     db: AsyncSession = Depends(get_session),
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
