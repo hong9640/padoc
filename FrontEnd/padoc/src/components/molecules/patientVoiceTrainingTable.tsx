@@ -5,45 +5,7 @@ import AudioWaveformController from "@/components/molecules/audioWaveformControl
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 
-interface VoiceData {
-  voice_id: number;
-  patient_id: number;
-  related_voice_info_id: number | null;
-  file_path: string;
-  recording_type: string;
-  ah_features: {
-    jitter: {
-      local: number;
-      rap: number;
-      ppq5: number;
-      ddp: number;
-    };
-    shimmer: {
-      local: number;
-      apq3: number;
-      apq5: number;
-      apq11: number;
-      dda: number;
-    };
-    hnr: number;
-    nhr: number;
-    f0: number;
-    max_f0: number;
-    min_f0: number;
-  };
-  sentence_features: {
-    cpp: number;
-    csid: number;
-    sampling_data: {
-      sampling_rate: number;
-      data_points: {
-        energe: number;
-        frequency: number;
-      };
-    };
-  };
-  created_at: string;
-}
+import { VoiceData } from "@/store/patientTrainingInformationStore";
 
 interface PatientVoiceTrainingTableProps {
   data: VoiceData[];
@@ -80,15 +42,15 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
           "-"
         ),
     },
-    { label: "Jitter", getValue: (v) => v?.ah_features.jitter.local ?? "-" },
-    { label: "Shimmer", getValue: (v) => v?.ah_features.shimmer.local ?? "-" },
-    { label: "HNR", getValue: (v) => v?.ah_features.hnr ?? "-" },
-    { label: "NHR", getValue: (v) => v?.ah_features.nhr ?? "-" },
-    { label: "F0", getValue: (v) => v?.ah_features.f0 ?? "-" },
-    { label: "Max F0", getValue: (v) => v?.ah_features.max_f0 ?? "-" },
-    { label: "Min F0", getValue: (v) => v?.ah_features.min_f0 ?? "-" },
-    { label: "CPP", getValue: (v) => v?.sentence_features.cpp ?? "-" },
-    { label: "CSID", getValue: (v) => v?.sentence_features.csid ?? "-" },
+    { label: "Jitter", getValue: (v) => v?.ah_features?.jitter.local ?? "-" },
+    { label: "Shimmer", getValue: (v) => v?.ah_features?.shimmer.local ?? "-" },
+    { label: "HNR", getValue: (v) => v?.ah_features?.hnr ?? "-" },
+    { label: "NHR", getValue: (v) => v?.ah_features?.nhr ?? "-" },
+    { label: "F0", getValue: (v) => v?.ah_features?.f0 ?? "-" },
+    { label: "Max F0", getValue: (v) => v?.ah_features?.max_f0 ?? "-" },
+    { label: "Min F0", getValue: (v) => v?.ah_features?.min_f0 ?? "-" },
+    { label: "CPP", getValue: (v) => v?.sentence_features?.cpp ?? "-" },
+    { label: "CSID", getValue: (v) => v?.sentence_features?.csid ?? "-" },
   ];
 
   return (

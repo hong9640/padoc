@@ -10,13 +10,7 @@ import LogoutButton from '@/components/atoms/logout';
 import SubmitButton from '@/components/atoms/submitButton';
 import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
 import DoctorSidebar from '@/components/molecules/doctorSidebar';
-
-// 간소화된 환자 프로필 타입
-interface PatientProfile {
-  account_id: number;
-  full_name: string;
-}
-
+import RadarChart from '@/components/atoms/radarChart';
 import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
 
 // 간소화된 환자 프로필 타입
@@ -113,7 +107,10 @@ export default function DoctorDashboardPage() {
               {error && <p style={{ color: 'red' }}>{error}</p>}
               {!loading && !error && (
                 voiceData.length > 0
-                  ? <PatientVoiceTrainingTable data={voiceData} />
+                  ? <div>
+                    <PatientVoiceTrainingTable data={voiceData} />
+                    <RadarChart data1={voiceData[0]} data2={voiceData[1]} />
+                    </div>
                   : <p>훈련 정보가 없습니다.</p>
               )}
             </>

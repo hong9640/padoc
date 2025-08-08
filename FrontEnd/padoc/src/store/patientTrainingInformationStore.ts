@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 
 // 음성 훈련 데이터 타입
-interface VoiceData {
+export interface VoiceData {
   voice_id: number;
   patient_id: number;
   related_voice_info_id: number | null;
@@ -28,7 +28,7 @@ interface VoiceData {
     f0: number;
     max_f0: number;
     min_f0: number;
-  };
+  } | null;
   sentence_features: {
     cpp: number;
     csid: number;
@@ -39,7 +39,7 @@ interface VoiceData {
         frequency: number;
       };
     };
-  };
+  } | null;
   created_at: string;
 }
 
@@ -66,7 +66,8 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
     }
 
     const today = new Date();
-    const endDate = today.toISOString().slice(0, 10);
+    const tomorrow = new Date(today.getTime() + 1 * 24 * 60 * 60 * 1000);
+    const endDate = tomorrow.toISOString().slice(0, 10);
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
     const startDate = weekAgo.toISOString().slice(0, 10);
     const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
@@ -108,4 +109,3 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
 }));
 
 export default usePatientTrainingStore;
-""

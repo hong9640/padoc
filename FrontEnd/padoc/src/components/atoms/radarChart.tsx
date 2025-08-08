@@ -12,46 +12,10 @@ import {
 import { Radar } from 'react-chartjs-2';
 import React, { use } from 'react';
 import { useTestStore } from '@/store/testStore';
+import { VoiceData } from '@/store/patientTrainingInformationStore';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
-interface VoiceData {
-  jitter: {
-    local: number;
-    rap: number;
-    ppq5: number;
-    ddp: number;
-  },
-  shimmer: {
-    local: number;
-    apq3: number;
-    apq5: number;
-    apq11: number;
-    dda: number;
-  },
-  hnr: number;
-  nhr: number;
-  f0: number;
-  max_f0: number;
-  min_f0: number;
-  voice_id?: number;
-  patient_id?: number;
-  related_voice_info_id?: number | null;
-  file_path?: string;
-  recording_type?: string;
-  sentence_features?: {
-    cpp: number;
-    csid: number;
-    sampling_data?: {
-      sampling_rate: number;
-      data_points?: {
-        energe: number;
-        frequency: number;
-      };
-    };
-  };
-  created_at?: string;
-}
 
 interface RadarChartProps {
   data1: VoiceData;
@@ -69,31 +33,31 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     Math.max(0, Math.min(1, 0.5 + (value - center) / (2 * range)));
 
   const normalizeVoiceData = (data: VoiceData) => [
-    normalizeWithCenter(data.jitter.local, normalRange.jitter.local, 0.005),
-    normalizeWithCenter(data.shimmer.local, normalRange.shimmer.local, 0.05),
-    normalizeWithCenter(data.nhr, normalRange.nhr, 0.01),
-    normalizeWithCenter(data.f0, normalRange.f0, 100),
-    normalizeWithCenter(data.max_f0, normalRange.max_f0, 100),
-    normalizeWithCenter(data.min_f0, normalRange.min_f0, 70),
+    normalizeWithCenter(data.ah_features?.jitter.local ?? 0, normalRange.jitter.local, 0.005),
+    normalizeWithCenter(data.ah_features?.shimmer.local ?? 0, normalRange.shimmer.local, 0.05),
+    normalizeWithCenter(data.ah_features?.nhr ?? 0, normalRange.nhr, 0.01),
+    normalizeWithCenter(data.ah_features?.f0 ?? 0, normalRange.f0, 100),
+    normalizeWithCenter(data.ah_features?.max_f0 ?? 0, normalRange.max_f0, 100),
+    normalizeWithCenter(data.ah_features?.min_f0 ?? 0, normalRange.min_f0, 70),
   ];
 
   const originalValues1 = [
-    data1.jitter.local,
-    data1.shimmer.local,
-    data1.nhr,
-    data1.f0,
-    data1.max_f0,
-    data1.min_f0,
+    data1.ah_features?.jitter.local,
+    data1.ah_features?.shimmer.local,
+    data1.ah_features?.nhr,
+    data1.ah_features?.f0,
+    data1.ah_features?.max_f0,
+    data1.ah_features?.min_f0,
   ];
 
   const originalValues2 = data2
     ? [
-      data2.jitter.local,
-      data2.shimmer.local,
-      data2.nhr,
-      data2.f0,
-      data2.max_f0,
-      data2.min_f0,
+      data2.ah_features?.jitter.local,
+      data2.ah_features?.shimmer.local,
+      data2.ah_features?.nhr,
+      data2.ah_features?.f0,
+      data2.ah_features?.max_f0,
+      data2.ah_features?.min_f0,
     ]
     : [];
 
@@ -104,8 +68,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     datasets.push({
       label: '정상 범위',
       data: normalizeVoiceData({
-        ...normalRange,
-      }),
+        ah_features: normalRange,
+      } as VoiceData),
       backgroundColor: 'rgba(144, 238, 144, 0.6)', // 연두색
       borderColor: 'rgba(144, 238, 144, 1)',
       borderWidth: 0,
