@@ -13,6 +13,7 @@ def extract_features(file_path):
     try:
         snd = parselmouth.Sound(file_path)
         point_process = parselmouth.praat.call(snd, "To PointProcess (periodic, cc)", 75, 500)
+        pitch = parselmouth.praat.call(snd, "To Pitch...", 0.0, 75, 500)
 
         jitter_local = parselmouth.praat.call(point_process, "Get jitter (local)", 0, 0, 0.0001, 0.02, 1.3)
         jitter_rap = parselmouth.praat.call(point_process, "Get jitter (rap)", 0, 0, 0.0001, 0.02, 1.3)
@@ -28,6 +29,9 @@ def extract_features(file_path):
         harmonicity = parselmouth.praat.call(snd, "To Harmonicity (cc)", 0.01, 75, 0.1, 1.0)
         hnr = parselmouth.praat.call(harmonicity, "Get value at time", (harmonicity.xmin + harmonicity.xmax) / 2, "Linear")
         nhr = 10 ** (-hnr / 10) if hnr and hnr > 0 else 0
+        f0 = parselmouth.praat.call(pitch, "Get mean", 0, 0, "Hertz")
+        max_f0 = parselmouth.praat.call(pitch, "Get maximum", 0, 0, "Hertz", "Parabolic")
+        min_f0 = parselmouth.praat.call(pitch, "Get minimum", 0, 0, "Hertz", "Parabolic")
 
         return {
             "jitter_local": jitter_local,
@@ -40,7 +44,10 @@ def extract_features(file_path):
             "shimmer_apq11": shimmer_apq11,
             "shimmer_dda": shimmer_dda,
             "hnr": hnr,
-            "nhr": nhr
+            "nhr": nhr,
+            "f0": f0,
+            "max_f0": max_f0,
+            "min_f0": min_f0,
         }
     except:
         return [None] * 11
