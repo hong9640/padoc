@@ -6,6 +6,7 @@ import Container from "@/components/atoms/container"
 import Text from "@/components/atoms/text"
 import MoveButton from "@/components/atoms/moveButton"
 import RadarChart from "@/components/atoms/radarChart";
+import { VoiceData } from "@/store/patientTrainingInformationStore";
 
 export default function ResultPage() {
   const answers = useTestStore((state) => state.answers);
@@ -35,6 +36,17 @@ export default function ResultPage() {
     resultMent = "분석이 정상적으로 이루어지지 않았습니다.";
   }
 
+  const chartData: VoiceData = {
+    ah_features: voice_ah,
+    sentence_features: null,
+    voice_id: 0,
+    patient_id: 0,
+    related_voice_info_id: null,
+    file_path: "",
+    recording_type: "",
+    created_at: "",
+  };
+
   return (
     <div>
       분석 결과
@@ -47,7 +59,7 @@ export default function ResultPage() {
           <Container backgroundColor="ivory" borderRadius="30px" width="30%" padding="20px">
             <Text> 1차 음성 테스트 결과 </Text>
             <Container backgroundColor="#113172" borderRadius="20px"><Text color="white">
-              <RadarChart data1={voice_ah} />
+              <RadarChart data1={chartData} />
               초과 갯수 : {exceedNormalCount}
               </Text></Container>
           </Container>
