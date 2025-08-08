@@ -17,11 +17,11 @@ project_root = Path(__file__).resolve().parent.parent
 sys.path.append(str(project_root))
 
 # --- 모델 임포트 ---
-from BackEnd.app.models.accounts import Account
-from BackEnd.app.models.voice_records import VoiceRecord
-from BackEnd.app.models.ah_features import AhFeatures
-from BackEnd.app.models.sentence_features import SentenceFeatures
-from BackEnd.app.models.enums import RecordingTypeEnum, UserRoleEnum
+from app.models.accounts import Account
+from app.models.voice_records import VoiceRecord
+from app.models.ah_features import AhFeatures
+from app.models.sentence_features import SentenceFeatures
+from app.models.enums import RecordingTypeEnum, UserRoleEnum
 
 # --- 현실적인 Praat 지표 값 생성을 위한 범위 ---
 JITTER_RANGE = (0.001, 0.009)
@@ -76,9 +76,8 @@ def create_dummy_a_feature() -> AhFeatures:
 def create_dummy_sentence_feature() -> SentenceFeatures:
     """문장 소리 특징(SentenceFeatures)에 대한 더미 데이터를 생성합니다."""
     sampling_data = {
-        "pitch_contour": [random.uniform(100, 200) for _ in range(10)],
-        "intensity_values": [random.uniform(50, 75) for _ in range(10)],
-        "energy_distribution": {"low_freq": random.random(), "mid_freq": random.random(), "high_freq": random.random()}
+        "data_points":[{"energy": random.uniform(0, 200),"frequency": random.uniform(0, 6000)}for _ in range(200)],
+        "sampling_rate": [random.uniform(0, 6000) for _ in range(10)],
     }
     return SentenceFeatures(
         cpp=random.uniform(*CPP_RANGE),
