@@ -96,7 +96,10 @@ async def get_patient_details_for_doctor(
     wrapped_patient_voices = []
     for voice in patient_voices:
         voice_info = VoiceInformation(
-            **voice.model_dump(),
+            **voice.model_dump(exclude={"id", "related_voice_record_id", "type" ,"ah_features", "sentence_features", }),
+            voice_id=voice.id,
+            related_voice_info_id=voice.related_voice_record_id,
+            recording_type=voice.type,
             ah_features= nest_ah_features(voice.ah_features) if voice.ah_features else None,
             sentence_features=voice.sentence_features.model_dump() if voice.sentence_features else None,
         )

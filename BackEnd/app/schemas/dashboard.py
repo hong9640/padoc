@@ -1,18 +1,18 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 from app.models.enums import RecordingTypeEnum, AdvTrainingProgressEnum
 from app.schemas.features import AhFeatures, SentenceFeatures
 
 
 class VoiceInformation(BaseModel):
     """음성 분석 정보 통합 스키마"""
-    voice_id: int = Field(alias='id')
+    voice_id: int
     patient_id: int
-    related_voice_info_id: Optional[int] = Field(alias='related_voice_record_id')
+    related_voice_info_id: Optional[int]
     file_path: str
-    recording_type: RecordingTypeEnum = Field(alias='type')
+    recording_type: RecordingTypeEnum
     ah_features: Optional[AhFeatures] = None
     sentence_features: Optional[SentenceFeatures] = None
     created_at: datetime
