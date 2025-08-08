@@ -5,8 +5,8 @@ from .doctor_notes import DoctorNote, DoctorNoteCreate, DoctorNoteUpdate, Doctor
 from .doctor_patient_view_settings import DoctorPatientViewSetting, DoctorPatientViewSettingCreate, DoctorPatientViewSettingRead, DoctorPatientViewSettingUpdate
 from .patient_doctor_access import PatientDoctorAccess, PatientDoctorAccessCreate, PatientDoctorAccessRead, PatientDoctorAccessUpdate
 from .voice_records import VoiceRecord, VoiceRecordCreate, VoiceRecordRead, VoiceRecordUpdate
-from .ah_features import AFeatureCreate, AFeatureRead, AFeatureUpdate, AFeature
-from .sentence_features import SentenceFeature, SentenceFeatureCreate, SentenceFeatureRead, SentenceFeatureUpdate
+from .ah_features import AhFeaturesCreate, AhFeaturesRead, AhFeaturesUpdate, AhFeatures
+from .sentence_features import SentenceFeatures, SentenceFeaturesCreate, SentenceFeaturesRead, SentenceFeaturesUpdate
 from .advanced_training_informations import AdvancedTrainingInformation, AdvancedTrainingInformationCreate, AdvancedTrainingInformationRead, AdvancedTrainingInformationUpdate
 from .accounts import AccountCreate, AccountRead, AccountUpdate, Account 
 
@@ -57,14 +57,14 @@ VoiceRecordRead.model_rebuild()
 VoiceRecordCreate.model_rebuild()
 VoiceRecordUpdate.model_rebuild()
 
-AFeatureCreate.model_rebuild()
-AFeatureRead.model_rebuild()
-AFeatureUpdate.model_rebuild()
-AFeature.model_rebuild()
+AhFeaturesCreate.model_rebuild()
+AhFeaturesRead.model_rebuild()
+AhFeaturesUpdate.model_rebuild()
+AhFeatures.model_rebuild()
 
-SentenceFeature.model_rebuild()
-SentenceFeatureRead.model_rebuild()
-SentenceFeatureCreate.model_rebuild()
-SentenceFeatureUpdate.model_rebuild()
+SentenceFeatures.model_rebuild()
+SentenceFeaturesRead.model_rebuild()
+SentenceFeaturesCreate.model_rebuild()
+SentenceFeaturesUpdate.model_rebuild()
 
 print("--- All separated model files initialized and rebuilt successfully. ---")

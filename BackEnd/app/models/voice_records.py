@@ -10,8 +10,8 @@ from .enums import RecordingTypeEnum, FileStatusEnum
 # --- 순환 참조 방지를 위한 타입 체킹 ---
 if TYPE_CHECKING:
     from .patients import Patient
-    from .ah_features import AFeature, AFeatureRead
-    from .sentence_features import SentenceFeature, SentenceFeatureRead
+    from .ah_features import AhFeatures, AhFeaturesRead
+    from .sentence_features import SentenceFeatures, SentenceFeaturesRead
 
 
 # =================================================================
@@ -39,10 +39,10 @@ class VoiceRecord(VoiceRecordBase, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True)
     patient: Mapped["Patient"] = Relationship(back_populates="voice_records")
-    ah_features: Mapped[Optional["AFeature"]] = Relationship(
+    ah_features: Mapped[Optional["AhFeatures"]] = Relationship(
         back_populates="record", sa_relationship_kwargs={"cascade": "all, delete-orphan", "uselist": False}
     )
-    sentence_features: Mapped[Optional["SentenceFeature"]] = Relationship(
+    sentence_features: Mapped[Optional["SentenceFeatures"]] = Relationship(
         back_populates="record", sa_relationship_kwargs={"cascade": "all, delete-orphan", "uselist": False}
     )
 

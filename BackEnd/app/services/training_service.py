@@ -5,7 +5,7 @@ from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any
 from app import storage
-from app.models import Account, AFeature, SentenceFeature
+from app.models import Account, AhFeatures, SentenceFeatures
 from app.models.enums import FileStatusEnum, RecordingTypeEnum
 from app.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
@@ -16,8 +16,8 @@ from app.schemas.training import (
     UploadStatusResponse
 )
 from app.schemas.screening import (
-    AhScreeningResult as AFeaturesResponse,
-    SentenceScreeningResult as SentenceFeaturesResponse,
+    AhScreeningResult as AhFeaturesResponse,
+    SentenceScreeningResult as SentenceFeaturessResponse,
 )
 from app.extern.praat_service import analyze_ah_sound
 from app.extern.parkinson_model_service import analyze_sentence
@@ -205,13 +205,13 @@ async def process_advanced_training(
         if record.type == RecordingTypeEnum.voice_ah:
             ai_model_result = await analyze_ah_sound(voice_data)
             db_features_data = _flatten_ah_features_dict(ai_model_result)
-            new_features = AFeature(record_id=record.id, **db_features_data)
-            response_result = AFeaturesResponse(**ai_model_result)
+            new_features = AhFeatures(record_id=record.id, **db_features_data)
+            response_result = AhFeaturesResponse(**ai_model_result)
 
         elif record.type == RecordingTypeEnum.voice_sentence:
             ai_model_result = await analyze_sentence(voice_data)
-            new_features = SentenceFeature(record_id=record.id, **ai_model_result)
-            response_result = SentenceFeaturesResponse(**ai_model_result)
+            new_features = SentenceFeatures(record_id=record.id, **ai_model_result)
+            response_result = SentenceFeaturessResponse(**ai_model_result)
         else:
             raise BackEndInternalError("알 수 없는 녹음 타입입니다.")
 

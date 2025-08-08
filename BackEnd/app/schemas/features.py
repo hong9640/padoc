@@ -6,9 +6,35 @@ from typing import Optional, Dict, Any
 # JitterMetrics, ShimmerMetrics, SampledDataPoint, VoiceSamplingData 클래스는
 # 실제 데이터 구조와 맞지 않으므로 모두 삭제합니다.
 
-class AhFeature(BaseModel):
+class JitterMetrics(BaseModel):
+    local: float
+    rap: float
+    ppq5: float
+    ddp: float
+
+class ShimmerMetrics(BaseModel):
+    local: float
+    apq3: float
+    apq5: float
+    apq11: float
+    dda: float
+
+class AhFeatures(BaseModel):
+    """'아' 발음 음향 분석 데이터"""
+    jitter: JitterMetrics
+    shimmer: ShimmerMetrics
+    hnr: float
+    nhr: float
+    f0: float
+    max_f0: float
+    min_f0: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class FlatAhFeatures(BaseModel):
     """'아' 발음 음향 분석 데이터 (DB 모델과 동일한 평평한 구조)"""
-    # DB 모델(models/ah_features.py의 AFeatureBase)에 있는 모든 필드를 그대로 가져옵니다.
+    # DB 모델(models/ah_features.py의 AhFeaturesBase)에 있는 모든 필드를 그대로 가져옵니다.
     jitter_local: Optional[float] = None
     jitter_rap: Optional[float] = None
     jitter_ppq5: Optional[float] = None
@@ -26,9 +52,9 @@ class AhFeature(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-class SentenceFeature(BaseModel):
+class SentenceFeatures(BaseModel):
     """문장 발음 분석 데이터 (DB 모델과 동일한 구조)"""
-    # DB 모델(models/sentence_features.py의 SentenceFeatureBase)에 있는 필드를 그대로 가져옵니다.
+    # DB 모델(models/sentence_features.py의 SentenceFeaturesBase)에 있는 필드를 그대로 가져옵니다.
     cpp: Optional[float] = None
     csid: Optional[float] = None
     # sampling_data는 별도 모델이 아닌, 단순 딕셔너리로 받습니다.

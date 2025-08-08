@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 from app.models.enums import RecordingTypeEnum, AdvTrainingProgressEnum
-from app.schemas.features import AhFeature, SentenceFeature
+from app.schemas.features import AhFeatures, SentenceFeatures
 
 
 class VoiceInformation(BaseModel):
@@ -13,8 +13,8 @@ class VoiceInformation(BaseModel):
     related_voice_info_id: Optional[int] = Field(alias='related_voice_record_id')
     file_path: str
     recording_type: RecordingTypeEnum = Field(alias='type')
-    ah_features: Optional[AhFeature] = None
-    sentence_features: Optional[SentenceFeature] = None
+    ah_features: Optional[AhFeatures] = None
+    sentence_features: Optional[SentenceFeatures] = None
     created_at: datetime
     
     model_config = ConfigDict(from_attributes=True)

@@ -19,8 +19,8 @@ sys.path.append(str(project_root))
 # --- 모델 임포트 ---
 from BackEnd.app.models.accounts import Account
 from BackEnd.app.models.voice_records import VoiceRecord
-from BackEnd.app.models.ah_features import AFeature
-from BackEnd.app.models.sentence_features import SentenceFeature
+from BackEnd.app.models.ah_features import AhFeatures
+from BackEnd.app.models.sentence_features import SentenceFeatures
 from BackEnd.app.models.enums import RecordingTypeEnum, UserRoleEnum
 
 # --- 현실적인 Praat 지표 값 생성을 위한 범위 ---
@@ -52,10 +52,10 @@ def get_db_url_and_ssl_config() -> tuple[str, dict | None]:
     return url, db_ssl_config
 
 
-def create_dummy_a_feature() -> AFeature:
-    """'아' 소리 특징(AFeature)에 대한 더미 데이터를 생성합니다."""
+def create_dummy_a_feature() -> AhFeatures:
+    """'아' 소리 특징(AhFeatures)에 대한 더미 데이터를 생성합니다."""
     min_f0 = random.uniform(F0_RANGE[0], F0_RANGE[1] - 20)
-    return AFeature(
+    return AhFeatures(
         jitter_local=random.uniform(*JITTER_RANGE),
         jitter_rap=random.uniform(*JITTER_RANGE),
         jitter_ppq5=random.uniform(*JITTER_RANGE),
@@ -73,14 +73,14 @@ def create_dummy_a_feature() -> AFeature:
     )
 
 
-def create_dummy_sentence_feature() -> SentenceFeature:
-    """문장 소리 특징(SentenceFeature)에 대한 더미 데이터를 생성합니다."""
+def create_dummy_sentence_feature() -> SentenceFeatures:
+    """문장 소리 특징(SentenceFeatures)에 대한 더미 데이터를 생성합니다."""
     sampling_data = {
         "pitch_contour": [random.uniform(100, 200) for _ in range(10)],
         "intensity_values": [random.uniform(50, 75) for _ in range(10)],
         "energy_distribution": {"low_freq": random.random(), "mid_freq": random.random(), "high_freq": random.random()}
     }
-    return SentenceFeature(
+    return SentenceFeatures(
         cpp=random.uniform(*CPP_RANGE),
         csid=random.uniform(*CSID_RANGE),
         sampling_data=sampling_data
