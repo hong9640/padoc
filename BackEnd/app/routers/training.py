@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import boto3
 import botocore
 import os
-
+from app.schemas.base import SuccessResponse
 from sqlmodel import select
 from app import storage
 from app import db
@@ -12,10 +12,11 @@ from app.models.voice_records import VoiceRecord
 from app.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,
-    AdvancedTrainingRequest,
+    AdvTrainingInfromation,
     AdvancedTrainingResultResponse,
-    UploadStatusResponse,
+    UploadStatusResponse, 
     UploadStatusRequest,
+    TrainingBasicDownloadResponse,
 )
 from app.services import training_service
 from app.models import Account
@@ -116,24 +117,74 @@ async def get_upload_status(
 
 @router.post(
     "/advanced",
-    response_model=AdvancedTrainingResultResponse,
+    response_model=SuccessResponse,
     responses={
         409: {"model": ErrorResponse, "description": "ID가 중복될 경우"},
         500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
     },
 )
 async def submit_advanced_training_result(
-    payload: AdvancedTrainingRequest,
+    payload: AdvTrainingInfromation,
     current_user: dict = Depends(auth_service.get_current_active_session_info),
-    s3_client: boto3.client = Depends(storage.get_s3_client),
     session: AsyncSession = Depends(db.get_session),
 ):
     """
-    심화 훈련을 시작하고, AI 모델 처리 결과를 반환합니다.
+    심화 훈련을 시작하고, 게이밍 점수를 반환합니다.
     """
+    patient_id = current_user.get("account_id")
     return await training_service.process_advanced_training(
         db=session,
-        s3_client=s3_client,
-        record_id=payload.record_id,
-        current_user=current_user,
+        training_data=payload,
+        patient_id=patient_id,
     )
+
+@router.get(
+        "/basic/upload_status/{record_id}", 
+        response_model=UploadStatusResponse,
+        responses={
+        500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+        },
+        )
+async def get_upload_status(
+    record_id: int,
+    current_user: dict = Depends(auth_service.get_current_active_session_info),
+    session: AsyncSession = Depends(db.get_session)
+):
+    
+    return await training_service.process_check_status(
+        db=session,
+        record_id=record_id,
+        current_user=current_user
+    )
+
+@router.get(
+        "/basic/download/{record_id}", 
+        response_model=TrainingBasicDownloadResponse,
+        responses={
+            400: {"model": ErrorResponse, "description": "허용되지 않는 파일확장자"},
+            403: {"model": ErrorResponse, "description": "환자가 아닌 경우"},
+            500: {"model": ErrorResponse, "description": "서버 내부 오류로 인한 실패"},
+        },
+    )
+async def get_download_url(
+    record_id: int,
+    session_info: dict = Depends(auth_service.get_current_active_session_info),
+    s3_client: botocore.client.BaseClient = Depends(storage.get_s3_client),
+    db: AsyncSession = Depends(db.get_session),
+):
+    account_id = session_info["account_id"]
+    role = session_info["role"]
+
+    if role != UserRoleEnum.PATIENT:
+        raise PermissionDeniedError("환자가 아닙니다.")
+    
+    
+    download_url = await training_service.generate_download_url_for_patient(
+        db=db,
+        s3_client=s3_client,
+        record_id=record_id,
+        patient_id=account_id,
+    )
+
+    return TrainingBasicDownloadResponse(download_url=download_url)
+    

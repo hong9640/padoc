@@ -4,6 +4,7 @@ import uuid
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any
+from app.schemas.training import AdvTrainingInfromation
 from app import storage
 from app.models import Account, AhFeatures, SentenceFeatures
 from app.models.enums import FileStatusEnum, RecordingTypeEnum
@@ -23,6 +24,13 @@ from app.extern.praat_service import analyze_ah_sound
 from app.extern.parkinson_model_service import analyze_sentence
 import boto3
 from botocore.exceptions import ClientError
+from fastapi import HTTPException, status
+import botocore
+from app.schemas.base import SuccessResponse
+import os
+import uuid
+
+
 
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
 DEFAULT_EXPIRES_IN = 3600
@@ -149,7 +157,7 @@ async def update_voice_record_status(
     await db.refresh(record_to_update)
 
 
-    
+
 
 
 def _flatten_ah_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
@@ -179,57 +187,36 @@ def _flatten_ah_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
 
 
 async def process_advanced_training(
-    db: AsyncSession, s3_client: boto3.client, record_id: int, current_user: dict
-) -> AdvancedTrainingResultResponse:
-    """
-    record_id에 해당하는 파일을 S3에서 가져와 AI 모델로 처리하고, 결과를 DB에 저장한 후 반환합니다.
-    """
-    statement = select(VoiceRecord).where(VoiceRecord.id == record_id)
-    result = await db.execute(statement)
-    record = result.scalars().first()
-
-    if not record:
-        raise NotFoundError("해당 음성 기록을 찾을 수 없습니다.")
-
-    if record.patient_id != current_user.get("account_id"):
-        raise PermissionDeniedError("접근 권한이 없습니다.")
-
+    db: AsyncSession,
+    training_data: AdvTrainingInfromation,
+    patient_id: int,
+) -> SuccessResponse:
+    
     try:
-        buffer = io.BytesIO()
-        s3_client.download_fileobj(S3_BUCKET_NAME, record.file_path, buffer)
-        buffer.seek(0)
-        voice_data = buffer.read()
-
-        response_result = None
-
-        if record.type == RecordingTypeEnum.voice_ah:
-            ai_model_result = await analyze_ah_sound(voice_data)
-            db_features_data = _flatten_ah_features_dict(ai_model_result)
-            new_features = AhFeatures(record_id=record.id, **db_features_data)
-            response_result = AhFeaturesResponse(**ai_model_result)
-
-        elif record.type == RecordingTypeEnum.voice_sentence:
-            ai_model_result = await analyze_sentence(voice_data)
-            new_features = SentenceFeatures(record_id=record.id, **ai_model_result)
-            response_result = SentenceFeaturessResponse(**ai_model_result)
-        else:
-            raise BackEndInternalError("알 수 없는 녹음 타입입니다.")
-
-        db.add(new_features)
-        await db.commit()
-
-        return AdvancedTrainingResultResponse(
-            record_id=record.id, result=response_result
+        # 1. DB에 저장할 새로운 레코드 객체를 생성합니다.
+        new_training_record = AdvancedTrainingInformation(
+            avg_score=training_data.avg_score,
+            progress=training_data.progress,
+            patient_id=patient_id,
         )
 
-    except ClientError as e:
-        if e.response["Error"]["Code"] == "NoSuchKey":
-            raise NotFoundError("S3에서 파일을 찾을 수 없습니다.")
-        else:
-            raise BackEndInternalError(f"S3 파일 다운로드 실패: {e}")
+        # 생성된 객체를 DB 세션에 추가합니다.
+        db.add(new_training_record)
+
+        # 변경사항을 DB에 최종적으로 커밋(저장)합니다.
+        await db.commit()
+
+        # 성공 응답을 반환합니다.
+        return SuccessResponse()
+
     except Exception as e:
+        # DB 작업 중 에러가 발생하면 롤백하여 데이터 일관성을 유지합니다.
         await db.rollback()
-        raise BackEndInternalError(f"심화 훈련 처리 중 오류 발생: {e}")
+        # 실제 운영 환경에서는 로깅(logging)을 통해 에러를 기록하는 것이 좋습니다.
+        print(f"심화 훈련 결과 저장 실패: {e}")
+        # 적절한 에러를 발생시켜 라우터에서 처리하도록 합니다.
+        raise BackEndInternalError("데이터베이스 저장 중 오류가 발생했습니다.")
+
 
 async def process_check_status(
     db: AsyncSession, record_id: int, current_user: dict
@@ -248,4 +235,43 @@ async def process_check_status(
         raise NotFoundError("해당 음성 기록을 찾을 수 없습니다.")
     
     return UploadStatusResponse(status=record.status)
+
+async def generate_download_url_for_patient(
+    db: AsyncSession,
+    s3_client: botocore.client.BaseClient,
+    record_id: int,
+    patient_id: int,
+) -> str:
+    """
+    환자 본인의 음성 파일 다운로드 URL을 생성합니다.
+    """
+    # 1. record_id로 VoiceRecord 조회
+    statement = select(VoiceRecord).where(VoiceRecord.id == record_id)
+    result = await db.execute(statement)
+    record = result.scalars().first()
+
+    # 2. 레코드 존재 여부 및 소유권 확인
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"ID가 {record_id}인 레코드를 찾을 수 없습니다."
+        )
+
+    if record.patient_id != int(patient_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="자신의 데이터에만 접근할 수 있습니다."
+        )
+    
+    # 3. S3 키 생성
+    s3_key = record.file_path
+    
+
+    # 4. Presigned URL 생성
+    download_url = await create_download_presigned_url(
+        s3_client,
+        s3_key,
+    )
+
+    return download_url
 

@@ -20,8 +20,9 @@ class TrainingBasicUploadResponse(BaseModel):
     upload_url: str
 
 # 심화 훈련 요청
-class AdvancedTrainingRequest(BaseModel):
-    record_id: int = Field(..., example=1)
+class AdvTrainingInfromation(BaseModel):
+    avg_score: int
+    progress: enums.AdvTrainingProgressEnum = Field(..., example="level 3")
 
 # 심화 훈련 결과 응답
 class AdvancedTrainingResultResponse(BaseModel):
@@ -36,3 +37,7 @@ class UploadStatusResponse(BaseModel):
 
 class UploadStatusRequest(BaseModel):
     record_id: int = Field(..., alias='id', example=1)
+
+# S3에서 받아올 데이터 (다운로드 URL)
+class TrainingBasicDownloadResponse(BaseModel):
+    download_url: str
