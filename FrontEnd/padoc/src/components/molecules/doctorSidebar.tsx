@@ -76,7 +76,36 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
       const oldIndex = prev.findIndex(p => p.account_id === (active.id as number));
       const newIndex = prev.findIndex(p => p.account_id === (over.id as number));
       const newOrder = arrayMove(prev, oldIndex, newIndex);
-      console.log('변경된 환자 순서:', newOrder.map(p => p.full_name));
+      console.log('변경된 환자 순서:', newOrder.map(p => p.account_id));
+      
+      const updatePatientOrder = async () => {
+        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
+        const token = localStorage.getItem('access_token');
+        const patientOrder = newOrder.map(p => p.account_id);
+
+        try {
+          const response = await fetch(`${beApiUrl}/users/list-order`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ patient_order: patientOrder }),
+          });
+
+          if (!response.ok) {
+            throw new Error('환자 순서 변경에 실패했습니다.');
+          }
+
+          console.log('환자 순서가 성공적으로 업데이트되었습니다.');
+        } catch (error) {
+          console.error('환자 순서 변경 요청 실패:', error);
+          setPatients(prev);
+        }
+      };
+
+      updatePatientOrder();
+
       return newOrder;
     });
   };
