@@ -29,10 +29,18 @@ def extract_features(file_path):
         hnr = parselmouth.praat.call(harmonicity, "Get value at time", (harmonicity.xmin + harmonicity.xmax) / 2, "Linear")
         nhr = 10 ** (-hnr / 10) if hnr and hnr > 0 else 0
 
-        return [
-            jitter_local, jitter_rap, jitter_ppq5, jitter_ddp,
-            shimmer_local, shimmer_apq3, shimmer_apq5, shimmer_apq11, shimmer_dda,
-            hnr, nhr
-        ]
+        return {
+            "jitter_local": jitter_local,
+            "jitter_rap": jitter_rap,
+            "jitter_ppq5": jitter_ppq5,
+            "jitter_ddp": jitter_ddp,
+            "shimmer_local": shimmer_local,
+            "shimmer_apq3": shimmer_apq3,
+            "shimmer_apq5": shimmer_apq5,
+            "shimmer_apq11": shimmer_apq11,
+            "shimmer_dda": shimmer_dda,
+            "hnr": hnr,
+            "nhr": nhr
+        }
     except:
         return [None] * 11
