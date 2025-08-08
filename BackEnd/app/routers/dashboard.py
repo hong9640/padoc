@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import date, timedelta
@@ -7,6 +8,7 @@ from app.services import auth_service, dashboard_service
 from app.services.users_service import connection_service
 from app.schemas.dashboard import (
     AdvTrainingInformationList as PatientDashboardResponse,
+    VoiceInformation,
     VoiceInformationList as DoctorDashboardResponse,
 )
 from app.schemas.base import ErrorResponse
@@ -14,6 +16,7 @@ from app.models.patients import Patient
 from app.models.doctors import Doctor
 import app.exceptions as exc
 from app.models.enums import UserRoleEnum
+from app.services.features_service import nest_ah_features
 
 router = APIRouter(
     prefix="/dashboard",
@@ -31,8 +34,8 @@ router = APIRouter(
     },
 )
 async def get_patient_dashboard(
-    start_date: date = Query(default_factory=lambda: date.today() - timedelta(days=30), description="조회 시작일"),
-    end_date: date = Query(default_factory=date.today, description="조회 종료일"),
+    start_date: Optional[date] = Query(None, description="조회 시작일 (YYYY-MM-DD)"),
+    end_date: Optional[date] = Query(None, description="조회 종료일 (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_session),
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
@@ -43,8 +46,9 @@ async def get_patient_dashboard(
     if role != UserRoleEnum.PATIENT:
         raise exc.PermissionDeniedError(message="환자 또는 보호자만 접근할 수 있습니다.")
 
-    if start_date > end_date:
-        raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
+    if start_date and end_date:
+        if start_date > end_date:
+            raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
 
     training_history = await dashboard_service.get_patient_training_history(
         db, account_id, start_date, end_date
@@ -65,8 +69,8 @@ async def get_patient_dashboard(
 )
 async def get_patient_details_for_doctor(
     patient_id: int = Path(..., title="환자 ID"),
-    start_date: date = Query(default_factory=lambda: date.today() - timedelta(days=30), description="조회 시작일"),
-    end_date: date = Query(default_factory=date.today, description="조회 종료일"),
+    start_date: Optional[date] = Query(None, description="조회 시작일 (YYYY-MM-DD)"),
+    end_date: Optional[date] = Query(None, description="조회 종료일 (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_session),
     session_info: dict = Depends(auth_service.get_current_active_session_info),
 ):
@@ -78,8 +82,9 @@ async def get_patient_details_for_doctor(
     if role != UserRoleEnum.DOCTOR:
         raise exc.PermissionDeniedError(message="환자 또는 보호자만 접근할 수 있습니다.")
 
-    if start_date > end_date:
-        raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
+    if start_date and end_date:
+        if start_date > end_date:
+            raise exc.BadRequestError(message="조회 시작일은 종료일보다 늦을 수 없습니다.")
 
     is_connected = await connection_service.check_connection(db, doctor_id=account_id, patient_id=patient_id)
     if not is_connected:
@@ -89,4 +94,17 @@ async def get_patient_details_for_doctor(
         db, patient_id, start_date, end_date
     )
 
-    return DoctorDashboardResponse(voices=patient_voices)
+    wrapped_patient_voices = []
+    for voice in patient_voices:
+        voice_info = VoiceInformation(
+            **voice.model_dump(exclude={"id", "related_voice_record_id", "type" ,"ah_features", "sentence_features", }),
+            voice_id=voice.id,
+            related_voice_info_id=voice.related_voice_record_id,
+            recording_type=voice.type,
+            ah_features= nest_ah_features(voice.ah_features) if voice.ah_features else None,
+            sentence_features=voice.sentence_features.model_dump() if voice.sentence_features else None,
+        )
+        
+        wrapped_patient_voices.append(voice_info)
+
+    return DoctorDashboardResponse(voices=wrapped_patient_voices)

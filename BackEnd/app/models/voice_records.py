@@ -5,13 +5,13 @@ from datetime import datetime, timezone
 from sqlmodel import Field, Relationship, SQLModel
 from sqlalchemy.orm import Mapped
 from sqlalchemy import Column, Integer, ForeignKey
-from .enums import RecordingTypeEnum
+from .enums import RecordingTypeEnum, FileStatusEnum
 
 # --- 순환 참조 방지를 위한 타입 체킹 ---
 if TYPE_CHECKING:
     from .patients import Patient
-    from .a_features import AFeature, AFeatureRead
-    from .sentence_features import SentenceFeature, SentenceFeatureRead
+    from .ah_features import AhFeatures, AhFeaturesRead
+    from .sentence_features import SentenceFeatures, SentenceFeaturesRead
 
 
 # =================================================================
@@ -32,16 +32,17 @@ class VoiceRecordBase(SQLModel):
     
     file_path: str = Field(max_length=255)
     type: "RecordingTypeEnum" = Field(default=RecordingTypeEnum.none_)
+    status: "FileStatusEnum" = Field(default=FileStatusEnum.PENDING_UPLOAD)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class VoiceRecord(VoiceRecordBase, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True)
     patient: Mapped["Patient"] = Relationship(back_populates="voice_records")
-    a_features: Mapped[Optional["AFeature"]] = Relationship(
+    ah_features: Mapped[Optional["AhFeatures"]] = Relationship(
         back_populates="record", sa_relationship_kwargs={"cascade": "all, delete-orphan", "uselist": False}
     )
-    sentence_features: Mapped[Optional["SentenceFeature"]] = Relationship(
+    sentence_features: Mapped[Optional["SentenceFeatures"]] = Relationship(
         back_populates="record", sa_relationship_kwargs={"cascade": "all, delete-orphan", "uselist": False}
     )
 
@@ -70,6 +71,7 @@ class VoiceRecordCreate(SQLModel):
     patient_id: int
     file_path: str
     type: "RecordingTypeEnum"
+    status: "FileStatusEnum" = Field(default=FileStatusEnum.PENDING_UPLOAD)
     related_voice_record_id: Optional[int] = None
 
 class VoiceRecordRead(VoiceRecordBase):

@@ -1,4 +1,4 @@
-# app/models/a_features.py
+# app/models/ah_features.py
 
 from typing import Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
@@ -10,8 +10,8 @@ if TYPE_CHECKING:
 # 2. A-Features (음향 특성 - 자식 테이블)
 # =================================================================
 
-class AFeatureBase(SQLModel):
-    """AFeatures의 공통 필드"""
+class AhFeaturesBase(SQLModel):
+    """AhFeaturess의 공통 필드"""
     jitter_local: Optional[float] = None
     jitter_rap: Optional[float] = None
     jitter_ppq5: Optional[float] = None
@@ -27,21 +27,21 @@ class AFeatureBase(SQLModel):
     max_f0: Optional[float] = None
     min_f0: Optional[float] = None
 
-class AFeature(AFeatureBase, table=True):
+class AhFeatures(AhFeaturesBase, table=True):
 
     record_id: int = Field(default=None, foreign_key="voicerecord.id", primary_key=True)
-    record: "VoiceRecord" = Relationship(back_populates="a_features")
+    record: "VoiceRecord" = Relationship(back_populates="ah_features")
 
-class AFeatureCreate(AFeatureBase):
-    """내부적으로 AFeatures를 생성할 때 사용하는 스키마"""
+class AhFeaturesCreate(AhFeaturesBase):
+    """내부적으로 AhFeaturess를 생성할 때 사용하는 스키마"""
     pass
 
-class AFeatureRead(AFeatureBase):
-    """API 응답으로 AFeatures 정보를 보낼 때 사용하는 스키마"""
+class AhFeaturesRead(AhFeaturesBase):
+    """API 응답으로 AhFeaturess 정보를 보낼 때 사용하는 스키마"""
     record_id: int
 
-class AFeatureUpdate(SQLModel):
-    """AFeatures를 업데이트할 때 사용하는 스키마"""
+class AhFeaturesUpdate(SQLModel):
+    """AhFeaturess를 업데이트할 때 사용하는 스키마"""
     jitter_local: Optional[float] = None
     jitter_rap: Optional[float] = None
     jitter_ppq5: Optional[float] = None

@@ -1,5 +1,10 @@
-from pydantic import BaseModel
-from typing import Optional, List
+# features.py
+
+from pydantic import BaseModel, ConfigDict
+from typing import Optional, Dict, Any
+
+# JitterMetrics, ShimmerMetrics, SampledDataPoint, VoiceSamplingData 클래스는
+# 실제 데이터 구조와 맞지 않으므로 모두 삭제합니다.
 
 class JitterMetrics(BaseModel):
     local: float
@@ -24,21 +29,39 @@ class AhFeatures(BaseModel):
     max_f0: float
     min_f0: float
 
-class SampledDataPoint(BaseModel):
-    energy: float
-    frequency: float
+    model_config = ConfigDict(from_attributes=True)
 
-class VoiceSamplingData(BaseModel):
-    sampling_rate: int
-    data_points: List[SampledDataPoint]
+
+class FlatAhFeatures(BaseModel):
+    """'아' 발음 음향 분석 데이터 (DB 모델과 동일한 평평한 구조)"""
+    # DB 모델(models/ah_features.py의 AhFeaturesBase)에 있는 모든 필드를 그대로 가져옵니다.
+    jitter_local: Optional[float] = None
+    jitter_rap: Optional[float] = None
+    jitter_ppq5: Optional[float] = None
+    jitter_ddp: Optional[float] = None
+    shimmer_local: Optional[float] = None
+    shimmer_apq3: Optional[float] = None
+    shimmer_apq5: Optional[float] = None
+    shimmer_apq11: Optional[float] = None
+    shimmer_dda: Optional[float] = None
+    hnr: Optional[float] = None
+    nhr: Optional[float] = None
+    f0: Optional[float] = None
+    max_f0: Optional[float] = None
+    min_f0: Optional[float] = None
+    
+    model_config = ConfigDict(from_attributes=True)
 
 class SentenceFeatures(BaseModel):
-    """문장 발음 분석 데이터"""
-    cpp: float
-    csid: float
-    sampling_data: Optional[VoiceSamplingData] = None
+    """문장 발음 분석 데이터 (DB 모델과 동일한 구조)"""
+    # DB 모델(models/sentence_features.py의 SentenceFeaturesBase)에 있는 필드를 그대로 가져옵니다.
+    cpp: Optional[float] = None
+    csid: Optional[float] = None
+    # sampling_data는 별도 모델이 아닌, 단순 딕셔너리로 받습니다.
+    sampling_data: Optional[Dict[str, Any]] = None
+    
+    model_config = ConfigDict(from_attributes=True)
 
 class ParkinsonPredictionResult(BaseModel):
     """파킨슨병 진단 결과"""
-    ai_score: float
-    
+    ai_score: int

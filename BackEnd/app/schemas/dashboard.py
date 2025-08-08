@@ -10,10 +10,10 @@ class VoiceInformation(BaseModel):
     """음성 분석 정보 통합 스키마"""
     voice_id: int
     patient_id: int
-    related_voice_info_id: Optional[int] = None
+    related_voice_info_id: Optional[int]
     file_path: str
     recording_type: RecordingTypeEnum
-    a_features: Optional[AhFeatures] = None
+    ah_features: Optional[AhFeatures] = None
     sentence_features: Optional[SentenceFeatures] = None
     created_at: datetime
     
@@ -22,6 +22,7 @@ class VoiceInformation(BaseModel):
 
 class VoiceInformationList(BaseModel):
     voices: List[VoiceInformation]
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ScreeningRequest(BaseModel):

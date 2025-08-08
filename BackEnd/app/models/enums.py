@@ -27,3 +27,12 @@ class AdvTrainingProgressEnum(str, enum.Enum):
     level2 = "level 2"
     level3 = "level 3"
     level4 = "level 4"
+
+class FileStatusEnum(str, enum.Enum):
+    """파일 업로드 및 처리 상태를 나타내는 Enum"""
+
+    PENDING_UPLOAD = "PENDING_UPLOAD"    # 업로드 URL 생성, 클라이언트가 S3에 업로드 중
+    UPLOAD_COMPLETED = "UPLOAD_COMPLETED"  # S3에 업로드 완료, 분석 대기 중
+    PROCESSING = "PROCESSING"           # 워커가 파일을 가져가 분석 중
+    COMPLETED = "COMPLETED"             # 분석 완료 및 결과 저장 성공
+    FAILED = "FAILED"                   # 업로드 또는 분석 과정에서 실패

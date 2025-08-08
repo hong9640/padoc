@@ -11,26 +11,26 @@ if TYPE_CHECKING:
 # 3. Sentence Features (문장 특성 - 자식 테이블)
 # =================================================================
 
-class SentenceFeatureBase(SQLModel):
-    """SentenceFeatures의 공통 필드"""
+class SentenceFeaturesBase(SQLModel):
+    """SentenceFeaturess의 공통 필드"""
     cpp: Optional[float] = None
     csid: Optional[float] = None
     sampling_data: Optional[Dict[str, Any]] = Field(default=None, sa_column=Column(JSON))
 
-class SentenceFeature(SentenceFeatureBase, table=True):
+class SentenceFeatures(SentenceFeaturesBase, table=True):
     record_id: int = Field(foreign_key="voicerecord.id", unique=True, primary_key=True)
     record: "VoiceRecord" = Relationship(back_populates="sentence_features")
 
-class SentenceFeatureCreate(SentenceFeatureBase):
-    """내부적으로 SentenceFeatures를 생성할 때 사용하는 스키마"""
+class SentenceFeaturesCreate(SentenceFeaturesBase):
+    """내부적으로 SentenceFeaturess를 생성할 때 사용하는 스키마"""
     pass
 
-class SentenceFeatureRead(SentenceFeatureBase):
-    """API 응답으로 SentenceFeatures 정보를 보낼 때 사용하는 스키마"""
+class SentenceFeaturesRead(SentenceFeaturesBase):
+    """API 응답으로 SentenceFeaturess 정보를 보낼 때 사용하는 스키마"""
     record_id: int
 
-class SentenceFeatureUpdate(SQLModel):
-    """SentenceFeatures를 업데이트할 때 사용하는 스키마"""
+class SentenceFeaturesUpdate(SQLModel):
+    """SentenceFeaturess를 업데이트할 때 사용하는 스키마"""
     cpp: Optional[float] = None
     csid: Optional[float] = None
     sampling_data: Optional[Dict[str, Any]] = None

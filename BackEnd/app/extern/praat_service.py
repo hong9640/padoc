@@ -11,7 +11,7 @@ async def analyze_ah_sound(voice_data: bytes) -> AhFeatures:
         raise ValueError("'a' 소리 데이터가 없습니다.")
 
     # TODO: 더미 데이터 반환이므로 이후 수정 필요
-    # Praat 분석 결과 더미 데이터 (AFeaturesResponse 스키마에 맞춤)
+    # Praat 분석 결과 더미 데이터 (AhFeaturesResponse 스키마에 맞춤)
     return AhFeatures(
         **{
             "jitter": {"local": 0.003, "rap": 0.0015, "ppq5": 0.0018, "ddp": 0.0045},
@@ -36,7 +36,7 @@ async def analyze_sentence(voice_data: bytes) -> SentenceFeatures:
         raise ValueError("문장 소리 데이터가 없습니다.")
 
     # TODO: 더미 데이터 반환이므로 이후 수정 필요
-    # 파킨슨병 진단 모델 결과 더미 데이터 (SentenceFeaturesResponse 스키마에 맞춤)
+    # 파킨슨병 진단 모델 결과 더미 데이터 (SentenceFeaturessResponse 스키마에 맞춤)
     return SentenceFeatures(
         {
             "cpp": 12.34,

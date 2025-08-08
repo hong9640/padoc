@@ -21,7 +21,7 @@ async def test_schedule_management_flow(client: AsyncClient, patient_auth_header
     schedule_to_add = {"date": "2025-10-24"}
     add_res = await client.post("/users/schedules", json=schedule_to_add, headers=patient_auth_headers)
     assert add_res.status_code == 200
-    assert add_res.json()["message"] == "스케줄이 성공적으로 생성되었습니다."
+    assert "schedule_id" in add_res.json() # 응답에 스케줄 아이디가 들어있는 지 확인
 
     # 3. 스케줄 목록 조회하여 추가되었는지 확인
     get_res = await client.get("/users/schedules", headers=patient_auth_headers)

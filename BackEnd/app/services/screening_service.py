@@ -49,8 +49,8 @@ async def process_voice_for_screening(
         voice_type: 음성 녹음의 종류. 'voice_ah' 또는 'voice_sentence' 중 하나입니다.
 
     Returns:
-        voice_type에 따라 'a' 발음 분석 결과(AFeaturesResponse) 또는
-        문장 발음 분석 결과(SentenceFeaturesResponse)를 반환합니다.
+        voice_type에 따라 'a' 발음 분석 결과(AhFeaturesResponse) 또는
+        문장 발음 분석 결과(SentenceFeaturessResponse)를 반환합니다.
 
     Raises:
         BadRequestError: 음성 파일이 비어 있거나 처리할 수 없는 경우 발생합니다.

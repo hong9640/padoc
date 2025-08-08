@@ -32,12 +32,31 @@ async def get_patient_training_history(
     statement = (
         select(AdvancedTrainingInformation)
         .where(AdvancedTrainingInformation.patient_id == patient_id)
-        .where(AdvancedTrainingInformation.created_at.between(start_date, end_date))
         .order_by(AdvancedTrainingInformation.created_at.desc())
     )
+    if start_date and end_date:
+        statement = statement.where(AdvancedTrainingInformation.created_at.between(start_date, end_date))
 
-    result = await db.execute(statement)
-    return list(result.scalars().all())
+    # 1. DB에서 원본 데이터 조회
+    training_history_from_db = (await db.execute(statement)).scalars().all()
+
+    # 2. API 스키마 형식에 맞게 데이터를 가공할 빈 리스트 생성
+    processed_history = []
+
+    # 3. DB에서 가져온 각 레코드를 순회하며 가공
+    for record in training_history_from_db:
+        # a. 먼저 DB 모델을 딕셔너리로 변환합니다.
+        record_dict = record.model_dump()
+
+        # b. API 스키마에 맞게 'date' 키를 추가하고, 'created_at'의 날짜 부분을 할당합니다.
+        record_dict["date"] = record.created_at.date()
+
+        # c. API 스키마에 없는 'created_at' 키는 제거합니다.
+        del record_dict["created_at"]
+
+        # d. 가공된 딕셔너리를 리스트에 추가합니다.
+        processed_history.append(record_dict)
+    return processed_history
 
 
 async def get_patient_voice_records(
@@ -61,13 +80,15 @@ async def get_patient_voice_records(
     statement = (
         select(VoiceRecord)
         .options(
-            selectinload(VoiceRecord.a_features),
+            selectinload(VoiceRecord.ah_features),
             selectinload(VoiceRecord.sentence_features),
         )
         .where(VoiceRecord.patient_id == patient_id)
-        .where(VoiceRecord.created_at.between(start_date, end_date))
         .order_by(VoiceRecord.created_at.desc())
     )
+
+    if start_date and end_date:
+        statement = statement.where(VoiceRecord.created_at.between(start_date, end_date))
 
     result = await db.execute(statement)
     return list(result.scalars().all())

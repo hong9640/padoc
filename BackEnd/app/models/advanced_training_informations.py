@@ -31,7 +31,6 @@ class AdvancedTrainingInformation(AdvancedTrainingInformationBase, table=True):
         sa_column=Column(
             Integer,
             ForeignKey("patient.account_id", ondelete="CASCADE"),
-            unique=True,
             nullable=False
         )
     )

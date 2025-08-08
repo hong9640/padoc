@@ -302,20 +302,6 @@
           "account_id"
         ]
       },
-      "DoctorList": {
-        "type": "array",
-        "description": "의사 프로필 정보 목록",
-        "items": {
-          "$ref": "#/components/schemas/DoctorWithAccountId"
-        }
-      },
-      "PatientList": {
-        "type": "array",
-        "description": "환자 프로필 정보 목록",
-        "items": {
-          "$ref": "#/components/schemas/PatientWithAccountId"
-        }
-      },
       "LoginRequest": {
         "type": "object",
         "description": "로그인 요청 데이터",
@@ -395,10 +381,16 @@
         }
       },
       "AdvTrainingInformationList": {
-        "type": "array",
+        "type": "object",
         "description": "심화 훈련 결과 목록",
-        "items": {
-          "$ref": "#/components/schemas/AdvTrainingInformation"
+        "properties": {
+          "trainings": {
+            "type": "array",
+            "description": "심화 훈련 결과 목록",
+            "items": {
+              "$ref": "#/components/schemas/AdvTrainingInformation"
+            }
+          }
         }
       },
       "VoiceInformation": {
@@ -437,7 +429,7 @@
             ],
             "example": "voice_ah"
           },
-          "a_features": {
+          "ah_features": {
             "nullable": true,
             "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_ah'일 때 사용됩니다.",
             "$ref": "#/components/schemas/VoiceAhFeatures"
@@ -445,7 +437,7 @@
           "sentence_features": {
             "nullable": true,
             "description": "문장 발음에 대한 분석 데이터입니다. 음성 종류(recording_type)가 'voice_sentence'일 때 사용됩니다.",
-            "$ref": "#/components/schemas/VoiceSentenceFeatures"
+            "$ref": "#/components/schemas/VoiceSentenceFeaturess"
           },
           "created_at": {
             "type": "string",
@@ -493,7 +485,7 @@
           }
         }
       },
-      "VoiceSentenceFeatures": {
+      "VoiceSentenceFeaturess": {
         "type": "object",
         "description": "문장 발음에 대한 분석 데이터 지표",
         "properties": {
@@ -679,7 +671,7 @@
         "type": "object",
         "description": "문장 음성 데이터를 기반으로 진단한 결과",
         "properties": {
-          "ai_score":{
+          "ai_score": {
             "type": "integer",
             "description": "ai가 추론한 질환이 있을 가능성(%)",
             "example": 20
@@ -709,17 +701,34 @@
           "recording_type"
         ]
       },
-      "BasicTrainingRequest": {
+      "BasicTrainingUploadRequest": {
         "type": "object",
+        "description": "훈련 음성 파일 제출 요청 시 받는 데이터",
         "properties": {
-          "file": {
+          "file_name": {
             "type": "string",
-            "format": "binary",
-            "description": "훈련 음성 파일 (wav, mp3 등)"
+            "description": "S3에 업로드할 파일의 원본 이름, 업로드 시에 파일 이름은 적절하게 바뀌어서 업로드됩니다.",
+            "example": "training_voice_20250804.wav"
+          },
+          "type": {
+            "type": "string",
+            "description": "음성 녹음의 종류",
+            "enum": [
+              "voice_ah",
+              "voice_sentence"
+            ],
+            "example": "voice_ah"
+          },
+          "related_voice_record_id": {
+            "type": "integer",
+            "description": "연관된 다른 음성 기록의 ID (예: 기초 훈련 전/후 데이터 연결)",
+            "nullable": true,
+            "example": 1
           }
         },
         "required": [
-          "file"
+          "file_name",
+          "type"
         ]
       },
       "ConnectionRequestPayload": {
@@ -783,10 +792,16 @@
         }
       },
       "VoiceInformationList": {
-        "type": "array",
+        "type": "object",
         "description": "음성 분석 정보 목록",
-        "items": {
-          "$ref": "#/components/schemas/VoiceInformation"
+        "properties": {
+          "voices": {
+            "type": "array",
+            "description": "음성 분석 정보 목록",
+            "items": {
+              "$ref": "#/components/schemas/VoiceInformation"
+            }
+          }
         }
       },
       "UpdateConnectionStatus": {
@@ -893,6 +908,67 @@
           }
         },
         "description": "연결 목록"
+      },
+      "UserSearchResult": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "integer",
+            "description": "사용자 계정 ID"
+          },
+          "full_name": {
+            "type": "string",
+            "description": "사용자 전체 이름"
+          },
+          "login_id": {
+            "type": "string",
+            "description": "사용자 로그인 id"
+          }
+        }
+      },
+      "UserSearchResultList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/UserSearchResult"
+        },
+        "description": "유저 검색 결과 리스트"
+      },
+      "TrainingBasicUploadResponse": {
+        "type": "object",
+        "description": "파일 업로드를 위한 Presigned URL과 생성된 레코드 ID를 포함하는 응답",
+        "properties": {
+          "record_id": {
+            "type": "integer",
+            "description": "데이터베이스에 생성된 음성 기록의 고유 ID",
+            "example": 123
+          },
+          "upload_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "클라이언트가 파일을 직접 업로드할 S3 Presigned URL",
+            "example": "https://your-bucket.s3.amazonaws.com/training-data/1/some-uuid.wav?AWSAccessKeyId=..."
+          }
+        },
+        "required": [
+          "record_id",
+          "upload_url"
+        ]
+      },
+      "UploadStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "파일 업로드 상태",
+            "enum": [
+              "PENDING_UPLOAD",
+              "UPLOAD_COMPLETED",
+              "PROCESSING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          }
+        }
       }
     },
     "responses": {
@@ -936,12 +1012,12 @@
           }
         }
       },
-      "BasicTrainingResponse": {
-        "description": "기초 훈련 음성 분석 결과",
+      "TrainingBasicUploadResponse": {
+        "description": "기초 훈련 음성 파일 업로드 주소가 담긴 응답",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/VoiceInformation"
+              "$ref": "#/components/schemas/TrainingBasicUploadResponse"
             }
           }
         }
@@ -962,26 +1038,6 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/VoiceInformationList"
-            }
-          }
-        }
-      },
-      "DoctorListResponse": {
-        "description": "연결된 의사 목록 조회 성공",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string",
-                  "description": "응답 결과 메시지",
-                  "example": "연결된 의사 목록을 성공적으로 조회했습니다."
-                },
-                "data": {
-                  "$ref": "#/components/schemas/DoctorList"
-                }
-              }
             }
           }
         }
@@ -1009,16 +1065,6 @@
                   "$ref": "#/components/schemas/DoctorWithAccountId"
                 }
               ]
-            }
-          }
-        }
-      },
-      "PatientListResponse": {
-        "description": "연결된 환자 정보 객체의 배열",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/PatientList"
             }
           }
         }
@@ -1071,12 +1117,42 @@
                 }
               ]
             }
+          }
+        }
+      },
+      "UserSearchResponse": {
+        "description": "검색 성공",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UserSearchResult"
             }
           }
         }
-    }
-    ,
+      },
+      "UploadStatusResponse": {
+        "description": "파일 업로드 상태 요청에 대한 응답",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UploadStatus"
+            }
+          }
+        }
+      }
+    },
     "requestBodies": {
+      "BasicTrainingUploadRequest": {
+        "description": "기초 훈련 음성 파일 업로드 요청",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BasicTrainingUploadRequest"
+            }
+          }
+        }
+      },
       "AdvTrainingResult": {
         "description": "심화 훈련 결과",
         "required": true,
@@ -1176,17 +1252,6 @@
           }
         }
       },
-      "BasicTraining": {
-        "description": "분석을 위한 훈련 음성 파일",
-        "required": true,
-        "content": {
-          "multipart/form-data": {
-            "schema": {
-              "$ref": "#/components/schemas/BasicTrainingRequest"
-            }
-          }
-        }
-      },
       "ConnectionRequest": {
         "description": "데이터 열람을 요청할 환자의 아이디",
         "required": true,
@@ -1243,8 +1308,7 @@
         }
       }
     }
-  }
-  ,
+  },
   "tags": [
     {
       "name": "회원관리",
@@ -1261,6 +1325,10 @@
     {
       "name": "대시보드",
       "description": "사용자를 위한 대시보드 데이터 조회 API"
+    },
+    {
+      "name": "사용자 - 검색",
+      "description": "사용자 목록 조회 API"
     },
     {
       "name": "사용자 - 프로필 관리",
@@ -1295,8 +1363,7 @@
             "$ref": "#/components/responses/SignUpSuccess"
           },
           "409": {
-            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
-            "$ref": "#/components/responses/Error"
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
           }
         }
       }
@@ -1316,12 +1383,10 @@
             "$ref": "#/components/responses/Success"
           },
           "400": {
-            "description": "의사 면허증이 유효하지 않을 경우",
-            "$ref": "#/components/responses/Error"
+            "description": "의사 면허증이 유효하지 않을 경우 또는 중복되는 경우"
           },
           "409": {
-            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
-            "$ref": "#/components/responses/Error"
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
           }
         }
       }
@@ -1344,12 +1409,6 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1369,7 +1428,7 @@
             "$ref": "#/components/responses/Login"
           },
           "401": {
-            "$ref": "#/components/responses/Error"
+            "description": "존재하지 않는 id 또는 비밀번호 틀림으로 인한 로그인 실패"
           }
         }
       },
@@ -1389,8 +1448,7 @@
             "description": "로그아웃 성공"
           },
           "409": {
-            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다.",
-            "$ref": "#/components/responses/Error"
+            "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
           }
         }
       }
@@ -1413,9 +1471,6 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1447,28 +1502,6 @@
         }
       }
     },
-    "/training/basic": {
-      "post": {
-        "tags": [
-          "발성트레이닝"
-        ],
-        "summary": "훈련 음성 파일 제출",
-        "description": "훈련 음성 파일을 받아서 분석을 하고 분석 결과를 보내줍니다.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "$ref": "#/components/requestBodies/BasicTraining"
-        },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/BasicTrainingResponse"
-          }
-        }
-      }
-    },
     "/auth/check-duplicate-id": {
       "post": {
         "tags": [
@@ -1482,9 +1515,67 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/VerificationResponse"
+          }
+        }
+      }
+    },
+    "/training/basic/upload": {
+      "post": {
+        "tags": [
+          "발성트레이닝"
+        ],
+        "summary": "기본 훈련 음성 파일 제출",
+        "description": "기본 훈련 음성 파일을 업로드할 수 있는 url을 요청합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/BasicTrainingUploadRequest"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/TrainingBasicUploadResponse"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "description": "허용되지 않는 파일확장자"
+          },
+          "403": {
+            "description": "권한 없음 (환자가 아닌 경우)"
+          },
+          "404": {
+            "description": "연결할 음성 기록을 찾을 수 없습니다."
+          }
+        }
+      }
+    },
+    "/training/basic/upload-status/{record_id}": {
+      "get": {
+        "tags": [
+          "발성트레이닝"
+        ],
+        "summary": "기본 훈련 음성 파일 업로드 상태 조회",
+        "description": "기본 훈련 음성 파일의 업로드 여부를 확인합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "description": "조회할 기본 훈련 음성 파일의 고유 ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/UploadStatusResponse"
           }
         }
       }
@@ -1552,12 +1643,10 @@
             "$ref": "#/components/responses/SimpleDashboardResponse"
           },
           "400": {
-            "description": "잘못된 기간 요청",
-            "$ref": "#/components/responses/Error"
+            "description": "잘못된 기간 요청"
           },
           "403": {
-            "description": "권한 없음",
-            "$ref": "#/components/responses/Error"
+            "description": "권한 없음"
           }
         }
       }
@@ -1612,16 +1701,13 @@
             "$ref": "#/components/responses/DetailDashboardResponse"
           },
           "400": {
-            "description": "잘못된 기간 요청",
-            "$ref": "#/components/responses/Error"
+            "description": "잘못된 기간 요청"
           },
           "403": {
-            "description": "권한 없음",
-            "$ref": "#/components/responses/Error"
+            "description": "권한 없음"
           },
           "404": {
-            "description": "환자 정보를 찾을 수 없음",
-            "$ref": "#/components/responses/Error"
+            "description": "환자 정보를 찾을 수 없음"
           }
         }
       }
@@ -1681,8 +1767,8 @@
           "200": {
             "$ref": "#/components/responses/ScheduleList"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           }
         }
       },
@@ -1702,13 +1788,29 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Success"
+            "description": "추가된 스케줄 id를 반환",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schedule_id": {
+                      "type": "integer",
+                      "description": "추가된 스케줄 id"
+                    }
+                  }
+                },
+                "example": {
+                  "schedule_id": 1
+                }
+              }
+            }
           },
-          "400": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "409": {
+            "description": "이미 해당 날짜에 스케줄이 있습니다."
           }
         }
       }
@@ -1729,23 +1831,26 @@
           "204": {
             "description": "성공적으로 처리되었으며, 반환할 콘텐츠가 없습니다."
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
+          },
+          "409": {
+            "description": "이미 해당 날짜에 스케줄이 없습니다."
           }
         }
       },
       "parameters": [
-          {
-            "name": "schedule_id",
-            "in": "path",
-            "required": true,
-            "description": "삭제할 스케줄의 고유 ID",
-            "schema": {
-              "type": "integer",
-              "example": 34
-            }
+        {
+          "name": "schedule_id",
+          "in": "path",
+          "required": true,
+          "description": "삭제할 스케줄의 고유 ID",
+          "schema": {
+            "type": "integer",
+            "example": 34
           }
-        ]
+        }
+      ]
     },
     "/users/connections": {
       "get": {
@@ -1762,9 +1867,6 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/ConnectionListResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1788,11 +1890,11 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사가 아닙니다."
           },
-          "404": {
-            "$ref": "#/components/responses/Error"
+          "409": {
+            "description": "이미 연결이 되어있습니다."
           }
         }
       }
@@ -1816,11 +1918,14 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "description": "요청 자체가 존재하지 않습니다."
+          },
+          "409": {
+            "description": "튜플 상태가 대기 중이 아닙니다."
           }
         }
       }
@@ -1844,11 +1949,14 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "환자가 아닙니다."
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "description": "요청 자체가 존재하지 않습니다."
+          },
+          "409": {
+            "description": "튜플 상태가 대기 중이 아닙니다."
           }
         }
       }
@@ -1881,11 +1989,11 @@
           "204": {
             "description": "성공적으로 처리되었으며, 반환할 콘텐츠가 없습니다."
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "description": "요청 자체가 존재하지 않습니다."
+          },
+          "409": {
+            "description": "튜플 상태가 연결 중이 아닙니다."
           }
         }
       }
@@ -1906,8 +2014,8 @@
           "200": {
             "$ref": "#/components/responses/PatientOrderResponse"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사가 아닙니다."
           }
         }
       },
@@ -1929,11 +2037,51 @@
           "200": {
             "$ref": "#/components/responses/Success"
           },
-          "400": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사가 아닙니다."
+          }
+        }
+      }
+    },
+    "/users/search": {
+      "get": {
+        "tags": [
+          "사용자 - 검색"
+        ],
+        "summary": "이름으로 사용자 검색",
+        "description": "쿼리 문자열과 일치하는 이름을 가진 사용자를 검색합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "검색할 사용자 이름의 일부 또는 전체",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "검색 성공",
+            "$ref": "#/components/responses/UserSearchResponse"
           },
-          "401": {
-            "$ref": "#/components/responses/Error"
+          "403": {
+            "description": "의사만 환자 검색 가능"
+          },
+          "422": {
+            "description": "쿼리 파라미터 누락"
+          },
+          "400": {
+            "description": "쿼리 파라미터에 빈 문자열 입력"
+          },
+          "500": {
+            "description": "서버 내부 오류"
           }
         }
       }
