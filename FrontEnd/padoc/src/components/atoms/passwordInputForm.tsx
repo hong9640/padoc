@@ -20,7 +20,7 @@ export default function PasswordInputForm({
   width = '100%',
   color = 'black',
   textAlign = 'start',
-  fontSize = '1rem',
+  fontSize = '1.5rem',
   fontFamily = 'Arial',
   fontStyle = 'normal',
   placeholder = '입력해주세요',

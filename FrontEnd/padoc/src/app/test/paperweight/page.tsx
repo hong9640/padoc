@@ -30,7 +30,7 @@ export default function PaperweightPage() {
       alert(`다음 문진에 답변하지 않았습니다: ${missingQuestions.join(', ')}번`);
     } else {
       // 모든 질문에 답변했을 경우 다음 페이지로 이동
-      router.push('/test/ahtest');
+      router.push('/test/ahTest');
     }
   };
 
