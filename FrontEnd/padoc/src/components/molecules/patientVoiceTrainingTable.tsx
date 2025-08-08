@@ -16,15 +16,15 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   const [scrollPosition, setScrollPosition] = React.useState(0);
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
-  // 날짜 리스트 추출 (필터링된 데이터 기준)
-  const uniqueDates = Array.from(
-    new Set(data.map((d) => format(new Date(d.created_at), "yyyy-MM-dd")))
-  );
-
   // 최근 7개 데이터만 필터링
   const recentData = data
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0, 7);
+
+  // 날짜 리스트 추출 (필터링된 recentData 기준) 및 정렬
+  const uniqueDates = Array.from(
+    new Set(recentData.map((d) => format(new Date(d.created_at), "yyyy-MM-dd")))
+  ).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
   // 날짜별로 그룹화된 voiceData 매핑 (최근 7개만)
   const voiceMap: Record<string, VoiceData[]> = {};
@@ -98,17 +98,17 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   const metrics = firstData ? getMetrics(firstData.recording_type) : [];
 
   // 스크롤 핸들러
-  const handleScroll = (direction: 'left' | 'right') => {
+  const handleScroll = (direction: "next" | "prev") => {
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const scrollAmount = 300; // 한 번에 스크롤할 픽셀 수
-      
-      if (direction === 'left') {
-        container.scrollLeft += scrollAmount; // 왼쪽 버튼 = 오른쪽으로 스크롤 (최신 데이터로)
+
+      if (direction === 'next') {
+        container.scrollLeft += scrollAmount; // '다음' (최신) 쪽으로 스크롤
       } else {
-        container.scrollLeft -= scrollAmount; // 오른쪽 버튼 = 왼쪽으로 스크롤 (이전 데이터로)
+        container.scrollLeft -= scrollAmount; // '이전' 쪽으로 스크롤
       }
-      
+
       setScrollPosition(container.scrollLeft);
     }
   };
@@ -132,10 +132,10 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       if (event.target === document.body || event.target === document.documentElement) {
         if (event.key === 'ArrowLeft') {
           event.preventDefault();
-          handleScroll('right'); // 왼쪽 키 = 이전 데이터로
+          handleScroll('prev'); // 왼쪽 키 = 이전 데이터로
         } else if (event.key === 'ArrowRight') {
           event.preventDefault();
-          handleScroll('left'); // 오른쪽 키 = 최신 데이터로
+          handleScroll('next'); // 오른쪽 키 = 최신 데이터로
         }
       }
     };
@@ -160,7 +160,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
             gap: "8px"
           }}>
                          <button
-               onClick={() => handleScroll('left')}
+               onClick={() => handleScroll('next')}
                style={{
                  padding: "8px 16px",
                  backgroundColor: "#113172",
@@ -185,7 +185,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
               </div>
             
                          <button
-               onClick={() => handleScroll('right')}
+               onClick={() => handleScroll('prev')}
                disabled={scrollPosition <= 0}
                style={{
                  padding: "8px 16px",
@@ -303,6 +303,7 @@ const thStyle: React.CSSProperties = {
   backgroundColor: "#113172",
   textAlign: "center",
   color: "white",
+  whiteSpace: "nowrap",
 };
 
 const tdStyle: React.CSSProperties = {
