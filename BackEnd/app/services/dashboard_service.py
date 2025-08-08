@@ -84,9 +84,11 @@ async def get_patient_voice_records(
             selectinload(VoiceRecord.sentence_features),
         )
         .where(VoiceRecord.patient_id == patient_id)
-        .where(VoiceRecord.created_at.between(start_date, end_date))
         .order_by(VoiceRecord.created_at.desc())
     )
+
+    if start_date and end_date:
+        statement = statement.where(VoiceRecord.created_at.between(start_date, end_date))
 
     result = await db.execute(statement)
     return list(result.scalars().all())
