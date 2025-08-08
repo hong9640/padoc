@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.models.enums import RecordingTypeEnum
 from app.schemas.screening import AhScreeningResult, SentenceScreeningResult
 from app.exceptions import BackEndInternalError, BadRequestError
-from app.extern import praat_service as praat, parkins_model_service_real as ai
+from app.extern import praat_ah_real as praat, parkins_model_service_real as ai
 
 
 async def process_voice_for_screening(
@@ -39,8 +39,24 @@ async def process_voice_for_screening(
 
     if voice_type == RecordingTypeEnum.voice_ah:
         # 'a' 소리는 Praat 서비스로 분석
-        analysis_result = await praat.analyze_ah_sound(voice_data)
-        return AhScreeningResult.model_validate(analysis_result)
+        # 문장 소리는 동기 함수이므로, 임시 파일에 저장하고 스레드 풀에서 실행
+        temp_file_handle, temp_file_path = tempfile.mkstemp(suffix=".wav")
+        try:
+            # voice_data를 임시 파일에 쓴다
+            with os.fdopen(temp_file_handle, 'wb') as temp_file:
+                temp_file.write(voice_data)
+
+            # 동기 함수를 스레드 풀에서 실행하여 블로킹 방지
+            # ai.predict_parkinsons_from_single_file 함수는 파일 경로를 인자로 받음
+            probability = await run_in_threadpool(praat.extract_features, temp_file_path)
+            
+            if probability is None:
+                raise BackEndInternalError("음성 파일 분석에 실패했습니다.")
+
+            return AhScreeningResult.model_validate(probability)
+        finally:
+            # 임시 파일 삭제
+            os.remove(temp_file_path)
 
     elif voice_type == RecordingTypeEnum.voice_sentence:
         # 문장 소리는 동기 함수이므로, 임시 파일에 저장하고 스레드 풀에서 실행
