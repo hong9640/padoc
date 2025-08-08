@@ -6,9 +6,9 @@ from typing import Optional, Dict, Any
 # JitterMetrics, ShimmerMetrics, SampledDataPoint, VoiceSamplingData 클래스는
 # 실제 데이터 구조와 맞지 않으므로 모두 삭제합니다.
 
-class AFeature(BaseModel):
+class AhFeature(BaseModel):
     """'아' 발음 음향 분석 데이터 (DB 모델과 동일한 평평한 구조)"""
-    # DB 모델(models/a_features.py의 AFeatureBase)에 있는 모든 필드를 그대로 가져옵니다.
+    # DB 모델(models/ah_features.py의 AFeatureBase)에 있는 모든 필드를 그대로 가져옵니다.
     jitter_local: Optional[float] = None
     jitter_rap: Optional[float] = None
     jitter_ppq5: Optional[float] = None

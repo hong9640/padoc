@@ -83,6 +83,21 @@ async def test_doctor_signup_duplicate_id(client: AsyncClient, doctor_signup_dat
     second_response = await signup_doctor(client, doctor_signup_data)
     assert second_response.status_code == 409
 
+
+@pytest.mark.asyncio
+async def test_doctor_signup_duplicate_license(client: AsyncClient, doctor_signup_data: dict):
+    """의사 회원가입 면허 중복 실패 테스트"""
+    # 첫 번째 의사 회원가입
+    response1 = await signup_doctor(client, doctor_signup_data)
+    assert response1.status_code == 201
+
+    # 두 번째 의사 회원가입 (다른 아이디, 같은 면허)
+    doctor_signup_data_2 = doctor_signup_data.copy()
+    doctor_signup_data_2["login_id"] = "doctor_2"
+    response2 = await signup_doctor(client, doctor_signup_data_2)
+    assert response2.status_code == 400
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("user_type", ["patient", "doctor"])
 async def test_login_success(client: AsyncClient, user_type: str, patient_signup_data: dict, doctor_signup_data: dict):

@@ -5,7 +5,7 @@ from .doctor_notes import DoctorNote, DoctorNoteCreate, DoctorNoteUpdate, Doctor
 from .doctor_patient_view_settings import DoctorPatientViewSetting, DoctorPatientViewSettingCreate, DoctorPatientViewSettingRead, DoctorPatientViewSettingUpdate
 from .patient_doctor_access import PatientDoctorAccess, PatientDoctorAccessCreate, PatientDoctorAccessRead, PatientDoctorAccessUpdate
 from .voice_records import VoiceRecord, VoiceRecordCreate, VoiceRecordRead, VoiceRecordUpdate
-from .a_features import AFeatureCreate, AFeatureRead, AFeatureUpdate, AFeature
+from .ah_features import AFeatureCreate, AFeatureRead, AFeatureUpdate, AFeature
 from .sentence_features import SentenceFeature, SentenceFeatureCreate, SentenceFeatureRead, SentenceFeatureUpdate
 from .advanced_training_informations import AdvancedTrainingInformation, AdvancedTrainingInformationCreate, AdvancedTrainingInformationRead, AdvancedTrainingInformationUpdate
 from .accounts import AccountCreate, AccountRead, AccountUpdate, Account 

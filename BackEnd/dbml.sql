@@ -44,7 +44,7 @@ CREATE TABLE `voice_records` (
   `created_at` timestamp DEFAULT (now())
 );
 
-CREATE TABLE `a_features` (
+CREATE TABLE `ah_features` (
   `record_id` integer PRIMARY KEY,
   `jitter_local` float,
   `jitter_rap` float,
@@ -117,7 +117,7 @@ ALTER TABLE `voice_records` ADD FOREIGN KEY (`patient_id`) REFERENCES `patients`
 
 ALTER TABLE `voice_records` ADD FOREIGN KEY (`related_voice_record_id`) REFERENCES `voice_records` (`id`);
 
-ALTER TABLE `a_features` ADD FOREIGN KEY (`record_id`) REFERENCES `voice_records` (`id`);
+ALTER TABLE `ah_features` ADD FOREIGN KEY (`record_id`) REFERENCES `voice_records` (`id`);
 
 ALTER TABLE `sentence_features` ADD FOREIGN KEY (`record_id`) REFERENCES `voice_records` (`id`);
 

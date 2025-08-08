@@ -13,8 +13,8 @@ from app.db import get_session  # 실제 get_session과 DB 모델 Base
 # app.models의 모든 테이블 모델을 import하여 Base.metadata에 등록합니다.
 from app.models import (
     accounts,
-    a_features,
     advanced_training_informations,
+    ah_features,
     calendar_events,
     doctor_notes,
     doctor_patient_view_settings,

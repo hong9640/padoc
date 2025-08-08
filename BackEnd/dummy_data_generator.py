@@ -19,7 +19,7 @@ sys.path.append(str(project_root))
 # --- 모델 임포트 ---
 from BackEnd.app.models.accounts import Account
 from BackEnd.app.models.voice_records import VoiceRecord
-from BackEnd.app.models.a_features import AFeature
+from BackEnd.app.models.ah_features import AFeature
 from BackEnd.app.models.sentence_features import SentenceFeature
 from BackEnd.app.models.enums import RecordingTypeEnum, UserRoleEnum
 
@@ -116,7 +116,7 @@ async def create_dummy_data(db: AsyncSession):
             created_at=datetime.now(timezone.utc)
         )
         a_feature = create_dummy_a_feature()
-        voice_record.a_features = a_feature
+        voice_record.ah_features = a_feature
         db.add(voice_record)
         print(f"  - '아' 소리 녹음 생성: {file_path}")
 

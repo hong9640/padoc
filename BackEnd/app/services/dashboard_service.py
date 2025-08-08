@@ -80,7 +80,7 @@ async def get_patient_voice_records(
     statement = (
         select(VoiceRecord)
         .options(
-            selectinload(VoiceRecord.a_features),
+            selectinload(VoiceRecord.ah_features),
             selectinload(VoiceRecord.sentence_features),
         )
         .where(VoiceRecord.patient_id == patient_id)

@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Union
-from app.schemas.features import AFeature, ParkinsonPredictionResult
+from app.schemas.features import AhFeature, ParkinsonPredictionResult
 from app.models.enums import RecordingTypeEnum
 
 
@@ -10,7 +10,7 @@ class ScreeningRequest(BaseModel):
 class SentenceScreeningResult(ParkinsonPredictionResult):
     model_config = ConfigDict(from_attributes=True)
 
-class AhScreeningResult(AFeature):
+class AhScreeningResult(AhFeature):
     model_config = ConfigDict(from_attributes=True)
 
 ScreeningResponse = Union[AhScreeningResult, SentenceScreeningResult]

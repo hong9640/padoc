@@ -158,11 +158,17 @@ async def verify_and_update_doctor_license(
     의사 면허 번호 확인 및 인증 상태 변경
     """
     # 1. 면허 번호로 의사 조회 및 인증 상태 변경
-    was_successful = await auth_service.request_license_verification(
+    was_verified = await auth_service.request_license_verification(
+        db, valid_license_id=payload.valid_license_id
+    )
+
+    was_duplicated = await auth_service.check_license_duplicate(
         db, valid_license_id=payload.valid_license_id
     )
     
-    if was_successful:
+    if was_verified:
         return CheckResponse(result=True, message="의사 면허 번호가 유효합니다.")
+    elif was_duplicated:
+        return CheckResponse(result=True, message="이미 사용중인 면허입니다.")
     else:
         return CheckResponse(result=False, message="의사 면허 번호가 유효하지 않습니다.")

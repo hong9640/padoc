@@ -171,6 +171,26 @@ async def request_license_verification(db: AsyncSession, valid_license_id: str) 
     # await db.commit()
     return True
 
+async def check_license_duplicate(db: AsyncSession, valid_license_id: str) -> bool:
+    """주어진 의사 면허 ID가 이미 데이터베이스에 존재하는지 확인합니다.
+
+    Args:
+        db: 데이터베이스 세션입니다.
+        valid_license_id: 중복 확인할 의사 면허 ID입니다.
+
+    Returns:
+        면허 ID가 이미 존재하면 True, 그렇지 않으면 False를 반환합니다.
+    """
+    # 1. 면허 ID로 의사 정보를 조회하는 쿼리 생성
+    statement = select(Doctor).where(Doctor.valid_license_id == valid_license_id)
+    
+    # 2. 쿼리를 실행하여 첫 번째 결과를 가져옴
+    doctor = (await db.execute(statement)).scalars().first()
+
+    # 3. 결과(doctor)가 존재하면 True(중복), 존재하지 않으면 False(중복 아님) 반환
+    return doctor is not None
+
+
 
 async def register_patient(db: AsyncSession, signup_data: PatientCreate):
     """
@@ -217,8 +237,7 @@ async def register_doctor(db: AsyncSession, signup_data: DoctorCreate):
             "유효하지 않은 면허 ID이거나 확인에 실패했습니다."
         )
     
-    exist = select(Doctor).where(Doctor.valid_license_id == doctor_data["valid_license_id"])
-    if (await db.execute(exist)).scalars().first():
+    if await check_license_duplicate(db, doctor_data["valid_license_id"]):
         raise LicenseVerificationError(
             "이미 사용중인 면허입니다."
         )

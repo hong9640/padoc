@@ -101,11 +101,20 @@ async def create_voice_record(
         type=type,
         related_voice_record_id=related_voice_record_id,
     )
+
     new_record = VoiceRecord.model_validate(record_create_data)
 
     db.add(new_record)
     await db.commit()
     await db.refresh(new_record)
+
+    if related_voice_record_id is not None:
+        related_record = await db.get(VoiceRecord, related_voice_record_id)
+        if related_record:
+            related_record.related_records.append(new_record)
+            await db.commit()
+            await db.refresh(related_record)
+
 
     return new_record.id
 
@@ -143,7 +152,7 @@ async def update_voice_record_status(
     
 
 
-def _flatten_a_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
+def _flatten_ah_features_dict(nested_dict: Dict[str, Any]) -> Dict[str, Any]:
     """'a' 소리 분석 결과를 DB 저장을 위해 평탄화합니다."""
     flat_dict = {}
     jitter = nested_dict.get("jitter", {})
@@ -195,7 +204,7 @@ async def process_advanced_training(
 
         if record.type == RecordingTypeEnum.voice_ah:
             ai_model_result = await analyze_ah_sound(voice_data)
-            db_features_data = _flatten_a_features_dict(ai_model_result)
+            db_features_data = _flatten_ah_features_dict(ai_model_result)
             new_features = AFeature(record_id=record.id, **db_features_data)
             response_result = AFeaturesResponse(**ai_model_result)
 

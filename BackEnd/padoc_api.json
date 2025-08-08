@@ -437,7 +437,7 @@
             ],
             "example": "voice_ah"
           },
-          "a_features": {
+          "ah_features": {
             "nullable": true,
             "description": "'아(a)' 발음과 같은 단일 모음 음성에 대한 음향 분석 데이터입니다. 음성 종류(recording_type)가 'voice_ah'일 때 사용됩니다.",
             "$ref": "#/components/schemas/VoiceAFeature"
@@ -1411,7 +1411,7 @@
             "$ref": "#/components/responses/Success"
           },
           "400": {
-            "description": "의사 면허증이 유효하지 않을 경우"
+            "description": "의사 면허증이 유효하지 않을 경우 또는 중복되는 경우"
           },
           "409": {
             "description": "아이디가 이미 존재하여 회원가입에 실패했습니다."
