@@ -40,23 +40,41 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
 
   // Fetch connected patients once
   useEffect(() => {
-    const fetchConnections = async () => {
+    const fetchAndSortPatients = async () => {
       try {
         const token = localStorage.getItem('access_token');
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BE_API_URL}/users/connections`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!res.ok) return;
-        const { connections } = await res.json();
-        const approved = connections.filter((c: any) => c.connection_status === 'approved');
-        const list = approved.map((c: any) => ({
-          account_id: c.patient_id,
-          full_name: c.patient_name,
-        }));
-        setPatients(list);
-        if (list.length > 0) {
-          const firstPatient = list[0];
+        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
+
+        // Fetch connections and order simultaneously
+        const [connectionsRes, orderRes] = await Promise.all([
+          fetch(`${beApiUrl}/users/connections`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${beApiUrl}/users/list-order`, { headers: { Authorization: `Bearer ${token}` } })
+        ]);
+
+        if (!connectionsRes.ok || !orderRes.ok) return;
+
+        const { connections } = await connectionsRes.json();
+        const { patient_order: patientOrder } = await orderRes.json();
+
+        const approved: Patient[] = connections
+          .filter((c: any) => c.connection_status === 'approved')
+          .map((c: any) => ({ account_id: c.patient_id, full_name: c.patient_name }));
+
+        // Sort the approved list based on patientOrder
+        const sortedList = approved.sort((a: Patient, b: Patient) => {
+          const aIndex = patientOrder.indexOf(a.account_id);
+          const bIndex = patientOrder.indexOf(b.account_id);
+          // If a patient is not in the order list, keep their relative order
+          if (aIndex === -1 && bIndex === -1) return 0;
+          if (aIndex === -1) return 1;
+          if (bIndex === -1) return -1;
+          return aIndex - bIndex;
+        });
+
+        setPatients(sortedList);
+
+        if (sortedList.length > 0) {
+          const firstPatient = sortedList[0];
           setSelectedId(firstPatient.account_id);
           onSelectPatient(firstPatient.account_id, firstPatient.full_name);
           fetchVoiceData(firstPatient.account_id);
@@ -65,7 +83,8 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
         console.error(e);
       }
     };
-    fetchConnections();
+
+    fetchAndSortPatients();
   }, [onSelectPatient, fetchVoiceData]);
 
   // Handle drag end: reorder list and log
