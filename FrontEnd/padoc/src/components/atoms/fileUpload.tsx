@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useAudioConverter } from '@/hooks/useAudioConverter';
 import { useRouter } from 'next/navigation';
+import { useTestStore } from '@/store/testStore';
 
 
 interface FileUploadProps {
@@ -22,6 +23,9 @@ export default function FileUpload({ apiUrl, recording_type, onSubmitStart, onSu
   const { convertToWav } = useAudioConverter();
 
   const router = useRouter();
+
+  const { voice_ah, setVoiceAh } = useTestStore();
+  const { voice_sentence, setVoiceSentence } = useTestStore();
 
   let nextRoute = ''
   if (recording_type === 'voice_ah') {
@@ -95,8 +99,12 @@ export default function FileUpload({ apiUrl, recording_type, onSubmitStart, onSu
         throw new Error('업로드 실패');
       }
 
-      const data = await response.json()
-      console.log(`분석 결과 : ${data}`)
+      const data = await response.json();
+      if (recording_type === "voice_ah") {
+        setVoiceAh(data);
+      } else if (recording_type === "voice_sentence") {
+        setVoiceSentence(data);
+      }
 
       alert('파일 업로드 성공!');
       handleClearFile();
