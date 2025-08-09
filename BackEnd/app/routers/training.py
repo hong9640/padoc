@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
+import boto3
+from botocore.exceptions import ClientError
 import botocore
 import os
 from app.schemas.base import SuccessResponse
@@ -186,4 +188,6 @@ async def get_download_url(
     )
 
     return TrainingBasicDownloadResponse(download_url=download_url)
-    
+
+
+
