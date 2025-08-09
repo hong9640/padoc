@@ -31,6 +31,8 @@ router = APIRouter(
     tags=["training"],
 )
 
+from fastapi import BackgroundTasks
+from app.services.background_file_check_service import poll_s3_file_status
 
 @router.post(
     "/basic/upload",
@@ -46,6 +48,7 @@ router = APIRouter(
     },
 )
 async def upload_training_file(
+    background_tasks: BackgroundTasks,# 파일 상태 확인 프로토타입
     payload: BasicTrainingUploadRequest,
     session_info: dict = Depends(auth_service.get_current_active_session_info),
     s3_client: botocore.client.BaseClient = Depends(storage.get_s3_client),
@@ -93,6 +96,15 @@ async def upload_training_file(
         patient_id=account_id,
         type=payload.type,
         related_voice_record_id=payload.related_voice_record_id,
+    )
+
+    # 프로토타입: 백그라운드 작업 추가
+    #    응답이 클라이언트에 전송된 후, FastAPI가 이 함수를 실행합니다.
+    background_tasks.add_task(
+        poll_s3_file_status,
+        s3_client=s3_client,
+        s3_key=s3_key,  # generate_presigned_url 함수가 s3_key를 반환하도록 수정 필요
+        record_id=record_id
     )
 
     return TrainingBasicUploadResponse(record_id=record_id, upload_url=upload_url)

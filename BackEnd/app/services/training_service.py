@@ -34,7 +34,7 @@ import uuid
 
 
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
-DEFAULT_EXPIRES_IN = 60 # 4분
+DEFAULT_EXPIRES_IN = 60
 
 
 def generate_s3_key(base_dir: str, patient_id: int, original_filename: str) -> str:
@@ -68,24 +68,6 @@ async def create_upload_presigned_url(
         Params={"Bucket": S3_BUCKET_NAME, "Key": s3_key},
         ExpiresIn=expires_in,
     )
-    # TODO: 파일 상태 확인 스레드 프로토타입 추가
-
-    # 스레드에 전달할 인자들
-    args = {
-        "s3_client": s3_client,
-        "bucket_name": S3_BUCKET_NAME,
-        "s3_key": s3_key,
-    }
-
-    # 스레드 생성
-    polling_thread = threading.Thread(target=poll_s3_file_status, kwargs=args)
-
-    # 스레드 시작 (백그라운드에서 폴링 시작)
-    polling_thread.start()
-    
-    # 프로토타입 코드 끝
-
-
     return presigned_url
 
 
@@ -112,186 +94,7 @@ async def create_download_presigned_url(
 
 
 
-# 파일 확인 프로토타입 코드
-"""
-TODO: 파일 상태를 백엔드 내부의 별도의 스레드로 확인하는 프로토타입 코드입니다
-추후 시스템 설계에서 메세지 큐 및 워커를 활용한 기능으로 대체될 예정입니다.
-"""    
 
-
-def check_s3_file_exists(s3_client, bucket_name: str, s3_key: str) -> bool:
-    """
-    주어진 S3 키(경로)에 파일이 존재하는지 확인합니다.
-
-    Args:
-        s3_client: Boto3 S3 클라이언트 객체입니다.
-        bucket_name: 파일이 저장된 S3 버킷의 이름입니다.
-        s3_key: 확인할 파일의 키(경로)입니다.
-
-    Returns:
-        파일이 존재하면 True, 그렇지 않으면 False를 반환합니다.
-    """
-    try:
-        # head_object는 파일의 메타데이터를 요청합니다.
-        # 파일이 존재하면 성공적으로 메타데이터를 반환합니다.
-        s3_client.head_object(Bucket=bucket_name, Key=s3_key)
-        return True
-    except ClientError as e:
-        # head_object는 파일이 없을 때 '404' 에러 코드를 포함한 ClientError를 발생시킵니다.
-        if e.response['Error']['Code'] == '404':
-            return False
-        else:
-            # 그 외 다른 에러(예: 접근 권한 없음)가 발생한 경우
-            print(f"S3 확인 중 에러 발생: {e}")
-            raise
-
-# --- 사용법 ---
-# s3 = boto3.client('s3')
-# BUCKET = 'your-bucket-name'
-# KEY = 'path/to/your/file.wav'
-
-# if check_s3_file_exists(s3, BUCKET, KEY):
-#     print(f"파일 '{KEY}'가 S3 버킷 '{BUCKET}'에 존재합니다.")
-# else:
-#     print(f"파일 '{KEY}'를 찾을 수 없습니다.")
-
-
-import time
-import threading
-import app.extern.praat_service as praat_service
-
-
-async def process_voice_features(
-    db: AsyncSession,
-    s3_client: botocore.client.BaseClient,
-    record_id: int,
-):
-    """
-    음성 파일의 특징을 추출하고 데이터베이스에 저장합니다.
-
-    1. voice_record 테이블에서 record_id로 S3 키를 가져옵니다.
-    2. S3에서 음성 데이터를 다운로드합니다.
-    3. 음성 타입에 따라 Praat 서비스로 특징을 추출합니다.
-    4. 추출된 특징을 해당 특징 테이블에 저장하고 voice_record에 연결합니다.
-    """
-    # 1. voice_record 정보 가져오기
-    record = await db.get(VoiceRecord, record_id)
-    if not record:
-        raise NotFoundError(f"음성 기록(ID: {record_id})을 찾을 수 없습니다.")
-
-    # 파일 상태를 처리 중으로 변경
-    await update_voice_record_status(db, record_id, FileStatusEnum.PROCESSING)
-
-    try:
-        # 2. S3에서 데이터 다운로드
-        s3_key = record.file_path
-        response = s3_client.get_object(Bucket=S3_BUCKET_NAME, Key=s3_key)
-        voice_data = response["Body"].read()
-
-        # 3. 음성 타입에 따라 특징 추출
-        if record.type == RecordingTypeEnum.voice_ah:
-            # 'ah' 특징 추출 (nested schema)
-            ah_features_nested = await praat_service.analyze_ah_sound(voice_data)
-            
-            # nested schema를 flat dictionary로 변환
-            flat_features_dict = {
-                "jitter_local": ah_features_nested.jitter.local,
-                "jitter_rap": ah_features_nested.jitter.rap,
-                "jitter_ppq5": ah_features_nested.jitter.ppq5,
-                "jitter_ddp": ah_features_nested.jitter.ddp,
-                "shimmer_local": ah_features_nested.shimmer.local,
-                "shimmer_apq3": ah_features_nested.shimmer.apq3,
-                "shimmer_apq5": ah_features_nested.shimmer.apq5,
-                "shimmer_apq11": ah_features_nested.shimmer.apq11,
-                "shimmer_dda": ah_features_nested.shimmer.dda,
-                "hnr": ah_features_nested.hnr,
-                "nhr": ah_features_nested.nhr,
-                "f0": ah_features_nested.f0,
-                "max_f0": ah_features_nested.max_f0,
-                "min_f0": ah_features_nested.min_f0,
-            }
-
-            # 4. 특징 테이블에 저장
-            new_ah_features = AhFeatures(
-                record_id=record.id,
-                **flat_features_dict
-            )
-            db.add(new_ah_features)
-
-        elif record.type == RecordingTypeEnum.voice_sentence:
-            # 문장 특징 추출
-            sentence_features_data = await praat_service.analyze_sentence(voice_data)
-            
-            # 4. 특징 테이블에 저장
-            new_sentence_features = SentenceFeatures(
-                record_id=record.id,
-                **sentence_features_data.model_dump()
-            )
-            db.add(new_sentence_features)
-        
-        else:
-            # 지원하지 않는 타입이면 실패 처리
-            raise ValueError(f"Unsupported recording type: {record.type}")
-
-        # 변경사항 커밋
-        await db.commit()
-
-        # 파일 상태를 완료로 변경
-        await update_voice_record_status(db, record_id, FileStatusEnum.COMPLETED)
-
-    except Exception as e:
-        # 에러 발생 시 롤백 및 상태 변경
-        await db.rollback()
-        await update_voice_record_status(db, record_id, FileStatusEnum.FAILED)
-        # 에러 로깅 또는 재발생
-        print(f"특징 추출 실패 (record_id: {record_id}): {e}")
-        raise BackEndInternalError("특징 추출 과정에서 오류가 발생했습니다.")
-
-
-async def poll_s3_file_status(
-    s3_client,
-    bucket_name: str,
-    s3_key: str,
-    interval_seconds: int = 5,
-    timeout_seconds: int = DEFAULT_EXPIRES_IN,
-    db: AsyncSession  = Depends(db.get_session),
-):
-    """
-    지정된 시간 동안 주기적으로 S3 파일의 존재 여부를 확인합니다.
-
-    Args:
-        s3_client: Boto3 S3 클라이언트 객체입니다.
-        bucket_name: S3 버킷 이름입니다.
-        s3_key: 확인할 파일의 키(경로)입니다.
-        interval_seconds: 확인 주기 (초) 입니다.
-        timeout_seconds: 최대 확인 시간 (초) 입니다.
-    """
-    start_time = time.time()
-
-    find_record_id_stm = select(VoiceRecord.id).where(VoiceRecord.file_path == s3_key)
-    result = await db.execute(find_record_id_stm)
-    record_file_id = result.scalars().first()
-
-    while time.time() - start_time < timeout_seconds:
-        # print(f"'{s3_key}' 파일 확인 중...")
-        
-        # 파일 존재 여부 확인 함수 호출
-        if check_s3_file_exists(s3_client, bucket_name, s3_key):
-            # print(f"🎉 파일 발견! '{s3_key}' 업로드 완료.")
-            await update_voice_record_status(db, record_file_id, FileStatusEnum.UPLOAD_COMPLETED)
-            process_voice_features(db, s3_client, record_file_id)
-            return  # 파일을 찾았으면 함수 종료
-
-        # 다음 확인까지 대기
-        time.sleep(interval_seconds)
-    
-    # print(f"⌛️ 시간 초과. {timeout_seconds}초 내에 파일을 찾지 못했습니다.")
-    await update_voice_record_status(db, record_file_id, FileStatusEnum.FAILED)
-    return  # 파일을 찾았으면 함수 종료
-
-
-
-# 프로토타입 코드는 여기까지
 
 
 async def create_voice_record(
