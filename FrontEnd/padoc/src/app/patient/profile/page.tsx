@@ -8,6 +8,8 @@ import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
 import DoctorConnectionManager from '@/components/organisms/connectedDoctorList';
 
+import styles from './patientProfile.module.css'
+
 // 네비게이션 탭 목록 (대시보드와 동일하게 사용)
 const patientTabs = [
   { label: '대시보드', path: '/patient/dashboard' },
@@ -29,47 +31,106 @@ interface UserData {
 export default function ProfilePage() {
   // 전역 스토어에서 userData를 가져옵니다.
   const { userData } = useUserStore();
+  // 보기 쉬운 레이블 매핑 (UX 가독성 향상)
+  const labelMap: Record<string, string> = {
+    login_id: '아이디',
+    full_name: '이름',
+    email: '이메일',
+    phone_number: '전화번호',
+    address: '주소',
+    gender: '성별',
+    age: '나이',
+  };
+
+  // 표시 순서 고정
+  const fieldOrder: Array<keyof UserData> = [
+    'full_name',
+    'login_id',
+    'gender',
+    'email',
+    'phone_number',
+    'address',
+    'age',
+  ];
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        {/* userData가 있으면 이름을 보여주고, 없으면 기본 메시지를 보여줍니다. */}
-        {userData ? (
-          <h1>{userData.full_name}님의 프로필</h1>
-        ) : (
-          <h1>개인정보</h1>
-        )}
-        <LogoutButton />
+    <main className={styles.page}>
+      {/* 헤더 */}
+      <header className={styles.headerBar}>
+        <h1 className={styles.title}>
+          {userData ? `${userData.full_name}님` : '사용자'}의 프로필
+        </h1>
+        
+      </header>
+
+      {/* 탭 */}
+      <div className={styles.navRow}>
+        <nav aria-label="페이지 탭" className={styles.navWrap}>
+          <NavBar tabs={patientTabs} />
+        </nav>
+
+        {/* 탭 줄 오른쪽으로 이동 */}
+        <div className={styles.navActions}>
+          <LogoutButton />
+        </div>
       </div>
+      {/* 본문 */}
+      <section className={styles.contentGrid}>
+        {/* 좌측: 사용자 정보 */}
+        <section className={styles.card} aria-labelledby="profile-info-title">
+          <h2 id="profile-info-title" className={styles.sectionTitle}>사용자 정보</h2>
 
-      <NavBar tabs={patientTabs} />
+          {userData ? (
+            <>
+              <dl className={styles.userList}>
+                {fieldOrder.map((field) => {
+                  if (!(field in userData)) return null;
+                  const value = (userData as any)[field];
+                  const display = value !== null && value !== '' ? String(value) : '입력 정보 없음';
+                  return (
+                    <div key={String(field)} className={styles.userRow}>
+                      <dt className={styles.term}>{labelMap[field as string] ?? field}</dt>
+                      <dd className={styles.desc}>{display}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
 
-      <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: 'white', borderRadius: '8px' }}>
-        <h2>사용자 정보</h2>
-        {userData ? (
-          <div>
-            <div style={{ backgroundColor:'#f9f9f9', margin:'1rem' }}>
-              <ul>
-                {Object.entries(userData).map(([key, value]) => (
-                  (key !== 'role' && key !== 'account_id') &&
-                  (<li key={key} style={{ padding: '0.5rem 0' }}>
-                    <strong style={{ minWidth: '120px', display: 'inline-block' }}>{key}:</strong>
-                    <span>{String(value !== null ? value : '입력 정보 없음')}</span>
-                  </li>)
-                ))}
-              </ul>
-              <Link href={'/profile/checkpassword'}><MoveButton value='회원 정보 수정' width='auto' /></Link>
-            </div>
-            <div style={{ backgroundColor:'#f9f9f9', margin:'1rem' }}>
-            <DoctorConnectionManager />
+              <div className={styles.actions}>
+                <Link href="/profile/checkpassword" style={{ textDecoration: 'none' }}>
+                  <MoveButton
+                    value="회원 정보 수정"
+                    width="auto"
+                    height="3.25rem"
+                    fontSize="1.2rem"
+                    backgroundColor="#1976D2"
+                    color="#FFFFFF"
+                    borderRadius="0.75rem"
+                  />
+                </Link>
+              </div>
+            </>
+          ) : (
+            <p className={styles.emptyText}>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
+          )}
+        </section>
+
+        {/* 우측: 의사 연결 관리 */}
+        <section className={styles.card} aria-labelledby="connection-title">
+          <div className={styles.cardHeader}>
+            <h2 id="connection-title" className={styles.sectionTitle}>의사 연결 관리</h2>
+            <div className={styles.badgeRow}>
+              <span className={`${styles.badge} ${styles.badgeMuted}`}>연결 요청함</span>
+              <span className={`${styles.badge} ${styles.badgePrimary}`}>연결됨</span>
             </div>
           </div>
-        )
-          :
-          (
-            <p>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
-          )}
-      </div>
-    </div>
+
+          <div className={styles.cardBody}>
+            {/* 내부 구조는 그대로 유지. 스타일은 래퍼에서만 조정 */}
+            <DoctorConnectionManager />
+          </div>
+        </section>
+      </section>
+    </main>
   );
 }
