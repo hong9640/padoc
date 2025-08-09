@@ -87,6 +87,7 @@
 
 interface SubmitButtonProps {
   value?: string;
+  className?: string;
   height?: string;
   width?: string;
   backgroundColor?: string;
@@ -101,10 +102,11 @@ interface SubmitButtonProps {
 
 export default function SubmitButton({
   value = "제출",
+  className='',
   height = "40px",
   width = "100px",
   backgroundColor = "#113172",
-  color = "white",
+  color = "#ffffff",
   fontSize = "1rem",
   borderRadius = "6px",
   border = "none",
@@ -130,8 +132,9 @@ export default function SubmitButton({
   return (
     <input
       type="button"
-      value={value}
+      value={value}      
       onClick={handleClick}
+      className={className}
       style={{
         height,
         width,
