@@ -22,6 +22,8 @@ export default function DateSelector({
     onChange(updated);
   };
 
+  const uniqueDates = [...new Set(availableDates)];
+
   return (
     <div
       style={{
@@ -32,7 +34,7 @@ export default function DateSelector({
         marginBottom: '20px',
       }}
     >
-      {availableDates.map((date) => {
+      {uniqueDates.map((date) => {
         const isSelected = selectedDates.includes(date);
         const label = new Date(date).toLocaleDateString('ko-KR', {
           month: '2-digit',
