@@ -165,16 +165,6 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
         </div>
       </div>
 
-      {/* 차트 렌더링 */}
-      <div className="flex justify-center">
-        <div className="w-full max-w-md">
-          <RadarChart 
-            data1={selectedData1} 
-            data2={canCompare ? selectedData2 : undefined} 
-          />
-        </div>
-      </div>
-
       {/* 비교 설명 */}
       {canCompare && selectedData2Index >= 0 && selectedData2 && (
         <div className="mt-6 p-4 bg-blue-50 rounded-lg">
@@ -207,6 +197,16 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
           </div>
         </div>
       )}
+
+      {/* 차트 렌더링 */}
+      <div className="flex justify-center">
+        <div className="w-full max-w-md">
+          <RadarChart 
+            data1={selectedData1} 
+            data2={canCompare ? selectedData2 : undefined} 
+          />
+        </div>
+      </div>
     </div>
   );
 }

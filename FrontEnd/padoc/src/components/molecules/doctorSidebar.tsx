@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   DndContext,
   closestCenter,
@@ -30,24 +31,27 @@ interface DoctorSidebarProps {
 }
 
 export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
+  const router = useRouter();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const { fetchVoiceData, reset } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient } = useSelectedPatientStore();
 
-  // PointerSensor with activationConstraint to distinguish click vs drag
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );
 
-  // Fetch connected patients once
   useEffect(() => {
     const fetchAndSortPatients = async () => {
       try {
         const token = localStorage.getItem('access_token');
+        if (!token) {
+          router.push('/');
+          return;
+        }
+
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
 
-        // Fetch connections and order simultaneously
         const [connectionsRes, orderRes] = await Promise.all([
           fetch(`${beApiUrl}/users/connections`, { headers: { Authorization: `Bearer ${token}` } }),
           fetch(`${beApiUrl}/users/list-order`, { headers: { Authorization: `Bearer ${token}` } })
@@ -62,11 +66,9 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
           .filter((c: any) => c.connection_status === 'approved')
           .map((c: any) => ({ account_id: c.patient_id, full_name: c.patient_name }));
 
-        // Sort the approved list based on patientOrder
         const sortedList = approved.sort((a: Patient, b: Patient) => {
           const aIndex = patientOrder.indexOf(a.account_id);
           const bIndex = patientOrder.indexOf(b.account_id);
-          // If a patient is not in the order list, keep their relative order
           if (aIndex === -1 && bIndex === -1) return 0;
           if (aIndex === -1) return 1;
           if (bIndex === -1) return -1;
@@ -75,13 +77,12 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
 
         setPatients(sortedList);
 
-        // Only select a patient if one isn't already selected in the global store
-        if (sortedList.length > 0 && !selectedPatient) { // <-- ADDED CONDITION HERE
-          const patientToSelect = sortedList[0]; // Always select the first if none is selected
+        if (sortedList.length > 0 && !selectedPatient) {
+          const patientToSelect = sortedList[0];
           setSelectedId(patientToSelect.account_id);
           onSelectPatient(patientToSelect.account_id, patientToSelect.full_name);
           fetchVoiceData(patientToSelect.account_id);
-        } else if (selectedPatient) { // If a patient is already selected, ensure local state matches
+        } else if (selectedPatient) {
           setSelectedId(selectedPatient.account_id);
           fetchVoiceData(selectedPatient.account_id);
         }
@@ -91,9 +92,8 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
     };
 
     fetchAndSortPatients();
-  }, [onSelectPatient, fetchVoiceData, selectedPatient]);
+  }, [onSelectPatient, fetchVoiceData, selectedPatient, router]);
 
-  // Handle drag end: reorder list and log
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -105,6 +105,10 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
       const updatePatientOrder = async () => {
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
         const token = localStorage.getItem('access_token');
+        if (!token) {
+          router.push('/');
+          return;
+        }
         const patientOrder = newOrder.map(p => p.account_id);
 
         try {
@@ -134,11 +138,10 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
     });
   };
 
-  // Handle click: receive only id, find fullName and notify parent
   const handleSelect = (id: number) => {
     if (selectedId === id) return;
 
-    reset(); // 다른 환자 선택 시 store 리셋
+    reset();
     setSelectedId(id);
     const patient = patients.find(p => p.account_id === id);
     if (patient) {

@@ -10,7 +10,7 @@ import Link from 'next/link';
 // 네비게이션 탭 목록 (대시보드와 동일하게 사용)
 const patientTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
-  { label: '아/어 발성', path: '/doctor/datatable/ah' },
+  { label: '아 발성', path: '/doctor/datatable/ah' },
   { label: '문장 발성', path: '/doctor/datatable/sentence' },
   { label: '개인정보', path: '/doctor/profile' },
 ];

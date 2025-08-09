@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
-
 import { VoiceData } from "@/store/patientTrainingInformationStore";
+import MetricTrendChart from "./MetricTrendChart";
 
 interface PatientVoiceTrainingTableProps {
   data: VoiceData[];
@@ -13,6 +13,8 @@ interface PatientVoiceTrainingTableProps {
 const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ data }) => {
   const router = useRouter();
   const pageSize = 7;
+
+  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
 
   const allAhData = useMemo(() => data
     .filter(d => d.recording_type === 'voice_ah')
@@ -28,13 +30,9 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   }, [allAhData.length, pageSize]);
 
   const ahData = useMemo(() => {
-    if (totalItems === 0) {
-      return [];
-    }
+    if (totalItems === 0) return [];
     let firstPageSize = totalItems % pageSize;
-    if (firstPageSize === 0 && totalItems > 0) {
-      firstPageSize = pageSize;
-    }
+    if (firstPageSize === 0 && totalItems > 0) firstPageSize = pageSize;
 
     if (currentPage === 0) {
       return allAhData.slice(0, firstPageSize);
@@ -53,9 +51,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   ahData.forEach((voice) => {
     try {
       const date = format(parseISO(voice.created_at), "yyyy-MM-dd");
-      if (!voiceMap[date]) {
-        voiceMap[date] = [];
-      }
+      if (!voiceMap[date]) voiceMap[date] = [];
       voiceMap[date].push(voice);
     } catch (error) {
       console.error('날짜 파싱 오류:', voice.created_at, error);
@@ -67,51 +63,59 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       try {
         return parseISO(a.created_at).getTime() - parseISO(b.created_at).getTime();
       } catch (error) {
-        console.error('정렬 중 날짜 파싱 오류:', error);
         return 0;
       }
     });
   });
 
-  const metrics = [
+  const metrics = useMemo(() => [
     {
       label: "재생",
-      getValue: (v: VoiceData | null) =>
-        v ? (
-          <button onClick={() => router.push(`/play/${v.voice_id}`)} style={{ cursor: 'pointer' }}>▶️</button>
-        ) : (
-          "-"
-        ),
+      getValue: (v: VoiceData | null) => v ? <button onClick={() => router.push(`/play/${v.voice_id}`)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
+      getRawValue: null,
     },
-    { label: "Jitter", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.local ?? "-" },
-    { label: "Shimmer", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local ?? "-" },
-    { label: "HNR", getValue: (v: VoiceData | null) => v?.ah_features?.hnr ?? "-" },
-    { label: "NHR", getValue: (v: VoiceData | null) => v?.ah_features?.nhr ?? "-" },
-    { label: "F0", getValue: (v: VoiceData | null) => v?.ah_features?.f0 ?? "-" },
-    { label: "Max F0", getValue: (v: VoiceData | null) => v?.ah_features?.max_f0 ?? "-" },
-    { label: "Min F0", getValue: (v: VoiceData | null) => v?.ah_features?.min_f0 ?? "-" },
-  ];
+    { label: "Jitter", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.local },
+    { label: "Shimmer", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local },
+    { label: "HNR", getValue: (v: VoiceData | null) => v?.ah_features?.hnr?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.hnr },
+    { label: "NHR", getValue: (v: VoiceData | null) => v?.ah_features?.nhr?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.nhr },
+    { label: "F0", getValue: (v: VoiceData | null) => v?.ah_features?.f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.f0 },
+    { label: "Max F0", getValue: (v: VoiceData | null) => v?.ah_features?.max_f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.max_f0 },
+    { label: "Min F0", getValue: (v: VoiceData | null) => v?.ah_features?.min_f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.min_f0 },
+  ], [router]);
 
-  const handlePrevPage = () => {
-    setCurrentPage(prev => Math.max(prev - 1, 0));
+  const handleMetricClick = (label: string) => {
+    const metric = metrics.find(m => m.label === label);
+    if (metric && metric.getRawValue) {
+      setExpandedMetric(prev => (prev === label ? null : label));
+    }
   };
 
-  const handleNextPage = () => {
-    setCurrentPage(prev => Math.min(prev + 1, totalPages - 1));
-  };
+  const chartData = useMemo(() => {
+    if (!expandedMetric) return null;
+    const metric = metrics.find(m => m.label === expandedMetric);
+    if (!metric || !metric.getRawValue) return null;
+
+    return {
+      chartLabels: ahData.map(d => format(parseISO(d.created_at), 'yy/MM/dd')),
+      chartValues: ahData.map(d => metric.getRawValue!(d)),
+    };
+  }, [expandedMetric, ahData, metrics]);
+
+  const handlePrevPage = () => setCurrentPage(prev => Math.max(prev - 1, 0));
+  const handleNextPage = () => setCurrentPage(prev => Math.min(prev + 1, totalPages - 1));
 
   return (
     <div>
       {allAhData.length > 0 ? (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", gap: "8px" }}>
-            <button onClick={handlePrevPage} disabled={currentPage === 0} style={{ padding: "8px 16px", backgroundColor: currentPage === 0 ? "#ccc" : "#113172", color: "white", border: "none", borderRadius: "4px", cursor: currentPage === 0 ? "not-allowed" : "pointer", fontSize: "14px", fontWeight: "bold" }}>
+            <button onClick={handlePrevPage} disabled={currentPage === 0} style={{...buttonStyle, ...(currentPage === 0 && disabledButtonStyle)}}>
               ← 이전
             </button>
             <div style={{ flex: 1, textAlign: "center", fontSize: "12px", color: "#666" }}>
               {currentPage + 1} / {totalPages} 페이지
             </div>
-            <button onClick={handleNextPage} disabled={currentPage >= totalPages - 1} style={{ padding: "8px 16px", backgroundColor: currentPage >= totalPages - 1 ? "#ccc" : "#113172", color: "white", border: "none", borderRadius: "4px", cursor: currentPage >= totalPages - 1 ? "not-allowed" : "pointer", fontSize: "14px", fontWeight: "bold" }}>
+            <button onClick={handleNextPage} disabled={currentPage >= totalPages - 1} style={{...buttonStyle, ...(currentPage >= totalPages - 1 && disabledButtonStyle)}}>
               최신 →
             </button>
           </div>
@@ -119,7 +123,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th style={thStyle}>날짜</th>
+                  <th style={thStyle}>지표 / 날짜</th>
                   {uniqueDates.map((date) => (
                     <th key={date} style={thStyle} colSpan={voiceMap[date]?.length || 1}>
                       {format(parseISO(date), 'MM/dd')}
@@ -139,16 +143,34 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
               </thead>
               <tbody>
                 {metrics.map((metric) => (
-                  <tr key={metric.label}>
-                    <td style={tdStyle}>{metric.label}</td>
-                    {uniqueDates.map((date) => 
-                      voiceMap[date]?.map((voice, index) => (
-                        <td key={`${date}-${index}`} style={tdStyle}>
-                          {metric.getValue(voice)}
+                  <React.Fragment key={metric.label}>
+                    <tr>
+                      <td 
+                        style={{...tdStyle, ...(metric.getRawValue && {cursor: 'pointer', fontWeight: 'bold'})}}
+                        onClick={() => handleMetricClick(metric.label)}
+                      >
+                        {metric.label} {metric.getRawValue && (expandedMetric === metric.label ? '▲' : '▼')}
+                      </td>
+                      {uniqueDates.map((date) => 
+                        voiceMap[date]?.map((voice, index) => (
+                          <td key={`${date}-${index}`} style={tdStyle}>
+                            {metric.getValue(voice)}
+                          </td>
+                        )) || <td style={tdStyle}>-</td>
+                      )}
+                    </tr>
+                    {expandedMetric === metric.label && chartData && (
+                      <tr>
+                        <td colSpan={ahData.length + 1} style={{ padding: '16px' }}>
+                          <MetricTrendChart 
+                            metricLabel={expandedMetric}
+                            chartLabels={chartData.chartLabels}
+                            chartValues={chartData.chartValues}
+                          />
                         </td>
-                      )) || <td style={tdStyle}>-</td>
+                      </tr>
                     )}
-                  </tr>
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
@@ -176,6 +198,22 @@ const tdStyle: React.CSSProperties = {
   border: "1px solid #ccc",
   padding: "8px",
   textAlign: "center",
+};
+
+const buttonStyle: React.CSSProperties = {
+  padding: "8px 16px",
+  backgroundColor: "#113172",
+  color: "white",
+  border: "none",
+  borderRadius: "4px",
+  cursor: "pointer",
+  fontSize: "14px",
+  fontWeight: "bold",
+};
+
+const disabledButtonStyle: React.CSSProperties = {
+  backgroundColor: "#ccc",
+  cursor: "not-allowed",
 };
 
 export default PatientVoiceTrainingTable;

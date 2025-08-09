@@ -92,6 +92,14 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
       },
     },
     scales: {
+      x: {
+        ticks: {
+          display: false,
+        },
+        grid: {
+          display: false,
+        }
+      },
       y: {
         type: 'linear' as const,
         display: true,
