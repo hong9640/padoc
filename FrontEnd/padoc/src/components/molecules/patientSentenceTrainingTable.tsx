@@ -117,7 +117,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
               {currentPage + 1} / {totalPages} 페이지
             </div>
             <button onClick={handleNextPage} disabled={currentPage >= totalPages - 1} style={{...buttonStyle, ...(currentPage >= totalPages - 1 && disabledButtonStyle)}}>
-              최신 →
+              다음 →
             </button>
           </div>
           <div className="table-container" style={{ overflowX: "auto", border: "1px solid #ccc", borderRadius: "4px", marginBottom: "2rem" }}>
