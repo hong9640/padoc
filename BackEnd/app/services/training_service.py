@@ -34,7 +34,7 @@ import uuid
 
 
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
-DEFAULT_EXPIRES_IN = 60
+DEFAULT_EXPIRES_IN = 120
 
 
 def generate_s3_key(base_dir: str, patient_id: int, original_filename: str) -> str:
