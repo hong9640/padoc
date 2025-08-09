@@ -948,6 +948,23 @@
           "upload_url"
         ]
       },
+      
+      "TrainingBasicDownloadResponse": {
+        "type": "object",
+        "description": "파일 다운로드를 위한 Presigned URL을 포함하는 응답",
+        "properties": {
+          "download_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "클라이언트가 파일을 직접 다운로드할 S3 Presigned URL",
+            "example": "https://your-bucket.s3.amazonaws.com/training-data/1/some-uuid.wav?AWSAccessKeyId=..."
+           }
+         },
+        "required": [
+          "download_url"
+        ]
+      },
+
       "UploadStatus": {
         "type": "object",
         "properties": {
@@ -1012,6 +1029,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/TrainingBasicUploadResponse"
+            }
+          }
+        }
+      },
+      "TrainingBasicDownloadResponse": {
+        "description": "기초 훈련 음성 파일 다운로드 주소가 담긴 응답",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TrainingBasicDownloadResponse"
             }
           }
         }
@@ -1570,6 +1597,71 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/UploadStatusResponse"
+          }
+        }
+      }
+    },
+        "/training/basic/download/{record_id}": {
+      "get": {
+        "tags": ["발성트레이닝"],
+        "summary": "기본 훈련 음성 파일 다운로드 URL 생성",
+        "description": "환자가 자신의 기본 훈련 음성 파일을 다운로드할 수 있는 URL을 생성합니다.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "description": "다운로드할 음성 파일의 고유 ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "기본 훈련 음성 파일 다운로드 URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/TrainingBasicDownloadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "허용되지 않는 파일확장자",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "환자가 아닌 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류로 인한 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }

@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-import boto3
 import botocore
 import os
 from app.schemas.base import SuccessResponse

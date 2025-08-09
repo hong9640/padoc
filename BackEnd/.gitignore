@@ -437,5 +437,7 @@ $RECYCLE.BIN/
 # DB account
 db_access.json
 
+# venv
+BE_venv/
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,django,venv,pycharm,windows
