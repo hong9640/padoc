@@ -23,7 +23,8 @@ import useSelectedPatientStore from '@/store/selectedPatientStore';
 
 const doctorTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
-  { label: '상세지표', path: '/doctor/datatable'},
+  { label: '아/어 발성', path: '/doctor/datatable/ah' },
+  { label: '문장 발성', path: '/doctor/datatable/sentence' },
   { label: '개인정보', path: '/doctor/profile' },
 ];
 
