@@ -15,7 +15,7 @@ from app.schemas.training import (
     UploadStatusResponse
 )
 from sqlmodel import select
-from app.db import get_session
+from app.db import AsyncSessionMaker
 
 from app.services.training_service import DEFAULT_EXPIRES_IN, update_voice_record_status,S3_BUCKET_NAME
 
@@ -173,7 +173,7 @@ async def poll_s3_file_status(
     start_time = time.time()
     
     # BackgroundTasks는 의존성 주입을 지원하지 않으므로, DB 세션을 직접 생성합니다.
-    async with get_session() as db:
+    async with AsyncSessionMaker() as db:
         while time.time() - start_time < timeout_seconds:
             if check_s3_file_exists(s3_client, bucket_name, s3_key):
                 print(f"🎉 파일 발견! '{s3_key}' 업로드 완료. 후속 처리 시작...")
