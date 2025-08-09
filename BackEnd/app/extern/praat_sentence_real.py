@@ -8,7 +8,7 @@ from parselmouth.praat import call
 PITCH_FLOOR = 75
 PITCH_CEIL = 600
 
-# CPPS 수동계산 파라미터 (Praat Get CPPS 기본값에 맞춘 근사)
+# cpp 수동계산 파라미터 (Praat Get cpp 기본값에 맞춘 근사)
 FRAME_LEN = 0.05   # 50 ms
 HOP_LEN   = 0.025  # 25 ms
 QUEF_MIN_HZ = 60   # peak prominence 계산용 pitch 범위 하한
@@ -39,8 +39,8 @@ def _cpp_slice(snd: parselmouth.Sound, time_point: float) -> float:
     cpp_val = call(ceps, "Get peak prominence", QUEF_MIN_HZ, QUEF_MAX_HZ, "Parabolic")
     return float(np.nan_to_num(cpp_val))
 
-def compute_cpps_manual(snd: parselmouth.Sound) -> float:
-    """0.4.6처럼 Get CPPS가 없을 때: 프레임별 CPP -> 이동평균 -> 평균."""
+def compute_cpp_manual(snd: parselmouth.Sound) -> float:
+    """0.4.6처럼 Get cpp가 없을 때: 프레임별 CPP -> 이동평균 -> 평균."""
     snd = _extract_mono(snd)
     cpp_series = []
     for t0, t1 in _frame_times(snd, FRAME_LEN, HOP_LEN):
@@ -58,7 +58,7 @@ def compute_cpps_manual(snd: parselmouth.Sound) -> float:
         kernel = np.ones(SMOOTH_WIN) / SMOOTH_WIN
         arr = np.convolve(arr, kernel, mode="same")
 
-    # 전체 평균을 CPPS 근사로 사용
+    # 전체 평균을 cpp 근사로 사용
     return float(np.mean(arr)) if len(arr) else float("nan")
 
 def compute_lh_ratio_series(snd: parselmouth.Sound) -> np.ndarray:
@@ -102,23 +102,23 @@ def compute_lh_ratio_series(snd: parselmouth.Sound) -> np.ndarray:
 
     return np.array(lh_db_list, dtype=float)
 
-def estimate_csid_awan2016(cpps: float, lh_series_db: np.ndarray) -> float:
+def estimate_csid_awan2016(cpp: float, lh_series_db: np.ndarray) -> float:
     """
     Awan et al., 2016 (J Voice) connected speech 회귀식 기반 CSID 계산
       CSID = 154.59 - 10.39*CPP - 1.08*(L/H) - 3.71*SD(L/H)
-    ※ 여기서는 CPP 대신 CPPS(스무딩 CPP)를 대입하여 근사값을 구합니다.
+    ※ 여기서는 CPP 대신 cpp(스무딩 CPP)를 대입하여 근사값을 구합니다.
        ADSV와 절대 동일 값은 보장되지 않음을 해석 시 명시하세요.
     """
-    if lh_series_db.size == 0 or not np.isfinite(cpps):
+    if lh_series_db.size == 0 or not np.isfinite(cpp):
         return float("nan")
     lh_mean = float(np.mean(lh_series_db))
     lh_sd   = float(np.std(lh_series_db, ddof=1)) if lh_series_db.size > 1 else 0.0
-    csid = 154.59 - (10.39 * cpps) - (1.08 * lh_mean) - (3.71 * lh_sd)
+    csid = 154.59 - (10.39 * cpp) - (1.08 * lh_mean) - (3.71 * lh_sd)
     return float(csid)
 
 
 # ========= 메인 추출 함수 =========
-def extract_sentence_features_with_cpps_csid(file_path: str) -> Optional[Dict[str, Any]]:
+def extract_sentence_features_with_cpp_csid(file_path: str) -> Optional[Dict[str, Any]]:
     try:
         if not os.path.exists(file_path):
             print(f"Error: file not found: {file_path}")
@@ -127,38 +127,19 @@ def extract_sentence_features_with_cpps_csid(file_path: str) -> Optional[Dict[st
         snd = parselmouth.Sound(file_path)
         snd = _extract_mono(snd)
 
-        # ----- 기존 지표들 -----
-        point_process = call(snd, "To PointProcess (periodic, cc)", PITCH_FLOOR, PITCH_CEIL)
-
-        jitter_local = call(point_process, "Get jitter (local)", 0, 0, 0.0001, 0.02, 1.3)
-        jitter_rap   = call(point_process, "Get jitter (rap)",    0, 0, 0.0001, 0.02, 1.3)
-        jitter_ppq5  = call(point_process, "Get jitter (ppq5)",   0, 0, 0.0001, 0.02, 1.3)
-        jitter_ddp   = call(point_process, "Get jitter (ddp)",    0, 0, 0.0001, 0.02, 1.3)
-
-        shimmer_local = call([snd, point_process], "Get shimmer (local)", 0, 0, 0.0001, 0.02, 1.3, 1.6)
-        shimmer_apq3  = call([snd, point_process], "Get shimmer (apq3)",  0, 0, 0.0001, 0.02, 1.3, 1.6)
-        shimmer_apq5  = call([snd, point_process], "Get shimmer (apq5)",  0, 0, 0.0001, 0.02, 1.3, 1.6)
-        shimmer_apq11 = call([snd, point_process], "Get shimmer (apq11)", 0, 0, 0.0001, 0.02, 1.3, 1.6)
-        shimmer_dda   = call([snd, point_process], "Get shimmer (dda)",   0, 0, 0.0001, 0.02, 1.3, 1.6)
-
-        harmonicity = call(snd, "To Harmonicity (cc)", 0.01, PITCH_FLOOR, 0.1, 1.0)
-        mid_time = (harmonicity.xmin + harmonicity.xmax) / 2
-        hnr = call(harmonicity, "Get value at time", mid_time, "Linear")
-        nhr = (10 ** (-hnr / 10)) if (hnr is not None and hnr > 0) else None
-
-        # ----- CPPS (우선 공식 명령 시도 → 실패 시 수동 근사) -----
-        cpps = None
+        # ----- cpp (우선 공식 명령 시도 → 실패 시 수동 근사) -----
+        cpp = None
         try:
             pcep = call(snd, "To PowerCepstrogram", PITCH_FLOOR, PITCH_CEIL)
-            cpps = call(pcep, "Get CPPS", 0, 0, QUEF_MIN_HZ, QUEF_MAX_HZ, FRAME_LEN, HOP_LEN, "Parabolic", 0.0)
-            cpps = float(np.nan_to_num(cpps))
+            cpp = call(pcep, "Get cpp", 0, 0, QUEF_MIN_HZ, QUEF_MAX_HZ, FRAME_LEN, HOP_LEN, "Parabolic", 0.0)
+            cpp = float(np.nan_to_num(cpp))
         except Exception:
-            # 0.4.6 등에서 Get CPPS가 없을 때: 수동 계산
-            cpps = compute_cpps_manual(snd)
+            # 0.4.6 등에서 Get cpp가 없을 때: 수동 계산
+            cpp = compute_cpp_manual(snd)
 
         # ----- L/H ratio(프레임) 및 CSID(연속발화식) 근사 -----
         lh_series = compute_lh_ratio_series(snd)  # dB
-        csid_val  = estimate_csid_awan2016(cpps, lh_series)
+        csid_val  = estimate_csid_awan2016(cpp, lh_series)
 
         # ----- Intensity/Pitch 추가 정보 -----
         intensity = call(snd, "To Intensity...", 100, 0.0, True)
@@ -168,20 +149,19 @@ def extract_sentence_features_with_cpps_csid(file_path: str) -> Optional[Dict[st
         sampling_rate  = float(snd.sampling_frequency)
 
         return {
-            "a_features": {
-                "jitter":  {"local": jitter_local, "rap": jitter_rap, "ppq5": jitter_ppq5, "ddp": jitter_ddp},
-                "shimmer": {"local": shimmer_local, "apq3": shimmer_apq3, "apq5": shimmer_apq5, "apq11": shimmer_apq11, "dda": shimmer_dda},
-                "hnr": hnr, "nhr": nhr
-            },
             "sentence_features": {
-                "cpps": cpps,         # CPPS (수동 근사 or 공식)
-                "lh_ratio_mean_db": float(np.mean(lh_series)) if lh_series.size else None,
-                "lh_ratio_sd_db":   float(np.std(lh_series, ddof=1)) if lh_series.size > 1 else None,
-                "csid_connected_estimate": csid_val,  # 근사치 (ADSV 동일 아님)
+                "cpp": cpp,         # cpp (수동 근사 or 공식)
+                # "lh_ratio_mean_db": float(np.mean(lh_series)) if lh_series.size else None,
+                # "lh_ratio_sd_db":   float(np.std(lh_series, ddof=1)) if lh_series.size > 1 else None,
+                "csid": csid_val,  # 근사치 (ADSV 동일 아님)
                 "sampling_data": {
                     "sampling_rate": sampling_rate,
-                    "energy": mean_energy,
-                    "frequency": mean_frequency,
+                    "data_points": [
+                        {
+                            "energy": mean_energy,
+                            "frequency": mean_frequency,
+                        }
+                    ]
                 },
             }
         }
@@ -190,8 +170,8 @@ def extract_sentence_features_with_cpps_csid(file_path: str) -> Optional[Dict[st
         print(f"CRITICAL ERROR: {e}")
         return None
 
-# ========== 사용 예시 ==========
-if __name__ == "__main__":
-    path = "wavs/LJ001-0017.wav"
-    feat = extract_sentence_features_with_cpps_csid(path)
-    print(json.dumps(feat, indent=2, ensure_ascii=False))
+# # ========== 사용 예시 ==========
+# if __name__ == "__main__":
+#     path = "wavs/LJ001-0017.wav"
+#     feat = extract_sentence_features_with_cpp_csid(path)
+#     print(json.dumps(feat, indent=2, ensure_ascii=False))
