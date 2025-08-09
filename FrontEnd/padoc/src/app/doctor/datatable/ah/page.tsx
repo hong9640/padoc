@@ -27,18 +27,23 @@ export default function DoctorAhDatatablePage() {
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
-  const { voiceData, loading, error, reset, fetchedNoDataForPatient } = usePatientTrainingStore();
+  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
 
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
 
+  useEffect(() => {
+    if (selectedPatient) {
+      fetchVoiceData(selectedPatient.account_id, selectedDateRange?.start, selectedDateRange?.end);
+    }
+  }, [selectedPatient, selectedDateRange, fetchVoiceData]);
+
   const ahData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_ah'), [voiceData]);
 
   const sortedData = useMemo(() => {
     return ahData
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-      .slice(0, 7);
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }, [ahData]);
 
   const availableDates = useMemo(() => {
@@ -53,18 +58,6 @@ export default function DoctorAhDatatablePage() {
     return [...new Set(dates)];
   }, [sortedData]);
 
-  const filteredDataByRange = useMemo(() => {
-    if (!selectedDateRange) return sortedData;
-    return sortedData.filter(item => {
-      try {
-        const itemDate = format(parseISO(item.created_at), 'yyyy-MM-dd');
-        return itemDate >= selectedDateRange.start && itemDate <= selectedDateRange.end;
-      } catch (error) {
-        return false;
-      }
-    });
-  }, [sortedData, selectedDateRange]);
-
   const filteredDataByDates = useMemo(() => {
     if (selectedDates.length === 0) return sortedData;
     return sortedData.filter(item => {
@@ -77,9 +70,7 @@ export default function DoctorAhDatatablePage() {
     });
   }, [sortedData, selectedDates]);
 
-  const displayData = selectedDates.length > 0 ? filteredDataByDates : 
-                     selectedDateRange ? filteredDataByRange : 
-                     sortedData;
+  const displayData = selectedDates.length > 0 ? filteredDataByDates : sortedData;
 
   const handleDateRangeChange = useCallback((startDate: string, endDate: string) => {
     setSelectedDateRange({ start: startDate, end: endDate });

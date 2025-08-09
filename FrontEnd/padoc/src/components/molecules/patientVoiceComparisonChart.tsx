@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { format, parseISO } from 'date-fns';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
 import RadarChart from '@/components/atoms/radarChart';
@@ -13,25 +13,10 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
   const voiceAhData = useMemo(() => data.filter(d => d.recording_type === 'voice_ah'), [data]);
 
   const [selectedData1Index, setSelectedData1Index] = useState<number>(0);
-  const [selectedData2Index, setSelectedData2Index] = useState<number>(-1); // -1은 비교하지 않음을 의미
+  const [selectedData2Index, setSelectedData2Index] = useState<number>(-1);
 
-  // 데이터가 2개 이상일 때만 비교 가능
   const canCompare = voiceAhData.length >= 2;
 
-  // voiceAhData가 없으면 렌더링하지 않음
-  if (voiceAhData.length === 0) {
-    return (
-      <div className="text-center py-8 text-gray-500">
-        비교할 'voice_ah' 녹음 데이터가 없습니다.
-      </div>
-    );
-  }
-
-  // 선택된 데이터들
-  const selectedData1 = voiceAhData[selectedData1Index];
-  const selectedData2 = canCompare && selectedData2Index >= 0 ? voiceAhData[selectedData2Index] : undefined;
-
-  // 데이터 옵션들 (시간순으로 정렬)
   const data1Options = useMemo(() => {
     return voiceAhData.map((item, index) => ({
       index,
@@ -59,15 +44,14 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
     return options;
   }, [data1Options, canCompare]);
 
-  // 데이터 선택 핸들러
-  const handleData1Change = (index: number) => {
+  const handleData1Change = useCallback((index: number) => {
     setSelectedData1Index(index);
     if (index === selectedData2Index && canCompare && selectedData2Index >= 0) {
       setSelectedData2Index(-1);
     }
-  };
+  }, [canCompare, selectedData2Index]);
 
-  const handleData2Change = (index: number) => {
+  const handleData2Change = useCallback((index: number) => {
     setSelectedData2Index(index);
     if (index === selectedData1Index && canCompare && index >= 0) {
       const newIndexForData1 = voiceAhData.findIndex((_, i) => i !== index);
@@ -75,7 +59,18 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
         setSelectedData1Index(newIndexForData1);
       }
     }
-  };
+  }, [canCompare, selectedData1Index, voiceAhData]);
+
+  if (voiceAhData.length === 0) {
+    return (
+      <div className="text-center py-8 text-gray-500">
+        비교할 'voice_ah' 녹음 데이터가 없습니다.
+      </div>
+    );
+  }
+
+  const selectedData1 = voiceAhData[selectedData1Index];
+  const selectedData2 = canCompare && selectedData2Index >= 0 ? voiceAhData[selectedData2Index] : undefined;
 
   return (
     <div className="w-full max-w-4xl mx-auto p-4">

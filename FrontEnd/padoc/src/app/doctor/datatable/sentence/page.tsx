@@ -27,19 +27,24 @@ export default function DoctorSentenceDatatablePage() {
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
-  const { voiceData, loading, error, reset, fetchedNoDataForPatient } = usePatientTrainingStore();
+  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
 
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [selectedDataForChart, setSelectedDataForChart] = useState<VoiceData | null>(null);
 
+  useEffect(() => {
+    if (selectedPatient) {
+      fetchVoiceData(selectedPatient.account_id, selectedDateRange?.start, selectedDateRange?.end);
+    }
+  }, [selectedPatient, selectedDateRange, fetchVoiceData]);
+
   const sentenceData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_sentence'), [voiceData]);
 
   const sortedData = useMemo(() => {
     return sentenceData
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-      .slice(0, 7);
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }, [sentenceData]);
 
   const availableDates = useMemo(() => {
@@ -54,18 +59,6 @@ export default function DoctorSentenceDatatablePage() {
     return [...new Set(dates)];
   }, [sortedData]);
 
-  const filteredDataByRange = useMemo(() => {
-    if (!selectedDateRange) return sortedData;
-    return sortedData.filter(item => {
-      try {
-        const itemDate = format(parseISO(item.created_at), 'yyyy-MM-dd');
-        return itemDate >= selectedDateRange.start && itemDate <= selectedDateRange.end;
-      } catch (error) {
-        return false;
-      }
-    });
-  }, [sortedData, selectedDateRange]);
-
   const filteredDataByDates = useMemo(() => {
     if (selectedDates.length === 0) return sortedData;
     return sortedData.filter(item => {
@@ -78,9 +71,7 @@ export default function DoctorSentenceDatatablePage() {
     });
   }, [sortedData, selectedDates]);
 
-  const displayData = selectedDates.length > 0 ? filteredDataByDates : 
-                     selectedDateRange ? filteredDataByRange : 
-                     sortedData;
+  const displayData = selectedDates.length > 0 ? filteredDataByDates : sortedData;
 
   const handleDateRangeChange = useCallback((startDate: string, endDate: string) => {
     setSelectedDateRange({ start: startDate, end: endDate });
@@ -104,7 +95,7 @@ export default function DoctorSentenceDatatablePage() {
       clearSelectedPatient();
       reset();
     }
-    setSelectedDataForChart(null); // 환자 변경 시 차트 데이터 리셋
+    setSelectedDataForChart(null);
   }, [clearSelectedPatient, reset, setSelectedPatient]);
 
   const handleSelectRowForChart = useCallback((rowData: VoiceData) => {

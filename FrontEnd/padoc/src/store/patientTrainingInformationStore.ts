@@ -47,8 +47,8 @@ interface PatientTrainingStore {
   voiceData: VoiceData[];
   loading: boolean;
   error: string | null;
-  fetchedNoDataForPatient: { [patientId: number]: boolean }; // New state to track no data
-  fetchVoiceData: (patientId: number) => Promise<void>;
+  fetchedNoDataForPatient: { [patientId: number]: boolean };
+  fetchVoiceData: (patientId: number, startDate?: string, endDate?: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -56,10 +56,9 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
   voiceData: [],
   loading: false,
   error: null,
-  fetchedNoDataForPatient: {}, // Initialize new state
+  fetchedNoDataForPatient: {},
   
-  // 환자 음성 데이터 요청
-  fetchVoiceData: async (patientId) => {
+  fetchVoiceData: async (patientId, startDate, endDate) => {
     set({ loading: true, error: null });
     const token = localStorage.getItem('access_token');
     if (!token) {
@@ -67,22 +66,19 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
       return;
     }
 
-    // Check if we've already fetched and found no data for this patient
-    if (usePatientTrainingStore.getState().fetchedNoDataForPatient[patientId] && usePatientTrainingStore.getState().voiceData.length === 0) {
-      set({ loading: false });
-      return;
-    }
-
     const today = new Date();
     const tomorrow = new Date(today.getTime() + 1 * 24 * 60 * 60 * 1000);
-    const endDate = tomorrow.toISOString().slice(0, 10);
+    const defaultEndDate = tomorrow.toISOString().slice(0, 10);
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const startDate = weekAgo.toISOString().slice(0, 10);
+    const defaultStartDate = weekAgo.toISOString().slice(0, 10);
+
+    const finalStartDate = startDate || defaultStartDate;
+    const finalEndDate = endDate || defaultEndDate;
     const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
 
     try {
       const res = await fetch(
-        `${beApiUrl}/dashboard/doctor/${patientId}?start_date=${startDate}&end_date=${endDate}`,
+        `${beApiUrl}/dashboard/doctor/${patientId}?start_date=${finalStartDate}&end_date=${finalEndDate}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -101,12 +97,11 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
         set((state) => ({
           voiceData: [],
           loading: false,
-          fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: true }, // Mark as no data
+          fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: true },
         }));
         return;
       }
 
-      // 날짜순으로 정렬 (최신이 먼저 오도록)
       const sortedList = list.sort((a, b) => 
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
@@ -114,18 +109,17 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
       set((state) => ({
         voiceData: sortedList,
         loading: false,
-        fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: false }, // Mark as data found
+        fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: false },
       }));
     } catch (e: any) {
       set((state) => ({
         error: e.message,
         loading: false,
-        fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: true }, // Mark as no data on error
+        fetchedNoDataForPatient: { ...state.fetchedNoDataForPatient, [patientId]: true },
       }));
     }
   },
 
-  // store 리셋
   reset: () => set({ voiceData: [], loading: false, error: null, fetchedNoDataForPatient: {} }),
 }));
 
