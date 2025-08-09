@@ -118,11 +118,18 @@ async def create_voice_record(
     await db.refresh(new_record)
 
     if related_voice_record_id is not None:
-        related_record = await db.get(VoiceRecord, related_voice_record_id)
-        if related_record:
-            related_record.related_records.append(new_record)
-            await db.commit()
-            await db.refresh(related_record)
+        statement = select(VoiceRecord, VoiceRecord.id == related_voice_record_id)
+        related_record = await db.execute(statement)
+        related_record = related_record.scalars().first()
+
+        if related_record is None:
+            raise BackEndInternalError("접근하려는 연관 음성 데이터가 존재하지 않습니다.")
+
+        related_record.related_voice_record_id = new_record.id
+
+        db.add(related_record)
+        await db.commit()
+        await db.refresh(related_record)
 
 
     return new_record.id

@@ -613,12 +613,6 @@
               "level 4"
             ],
             "example": "level3"
-          },
-          "date": {
-            "type": "string",
-            "format": "date-time",
-            "description": "심화 훈련 완료 일시 (YYYY-MM-DDTHH:MM:SSZ)",
-            "example": "2025-08-10T14:30:00Z"
           }
         }
       },
