@@ -17,8 +17,7 @@ from app.schemas.training import (
 from sqlmodel import select
 from app.db import get_session
 
-from app.services.training_service import DEFAULT_EXPIRES_IN, update_voice_record_status
-from training_service import S3_BUCKET_NAME, DEFAULT_EXPIRES_IN
+from app.services.training_service import DEFAULT_EXPIRES_IN, update_voice_record_status,S3_BUCKET_NAME
 
 # 파일 확인 프로토타입 코드
 """
