@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib import rc
 import parselmouth
+import app.exceptions as exceptions
 
 # ============================
 # 1. 음성 특성 추출 함수
@@ -50,4 +51,4 @@ def extract_features(file_path):
             "min_f0": min_f0,
         }
     except:
-        return [None] * 11
+        raise exceptions.BackEndInternalError("특징 추출 중 오류가 발생했습니다.")
