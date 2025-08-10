@@ -188,15 +188,15 @@ async def get_download_url(
     account_id = session_info["account_id"]
     role = session_info["role"]
 
-    if role != UserRoleEnum.PATIENT:
+    if role != UserRoleEnum.DOCTOR:
         raise PermissionDeniedError("환자가 아닙니다.")
     
     
-    download_url = await training_service.generate_download_url_for_patient(
+    download_url = await training_service.generate_download_url_for_doctor(
         db=db,
         s3_client=s3_client,
         record_id=record_id,
-        patient_id=account_id,
+        doctor_id=account_id,
     )
 
     return TrainingBasicDownloadResponse(download_url=download_url)
