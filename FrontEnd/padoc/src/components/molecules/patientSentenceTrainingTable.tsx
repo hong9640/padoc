@@ -75,11 +75,6 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
       getValue: (v: VoiceData | null) => v ? <button onClick={() => onSelectRow(v)} style={{ cursor: 'pointer' }}>📈</button> : "-",
       getRawValue: null,
     },
-    {
-      label: "재생",
-      getValue: (v: VoiceData | null) => v ? <button onClick={() => router.push(`/play/${v.voice_id}`)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
-      getRawValue: null,
-    },
     { label: "CPP", getValue: (v: VoiceData | null) => v?.sentence_features?.cpp?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.cpp },
     { label: "CSID", getValue: (v: VoiceData | null) => v?.sentence_features?.csid?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.csid },
   ], [router, onSelectRow]);
