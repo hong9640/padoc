@@ -77,7 +77,7 @@ def create_dummy_sentence_feature() -> SentenceFeatures:
     """문장 소리 특징(SentenceFeatures)에 대한 더미 데이터를 생성합니다."""
     sampling_data = {
         "data_points":[{"energy": random.uniform(0, 200),"frequency": random.uniform(0, 6000)}for _ in range(200)],
-        "sampling_rate": [random.uniform(0, 6000) for _ in range(10)],
+        "sampling_rate": random.uniform(0, 6000),
     }
     return SentenceFeatures(
         cpp=random.uniform(*CPP_RANGE),
