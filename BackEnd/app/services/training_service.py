@@ -7,7 +7,7 @@ from typing import Dict, Any
 from app.models.advanced_training_informations import AdvancedTrainingInformation
 from app.schemas.training import AdvTrainingInfromation
 from app import db, storage
-from app.models import Account, AhFeatures, SentenceFeatures
+from app.models import Account, AhFeatures, SentenceFeatures, PatientDoctorAccess
 from app.models.enums import FileStatusEnum, RecordingTypeEnum
 from app.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
@@ -21,6 +21,7 @@ from app.schemas.screening import (
     AhScreeningResult as AhFeaturesResponse,
     SentenceScreeningResult as SentenceFeaturessResponse,
 )
+from app.models.enums import ConnectionStatusEnum
 from app.extern.praat_service import analyze_ah_sound
 from app.extern.parkinson_model_service import analyze_sentence
 import boto3
@@ -219,37 +220,43 @@ async def process_check_status(
     
     return UploadStatusResponse(status=record.status)
 
-async def generate_download_url_for_patient(
+async def generate_download_url_for_doctor(
     db: AsyncSession,
     s3_client: botocore.client.BaseClient,
     record_id: int,
-    patient_id: int,
+    doctor_id: int,
 ) -> str:
     """
     환자 본인의 음성 파일 다운로드 URL을 생성합니다.
     """
-    # 1. record_id로 VoiceRecord 조회
-    statement = select(VoiceRecord).where(VoiceRecord.id == record_id)
-    result = await db.execute(statement)
-    record = result.scalars().first()
-
-    # 2. 레코드 존재 여부 및 소유권 확인
+    # 1. record_id로 VoiceRecord 조회 
+    record = await db.get(VoiceRecord, record_id)
     if not record:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"ID가 {record_id}인 레코드를 찾을 수 없습니다."
         )
 
-    if record.patient_id != int(patient_id):
+
+    # 2. 새로운 소유권 확인
+    patient_id = record.patient_id
+    statement = select(PatientDoctorAccess).where(
+    PatientDoctorAccess.doctor_id == doctor_id,
+    PatientDoctorAccess.patient_id == patient_id,
+    PatientDoctorAccess.connection_status == ConnectionStatusEnum.APPROVED
+    )
+    connection_result = await db.execute(statement)
+    connection = connection_result.scalars().first()
+    if not connection:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="자신의 데이터에만 접근할 수 있습니다."
+            detail="해당 환자의 데이터에 접근할 권한이 없습니다."
         )
+
     
     # 3. S3 키 생성
     s3_key = record.file_path
     
-
     # 4. Presigned URL 생성
     download_url = await create_download_presigned_url(
         s3_client,
