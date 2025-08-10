@@ -1,7 +1,7 @@
 # features.py
 
 from pydantic import BaseModel, ConfigDict
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 
 # JitterMetrics, ShimmerMetrics, SampledDataPoint, VoiceSamplingData 클래스는
 # 실제 데이터 구조와 맞지 않으므로 모두 삭제합니다.
@@ -18,6 +18,16 @@ class ShimmerMetrics(BaseModel):
     apq5: float
     apq11: float
     dda: float
+
+class DataPoint(BaseModel):
+    energy: Optional[float] = None
+    frequency: Optional[float] = None
+
+# "sampling_data" 딕셔너리에 해당하는 모델
+class SamplingData(BaseModel):
+    sampling_rate: Optional[float] = None
+    data_points: List[DataPoint] = []
+
 
 class AhFeatures(BaseModel):
     """'아' 발음 음향 분석 데이터"""
@@ -57,8 +67,7 @@ class SentenceFeatures(BaseModel):
     # DB 모델(models/sentence_features.py의 SentenceFeaturesBase)에 있는 필드를 그대로 가져옵니다.
     cpp: Optional[float] = None
     csid: Optional[float] = None
-    # sampling_data는 별도 모델이 아닌, 단순 딕셔너리로 받습니다.
-    sampling_data: Optional[Dict[str, Any]] = None
+    sampling_data: SamplingData
     
     model_config = ConfigDict(from_attributes=True)
 

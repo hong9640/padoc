@@ -14,7 +14,7 @@ from tqdm import tqdm # 진행 상황을 시각적으로 보여주는 라이브�
 # --------------------------------------------------------------
 # 저장된 모델 파일(.h5)이 코드와 같은 폴더에 있어야 합니다.
 try:
-    model = tf.keras.models.load_model('./savemodel_101_all_Dense_32.h5')
+    model = tf.keras.models.load_model('./app/extern/savemodel_101_all_Dense_32.h5')
     print("모델을 성공적으로 불러왔습니다.")
 except Exception as e:
     print(f"모델 로딩 중 오류가 발생했습니다: {e}")
@@ -116,30 +116,4 @@ def predict_parkinsons_from_single_file(voice_data):
     probability = model.predict(input_tensor)
 
     # 4. 결과 반환 (결과는 [[확률]] 형태로 나오므로 값만 추출)
-    return probability[0][0]
-
-# --- 함수 사용 예시 ---
-# 위에서 생성한 테스트 파일 중 하나로 예측을 수행해봅니다.
-# test_file_path_for_single_prediction = 'wavs/record.wav' 
-
-# IoT 기기에서 음성 파일이 저장되었다고 가정하고, 그 파일 경로를 함수에 전달합니다.
-predicted_probability = predict_parkinsons_from_single_file(test_file_path_for_single_prediction)
-
-if predicted_probability is not None:
-    print(f"\n--- 단일 파일 예측 결과 ---")
-    print(f"파일: '{test_file_path_for_single_prediction}'")
-    print(f"파킨슨병 확률: {predicted_probability * 100:.2f}%")
-
-    # 확률을 기반으로 최종 진단 결정 (예: 50% 기준)
-    if predicted_probability > 0.5:
-        print("진단: 파킨슨병일 가능성이 있습니다.")
-    else:
-        print("진단: 정상일 가능성이 높습니다.")
-
-# --------------------------------------------------------------
-# 4. 모델 예측 및 성능 평가
-# --------------------------------------------------------------
-# 전체 테스트 데이터에 대해 한 번에 예측 수행
-# probabilities = model.predict(X_test)
-# # Sigmoid 출력이므로 0.5를 기준으로 0 또는 1로 변환
-# predictions = (probabilities > 0.5).astype(int).flatten()
+    return int(probability[0][0] * 100)
