@@ -155,8 +155,6 @@ def extract_sentence_features_with_cpp_csid(file_path: str) -> Optional[Dict[str
                     "data_points": [{"energy": mean_energy, "frequency": mean_frequency}]
                 },
             },
-            # Jitter, Shimmer, HNR 등 다른 결과들도 여기에 추가하시면 됩니다.
-            # "a_features": { ... } 
         }
 
     except Exception as e:

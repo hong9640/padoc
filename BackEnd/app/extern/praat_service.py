@@ -38,15 +38,13 @@ async def analyze_sentence(voice_data: bytes) -> SentenceFeatures:
     # TODO: 더미 데이터 반환이므로 이후 수정 필요
     # 파킨슨병 진단 모델 결과 더미 데이터 (SentenceFeaturessResponse 스키마에 맞춤)
     return SentenceFeatures(
-        {
-            "cpp": 12.34,
-            "csid": 56.78,
-            "sampling_data": {
-                "sampling_rate": 44100,
-                "data_points": [
-                    {"energy": 0.9, "frequency": 150.0},
-                    {"energy": 0.8, "frequency": 152.3},
-                ],
-            },
-        }
-    )
+    cpp=12.34,
+    csid=56.78,
+    sampling_data={
+        "sampling_rate": 44100,
+        "data_points": [
+            {"energy": 0.9, "frequency": 150.0},
+            {"energy": 0.8, "frequency": 152.3},
+        ],
+    },
+)
