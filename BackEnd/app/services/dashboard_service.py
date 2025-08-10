@@ -1,6 +1,6 @@
 # app/services/dashboard_service.py
 
-from datetime import date
+from datetime import date, timedelta
 from typing import List
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +35,12 @@ async def get_patient_training_history(
         .order_by(AdvancedTrainingInformation.created_at.desc())
     )
     if start_date and end_date:
-        statement = statement.where(AdvancedTrainingInformation.created_at.between(start_date, end_date))
+        end_date_inclusive = end_date + timedelta(days=1)
+        statement = statement.where(
+            AdvancedTrainingInformation.created_at >= start_date,
+            AdvancedTrainingInformation.created_at < end_date_inclusive
+        )
+
 
     # 1. DB에서 원본 데이터 조회
     training_history_from_db = (await db.execute(statement)).scalars().all()
@@ -88,7 +93,11 @@ async def get_patient_voice_records(
     )
 
     if start_date and end_date:
-        statement = statement.where(VoiceRecord.created_at.between(start_date, end_date))
+        end_date_inclusive = end_date + timedelta(days=1)
+        statement = statement.where(
+            VoiceRecord.created_at >= start_date,
+            VoiceRecord.created_at < end_date_inclusive
+        )
 
     result = await db.execute(statement)
     return list(result.scalars().all())
