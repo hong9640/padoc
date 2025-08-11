@@ -20,7 +20,7 @@ pipeline {
                 echo '📋 환경 설정 중...'
                 sh '''
                     if [ ! -f .env ]; then
-                        echo "NEXT_PUBLIC_BE_API_URL=http://i13a106.p.ssafy.io:8000" > .env
+                        echo "NEXT_PUBLIC_BE_API_URL=${NEXT_PUBLIC_BE_API_URL}" > .env
                     fi
                 '''
             }
