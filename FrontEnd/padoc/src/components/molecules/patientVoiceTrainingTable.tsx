@@ -100,7 +100,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
 
   const metrics = useMemo(() => [
     {
-      label: "재생",
+      label: "음성파일 다운로드",
       getValue: (v: VoiceData | null) => v ? <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
       getRawValue: null,
     },
