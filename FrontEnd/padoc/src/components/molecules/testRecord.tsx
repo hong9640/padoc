@@ -205,7 +205,7 @@ export default function TestRecord({
         {/* 제목 */}
         <div className={styles.header}>
           <div className={styles.title}>
-            <Text>{testWord}</Text>
+            <Text fontSize="1.8rem">{testWord}</Text>
           </div>
         </div>
 
