@@ -27,6 +27,13 @@ class AdvTrainingProgressEnum(str, enum.Enum):
     level2 = "level 2"
     level3 = "level 3"
     level4 = "level 4"
+    level5 = "level 5"
+    level6 = "level 6"
+    level7 = "level 7"
+    level8 = "level 8"
+    level9 = "level 9"
+    level10 = "level 10"
+
 
 class FileStatusEnum(str, enum.Enum):
     """파일 업로드 및 처리 상태를 나타내는 Enum"""
