@@ -9,7 +9,7 @@ export default function TestGuideList() {
   const width = useAutoSizing();
 
   return (
-    <Container backgroundColor="beige" width={width} borderRadius="30px">
+    <Container backgroundColor="beige" width="100%" borderRadius="30px" padding="20px">
       <p style={{ textAlign: "center", fontWeight: "bold", fontSize: "1.5rem" }}>테스트 전 안내사항</p>
       <div style={{ fontSize: "16px", lineHeight: "1.6", textAlign: "initial" }}>
         <ol style={{ listStyleType: "decimal", paddingLeft: "20px" }}>

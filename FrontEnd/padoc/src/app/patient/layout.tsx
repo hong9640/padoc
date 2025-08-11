@@ -2,6 +2,7 @@
 import React from 'react';
 import styles from './patientLayout.module.css';
 
+
 export default function PatientLayout({ children }: { children: React.ReactNode }) {
   return (
     // 로고/전역 헤더 바로 아래 공간 전체를 패딩 주고

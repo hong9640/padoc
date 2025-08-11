@@ -1,0 +1,19 @@
+.title {
+  font-size: 1.7rem;   /* 기존보다 +0.2rem */
+  font-weight: 800;    /* 더 두껍게 */
+  text-align: center;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);   /* 전역 토큰 사용 */
+  margin: 0 0 8px;
+}
+
+.innerWrap {
+  width: 100%;
+  max-width: 760px;   /* 원래 useAutoSizing이 목표로 잡던 값 */
+  margin: 0 auto;     /* 가운데 정렬 */
+  box-sizing: border-box;
+}
+
+/* 혹시 모를 자식 초과 방지 */
+.cardBody > * { max-width: 100%; }
