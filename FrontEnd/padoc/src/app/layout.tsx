@@ -15,7 +15,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <header style={{ backgroundColor:"#e3f2fd" }}><Logo />
+        <header style={{ 
+          backgroundColor:"#e3f2fd", 
+          height: "clamp(60px, 10vh, 100px)",
+          display: "flex",
+          alignItems: "center",
+          padding: "0 clamp(10px, 2vw, 30px)"
+        }}>
+          <Logo />
         </header>
         <main>
           {children}
