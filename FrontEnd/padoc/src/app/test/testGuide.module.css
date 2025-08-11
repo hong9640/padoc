@@ -14,10 +14,8 @@
   min-height: 100vh;
   background: var(--bg);
   padding: 56px 1rem 3rem;
-  display: block;
 }
 
-/* 흰색 테두리 프레임 (다른 페이지와 톤 맞춤) */
 .surface {
   max-width: 1200px;
   margin: 0 auto;
@@ -48,7 +46,7 @@
   font-size: clamp(1rem, 1.5vw, 1.1rem);
 }
 
-/* 카드 공통 */
+/* 카드 */
 .contentCard {
   max-width: 980px;
   margin: 16px auto 20px;
@@ -73,7 +71,77 @@
   padding: 12px;
 }
 
-/* 하단 버튼 영역 */
+/* 가운데 정렬 래퍼 */
+.guideBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* 패널/버튼 수평 중앙 */
+  gap: 16px;
+  text-align: center;    /* 제목류는 중앙 정렬 */
+}
+
+/* 안내 패널(배경/타이포 강화) */
+.noticePanel {
+  width: 100%;
+  max-width: 760px;                /* 박스 자체를 가운데 정렬 */
+  margin: 0 auto;
+  padding: 18px 18px;
+  border-radius: 16px;
+  border: 1px solid #e4ecfa;
+  background: linear-gradient(180deg, #f7fbff 0%, #eef5ff 100%);
+  box-shadow: 0 6px 16px rgba(25, 118, 210, 0.06);
+  text-align: left;                /* 본문(목록)은 가독성 위해 좌측 정렬 */
+  line-height: 1.7;
+}
+
+/* TestGuideContainer 내부 일반 요소들의 가독성 업 (태그/클래스 미지정 대비) */
+.noticePanel :global(h1),
+.noticePanel :global(h2),
+.noticePanel :global(h3) {
+  text-align: center;
+  color: var(--ink-strong);
+  font-weight: 800;
+  font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+  margin: 0 0 12px;
+  letter-spacing: -0.01em;
+}
+.noticePanel :global(p) {
+  color: var(--text);
+  font-size: 1.05rem;
+  margin: 6px 0 10px;
+}
+.noticePanel :global(ol),
+.noticePanel :global(ul) {
+  margin: 8px auto 0;
+  padding-left: 1.2rem;          /* 숫자/불릿 들여쓰기 */
+  max-width: 640px;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+.noticePanel :global(li) {
+  margin: 4px 0;
+}
+
+/* 내부의 보조 설명(예: '자세한 상담은…')을 약간 더 얇게 */
+.noticePanel :global(small),
+.noticePanel :global(.subnote) {
+  display: block;
+  margin-top: 6px;
+  color: var(--sub);
+  font-size: 0.95rem;
+}
+
+/* TestGuideContainer 안의 버튼/링크가 중앙에 오도록 */
+.guideBody :global(button),
+.guideBody :global(a[role="button"]),
+.guideBody :global(.btn),
+.guideBody :global(.moveButton) {
+  display: inline-flex;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 하단 홈 버튼 */
 .actions {
   display: flex;
   justify-content: center;
@@ -85,4 +153,5 @@
   .page { padding-top: 48px; }
   .surface { padding: 16px 12px 20px; }
   .contentCard { margin: 12px auto 16px; }
+  .noticePanel { padding: 14px 14px; }
 }
