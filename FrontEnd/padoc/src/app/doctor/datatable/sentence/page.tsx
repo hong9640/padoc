@@ -29,16 +29,25 @@ export default function DoctorSentenceDatatablePage() {
   const { userData, setUser } = useUserStore();
   const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [selectedDataForChart, setSelectedDataForChart] = useState<VoiceData | null>(null);
 
+  // localStorage에서 토큰 가져오기
   useEffect(() => {
-    if (selectedPatient) {
-      fetchVoiceData(selectedPatient.account_id, selectedDateRange?.start, selectedDateRange?.end);
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
     }
-  }, [selectedPatient, selectedDateRange, fetchVoiceData]);
+  }, []);
+
+  useEffect(() => {
+    if (selectedPatient && accessToken) {
+      fetchVoiceData(selectedPatient.account_id, accessToken, selectedDateRange?.start, selectedDateRange?.end);
+    }
+  }, [selectedPatient, selectedDateRange, fetchVoiceData, accessToken]);
 
   const sentenceData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_sentence'), [voiceData]);
 
@@ -104,20 +113,19 @@ export default function DoctorSentenceDatatablePage() {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
+      if (!accessToken) {
         router.push('/');
         return;
       }
       if (!userData) {
         const res = await fetch(`${beApiUrl}/users/profile`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${accessToken}` }
         });
         if (res.ok) setUser(await res.json());
       }
     };
     fetchProfile();
-  }, [beApiUrl, router, setUser, userData]);
+  }, [beApiUrl, router, setUser, userData, accessToken]);
   
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');

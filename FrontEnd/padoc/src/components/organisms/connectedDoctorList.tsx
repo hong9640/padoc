@@ -25,12 +25,21 @@ interface Doctor {
 export default function DoctorConnectionManager() {
   const [pendingDoctors, setPendingDoctors] = useState<Doctor[]>([]);
   const [approvedDoctors, setApprovedDoctors] = useState<Doctor[]>([]);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
-  const accessToken = localStorage.getItem("access_token");
+
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem("access_token");
+      setAccessToken(token);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchDoctors = async () => {
+      if (!accessToken) return;
       try {
         const res = await fetch(`${beApiUrl}/users/connections`, {
           method: "GET",
@@ -70,9 +79,10 @@ export default function DoctorConnectionManager() {
       }
     };
     fetchDoctors();
-  }, [])
+  }, [accessToken, beApiUrl])
 
   const approveConnection = async (id: number) => {
+    if (!accessToken) return;
     try {
       const res = await fetch(`${beApiUrl}/users/connections/approve`, {
         method: "PUT",
@@ -94,6 +104,7 @@ export default function DoctorConnectionManager() {
   }
 
   const rejectConnection = async (id: number) => {
+    if (!accessToken) return;
     try {
       const res = await fetch(`${beApiUrl}/users/connections/reject`, {
         method: "PUT",
@@ -115,6 +126,7 @@ export default function DoctorConnectionManager() {
   }
 
   const removeConnection = async (id: number) => {
+    if (!accessToken) return;
     try {
       const res = await fetch(`${beApiUrl}/users/connections/${id}`, {
         method: "DELETE",

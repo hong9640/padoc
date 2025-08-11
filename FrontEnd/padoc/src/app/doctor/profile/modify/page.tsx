@@ -35,7 +35,9 @@ export default function Page() {
   const [ageError, setAgeError] = useState<string | null>(null);
 
   useEffect(() => {
-    setAccessToken(localStorage.getItem('access_token'));
+    if (typeof window !== 'undefined') {
+      setAccessToken(localStorage.getItem('access_token'));
+    }
     if (userData) {
       setLoginId(userData.login_id);
       setFullName(userData.full_name);

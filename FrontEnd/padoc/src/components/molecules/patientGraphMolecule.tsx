@@ -11,6 +11,15 @@ import DateRangeSelector from '../atoms/dateRangeSelector';
 export default function PatientGraphMolecule() {
   const trainings = useTrainStore((state) => state.trainings);
   const setTrainings = useTrainStore((state) => state.setTrainings);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
 
   // 날짜 내림차순 정렬
   const sorted = useMemo(() => {
@@ -23,7 +32,6 @@ export default function PatientGraphMolecule() {
 
   const handleRangeChange = useCallback(
     async (start: string, end: string) => {
-      const accessToken = localStorage.getItem('access_token');
       if (!accessToken) return;
 
       try {
@@ -48,7 +56,7 @@ export default function PatientGraphMolecule() {
         setTrainings([]); // 에러 발생 시 데이터 클리어
       }
     },
-    [beApiUrl, setTrainings]
+    [beApiUrl, setTrainings, accessToken]
   );
 
   // 최초 로딩 시 최신 7개만 선택

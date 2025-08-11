@@ -11,10 +11,19 @@ interface PatientVoiceTrainingTableProps {
 }
 
 const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ data }) => {
+  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const router = useRouter();
   const pageSize = 7;
 
-  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
 
   const allAhData = useMemo(() => data
     .filter(d => d.recording_type === 'voice_ah')
@@ -22,8 +31,6 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
 
   const totalItems = allAhData.length;
   const totalPages = Math.ceil(totalItems / pageSize);
-  const [currentPage, setCurrentPage] = useState(totalPages > 0 ? totalPages - 1 : 0);
-
   useEffect(() => {
     const newTotalPages = Math.ceil(allAhData.length / pageSize);
     setCurrentPage(newTotalPages > 0 ? newTotalPages - 1 : 0);
@@ -69,8 +76,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   });
 
   const handlePlay = useCallback(async (recordId: number) => {
-    const token = localStorage.getItem('access_token');
-    if (!token) {
+    if (!accessToken) {
       alert('로그인이 필요합니다.');
       return;
     }
@@ -78,7 +84,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
       const response = await fetch(`${beApiUrl}/training/basic/download/${recordId}`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${accessToken}`
         }
       });
       if (!response.ok) {
@@ -96,7 +102,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       console.error('음성 재생 중 오류 발생:', error);
       alert('음성 재생 중 오류가 발생했습니다.');
     }
-  }, []);
+  }, [accessToken]);
 
   const metrics = useMemo(() => [
     {

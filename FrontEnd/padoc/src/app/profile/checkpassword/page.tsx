@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Label from "@/components/atoms/label"
 import PasswordInputForm from "@/components/atoms/passwordInputForm"
 import SubmitButton from "@/components/atoms/submitButton"
@@ -13,15 +13,28 @@ import styles from './patientCheckPassword.module.css';
 export default function Page() {
   const router = useRouter()
   const [pwd, setPwd] = useState('');
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
 
   let nextRoute = '/'
   let beforeRoute = '/'
 
-  const accessToken = localStorage.getItem('access_token');
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const t = window.localStorage.getItem('access_token');
+        const r = window.localStorage.getItem('role');
+        setAccessToken(t);
+        setRole(r);
+      } finally {
+        setReady(true);
+      }
+    }
+  }, []);
 
-  const role = localStorage.getItem('role')
-  
   if (role === 'patient') {
     nextRoute = '/patient/profile/modify'
     beforeRoute = '/patient/profile'
@@ -68,7 +81,7 @@ export default function Page() {
       } else {
         handleError();
       }
-      
+
     } catch (err) {
       handleError();
     }

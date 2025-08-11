@@ -48,7 +48,7 @@ interface PatientTrainingStore {
   loading: boolean;
   error: string | null;
   fetchedNoDataForPatient: { [patientId: number]: boolean };
-  fetchVoiceData: (patientId: number, startDate?: string, endDate?: string) => Promise<void>;
+  fetchVoiceData: (patientId: number, accessToken: string, startDate?: string, endDate?: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -58,10 +58,9 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
   error: null,
   fetchedNoDataForPatient: {},
   
-  fetchVoiceData: async (patientId, startDate, endDate) => {
+  fetchVoiceData: async (patientId, accessToken, startDate, endDate) => {
     set({ loading: true, error: null });
-    const token = localStorage.getItem('access_token');
-    if (!token) {
+    if (!accessToken) {
       set({ loading: false, error: '로그인이 필요합니다.' });
       return;
     }
@@ -81,7 +80,7 @@ const usePatientTrainingStore = create<PatientTrainingStore>((set) => ({
         `${beApiUrl}/dashboard/doctor/${patientId}?start_date=${finalStartDate}&end_date=${finalEndDate}`,
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${accessToken}`,
             'Content-Type': 'application/json',
           },
         }

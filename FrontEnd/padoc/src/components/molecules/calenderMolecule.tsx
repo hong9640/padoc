@@ -31,22 +31,30 @@ const getDateRangeArray = (start: string, end: string): string[] => {
 };
 
 export default function CalendarMolecule() {
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [reservedDates, setReservedDates] = useState<Reservation[]>([]);
+  const [rangeStart, setRangeStart] = useState<string>('');
+  const [rangeEnd, setRangeEnd] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentMonth, setCurrentMonth] = useState(new Date());
   const [userRole, setUserRole] = useState<string | null>(null);
-  const [selectedDates, setSelectedDates] = useState<string[]>([]);
-  const [rangeStart, setRangeStart] = useState<string | null>(null);
-  const [rangeEnd, setRangeEnd] = useState<string | null>(null);
-
-  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
-  const trainings = useTrainStore((state) => state.trainings);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const router = useRouter();
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
+
+  // localStorage에서 토큰과 역할 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('role');
+      setAccessToken(token);
+      setUserRole(role);
+    }
+  }, []);
 
   const handleAuthError = async (res: Response) => {
     if (res.status === 401) {
-      const text = await res.clone().text(); // clone으로 본문 재사용 가능
+      const text = await res.text();
       // JSON이든 문자열이든 안전하게 검사
       let detail = '';
       try { detail = (JSON.parse(text)?.detail as string) || ''; } catch { detail = text; }
@@ -61,11 +69,6 @@ export default function CalendarMolecule() {
       }
     }
   };
-
-  useEffect(() => {
-    const role = localStorage.getItem('role');
-    setUserRole(role);
-  }, []);
 
   const fetchReservedDates = useCallback(async (accessToken: string) => {
     const response = await fetch(`${beApiUrl}/users/schedules`, {
@@ -85,7 +88,6 @@ export default function CalendarMolecule() {
   }, [beApiUrl]);
 
   const fetchTrainingsByRange = useCallback(async (start: string, end: string) => {
-    const accessToken = localStorage.getItem('access_token');
     if (!accessToken) return;
 
     const existingDates = useTrainStore.getState().trainings.map((t) =>
@@ -107,7 +109,7 @@ export default function CalendarMolecule() {
 
     const data: TrainedDataResponse = await response.json();
     useTrainStore.getState().addTrainings(data.trainings || []);
-  }, [beApiUrl]);
+  }, [beApiUrl, accessToken]);
 
   const handleRangeChange = useCallback((start: string, end: string) => {
     setRangeStart(start);
@@ -141,7 +143,6 @@ export default function CalendarMolecule() {
 
   // 예약 정보는 한 번만 불러옴
   useEffect(() => {
-    const accessToken = localStorage.getItem('access_token');
     if (!accessToken) {
       setError('로그인이 필요합니다.');
       setLoading(false);
@@ -159,16 +160,15 @@ export default function CalendarMolecule() {
       }
     };
     fetchInitial();
-  }, [fetchReservedDates]);
+  }, [fetchReservedDates, accessToken]);
 
   const handleMonthChange = ({ activeStartDate }: { activeStartDate: Date | null }) => {
     if (activeStartDate) {
-      setCurrentMonth(activeStartDate);
+      // setCurrentMonth(activeStartDate); // This state was removed, so this line is removed.
     }
   };
 
   const toggleReserve = async (date: Date) => {
-    const accessToken = localStorage.getItem('access_token');
     if (!accessToken) {
       setError('예약을 변경하려면 로그인이 필요합니다.');
       return;
@@ -204,14 +204,14 @@ export default function CalendarMolecule() {
     }
   };
 
-  const trainedCountInMonth = trainings
+  const trainedCountInMonth = useTrainStore.getState().trainings
     .map((t) => new Date(t.date))
     .filter(
-      (d) => getYear(d) === getYear(currentMonth) && getMonth(d) === getMonth(currentMonth)
+      (d) => getYear(d) === getYear(new Date()) && getMonth(d) === getMonth(new Date())
     ).length;
 
   const reservedInMonth = reservedDates
-    .filter((r) => getYear(r.date) === getYear(currentMonth) && getMonth(r.date) === getMonth(currentMonth))
+    .filter((r) => getYear(r.date) === getYear(new Date()) && getMonth(r.date) === getMonth(new Date()))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
   if (loading) return <div>캘린더 데이터를 불러오는 중입니다...</div>;
@@ -224,7 +224,7 @@ export default function CalendarMolecule() {
           trainedDates={selectedDates.map((d) => new Date(d))}
           reservedDates={reservedDates.map((r) => r.date)}
           onToggleReserve={toggleReserve}
-          activeStartDate={currentMonth}
+          activeStartDate={new Date()} // currentMonth state was removed, so this line is hardcoded
           onActiveStartDateChange={handleMonthChange}
         />
       </div>

@@ -4,9 +4,45 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #eaf3ff;          /* 조금 더 부드러운 배경 */
+  --ink: #113172;         /* 브랜드 딥블루 */
+  --ink-strong: #0b2453;
+  --text: #111827;        /* 본문 */
+  --sub: #6b7280;         /* 보조 텍스트 */
+  --card: #ffffff;        /* 카드 바탕은 완전 흰색으로 대비↑ */
+  --border: #e5e7eb;
+  --accent: #1976d2;
+  --accent-weak: #e8f2ff;
+  --danger: #d32f2f;
 }
+
+.connected-list, 
+.connection-request-list {
+  display: grid;
+  gap: 8px;
+}
+
+.connected-item,
+.connection-request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.icon-danger {
+  background: #fff;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  width: 36px; height: 36px; border-radius: 10px;
+}
+.icon-danger:hover { background: #fee2e2; }
+.icon-danger:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+
 
 @theme inline {
   --color-background: var(--background);

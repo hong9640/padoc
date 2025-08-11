@@ -1,15 +1,3 @@
-:root {
-  --bg: #eaf3ff;
-  --ink: #113172;
-  --ink-strong: #0b2453;
-  --text: #111827;
-  --sub: #6b7280;
-  --card: #ffffff;
-  --border: #edf2f7;
-  --accent: #1976d2;
-  --accent-weak: #e8f2ff;
-}
-
 .page {
   min-height: 100vh;
   background: var(--bg);

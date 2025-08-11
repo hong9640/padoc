@@ -31,6 +31,7 @@ interface UserData {
 export default function ProfilePage() {
   // 전역 스토어에서 userData를 가져옵니다.
   const { userData } = useUserStore();
+
   // 보기 쉬운 레이블 매핑 (UX 가독성 향상)
   const labelMap: Record<string, string> = {
     login_id: '아이디',

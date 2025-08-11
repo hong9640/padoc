@@ -2,7 +2,7 @@
 // 이 컴포넌트는 의사 대시보드 페이지를 렌더링합니다.
 'use client';
 
-import React, { useEffect, useMemo, useCallback } from 'react';
+import React, { useEffect, useMemo, useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useUserStore from '@/store/userStore';
 import NavBar from '@/components/molecules/navBar';
@@ -28,12 +28,13 @@ export default function DoctorDashboardPage() {
   const { userData, setUser } = useUserStore();
   const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
-    if (selectedPatient) {
-      fetchVoiceData(selectedPatient.account_id);
+    if (selectedPatient && accessToken) {
+      fetchVoiceData(selectedPatient.account_id, accessToken);
     }
-  }, [selectedPatient, fetchVoiceData]);
+  }, [selectedPatient, fetchVoiceData, accessToken]);
 
   const handleSelectPatient = useCallback((id: number | null, name: string) => {
     if (id !== null) {
@@ -44,22 +45,29 @@ export default function DoctorDashboardPage() {
     }
   }, [setSelectedPatient, clearSelectedPatient, reset]);
 
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
+
   useEffect(() => {
     const fetchProfile = async () => {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
+      if (!accessToken) {
         router.push('/');
         return;
       }
       if (!userData) {
         const res = await fetch(`${beApiUrl}/users/profile`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${accessToken}` }
         });
         if (res.ok) setUser(await res.json());
       }
     };
     fetchProfile();
-  }, [beApiUrl, router, setUser, userData]);
+  }, [beApiUrl, router, setUser, userData, accessToken]);
 
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');

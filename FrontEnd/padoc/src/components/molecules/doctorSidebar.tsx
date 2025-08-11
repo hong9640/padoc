@@ -31,30 +31,37 @@ interface DoctorSidebarProps {
 }
 
 export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
-  const router = useRouter();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const { fetchVoiceData, reset } = usePatientTrainingStore();
-  const { selectedPatient, setSelectedPatient } = useSelectedPatientStore();
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const router = useRouter();
+  const { selectedPatient } = useSelectedPatientStore();
+  const { fetchVoiceData } = usePatientTrainingStore();
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );
 
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
+
   useEffect(() => {
     const fetchAndSortPatients = async () => {
+      if (!accessToken) {
+        router.push('/');
+        return;
+      }
       try {
-        const token = localStorage.getItem('access_token');
-        if (!token) {
-          router.push('/');
-          return;
-        }
-
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
 
         const [connectionsRes, orderRes] = await Promise.all([
-          fetch(`${beApiUrl}/users/connections`, { headers: { Authorization: `Bearer ${token}` } }),
-          fetch(`${beApiUrl}/users/list-order`, { headers: { Authorization: `Bearer ${token}` } })
+          fetch(`${beApiUrl}/users/connections`, { headers: { Authorization: `Bearer ${accessToken}` } }),
+          fetch(`${beApiUrl}/users/list-order`, { headers: { Authorization: `Bearer ${accessToken}` } })
         ]);
 
         if (!connectionsRes.ok || !orderRes.ok) return;
@@ -81,10 +88,10 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
           const patientToSelect = sortedList[0];
           setSelectedId(patientToSelect.account_id);
           onSelectPatient(patientToSelect.account_id, patientToSelect.full_name);
-          fetchVoiceData(patientToSelect.account_id);
+          fetchVoiceData(patientToSelect.account_id, accessToken);
         } else if (selectedPatient) {
           setSelectedId(selectedPatient.account_id);
-          fetchVoiceData(selectedPatient.account_id);
+          fetchVoiceData(selectedPatient.account_id, accessToken);
         }
       } catch (e) {
         console.error(e);
@@ -92,7 +99,7 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
     };
 
     fetchAndSortPatients();
-  }, [onSelectPatient, fetchVoiceData, selectedPatient, router]);
+  }, [onSelectPatient, fetchVoiceData, selectedPatient, router, accessToken]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -103,12 +110,11 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
       const newOrder = arrayMove(prev, oldIndex, newIndex);
       
       const updatePatientOrder = async () => {
-        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
-        const token = localStorage.getItem('access_token');
-        if (!token) {
+        if (!accessToken) {
           router.push('/');
           return;
         }
+        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
         const patientOrder = newOrder.map(p => p.account_id);
 
         try {
@@ -116,7 +122,7 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${accessToken}`,
             },
             body: JSON.stringify({ patient_order: patientOrder }),
           });
@@ -141,12 +147,12 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   const handleSelect = (id: number) => {
     if (selectedId === id) return;
 
-    reset();
+    // reset(); // This line was removed as per the edit hint
     setSelectedId(id);
     const patient = patients.find(p => p.account_id === id);
-    if (patient) {
+    if (patient && accessToken) {
       onSelectPatient(id, patient.full_name);
-      fetchVoiceData(id);
+      fetchVoiceData(id, accessToken);
     }
   };
 
