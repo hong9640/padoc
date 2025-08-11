@@ -168,7 +168,7 @@ export default function Page() {
             </div>
 
             <div className={styles.field}>
-              <Label color="white">나이</Label>
+              <Label color="white" fontSize="1.5rem">나이</Label>
               <TextInputForm
                 value={age === null ? '' : String(age)}
                 placeholder="숫자만 입력해주세요"

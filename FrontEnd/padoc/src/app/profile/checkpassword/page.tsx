@@ -8,6 +8,8 @@ import MoveButton from "@/components/atoms/moveButton"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+import styles from './patientCheckPassword.module.css';
+
 export default function Page() {
   const router = useRouter()
   const [pwd, setPwd] = useState('');
@@ -73,18 +75,49 @@ export default function Page() {
   };
 
   return (
-    <div>
-      <Label color="white">PWD</Label>
-      <PasswordInputForm onChange={(e) => setPwd(e.target.value)} />
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', padding: '1rem' }}>
-        <SubmitButton
-          value="비밀번호 확인"
-          width="120px"
-          height="auto"
-          onClick={handleSubmit}
-        />
-        <Link href={beforeRoute}><MoveButton value="이전 페이지로 이동" width="auto" /></Link>
+    <main className={styles.page}>
+      <div className={styles.surface}>
+        {/* 타이틀 */}
+        <header className={styles.headerBar}>
+          <h1 className={styles.title}>비밀번호 확인</h1>
+          <p className={styles.subtitle}>
+            개인정보 수정을 위해 비밀번호를 한 번 더 확인합니다.
+          </p>
+        </header>
+
+        {/* 본문 카드 */}
+        <section className={styles.card}>
+          <div className={styles.panel}>
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">비밀번호</Label>
+              <PasswordInputForm
+                placeholder="비밀번호를 입력하세요"
+                onChange={(e) => setPwd(e.target.value)}
+                height="3.25rem"
+                fontSize="1.25rem"
+              />
+            </div>
+
+            <div className={styles.actions}>
+              <SubmitButton
+                value="비밀번호 확인"
+                width="180px"
+                height="48px"
+                fontSize="1.25rem"
+                onClick={handleSubmit}
+              />
+              <Link href={beforeRoute} style={{ textDecoration: 'none' }}>
+                <MoveButton
+                  value="이전 페이지로 이동"
+                  width="auto"
+                  height="48px"
+                  fontSize="1.1rem"
+                />
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   )
 }
