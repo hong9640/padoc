@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import MyCalendar from '../atoms/calendar';
 import { format, getMonth, getYear } from 'date-fns';
 import { useTrainStore } from '@/store/trainStore';
+import styles from './calenderMolecule.module.css';
+import { useRouter } from 'next/navigation';
 
 interface Reservation {
   schedule_id: number;
@@ -40,6 +42,25 @@ export default function CalendarMolecule() {
 
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
   const trainings = useTrainStore((state) => state.trainings);
+  const router = useRouter();
+
+  const handleAuthError = async (res: Response) => {
+    if (res.status === 401) {
+      const text = await res.clone().text(); // clone으로 본문 재사용 가능
+      // JSON이든 문자열이든 안전하게 검사
+      let detail = '';
+      try { detail = (JSON.parse(text)?.detail as string) || ''; } catch { detail = text; }
+
+      if (typeof detail === 'string' && detail.includes('Signature has expired')) {
+        alert('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('account_id');
+        router.replace('/'); // 로그인/홈으로 이동
+        throw new Error('SESSION_EXPIRED');
+      }
+    }
+  };
 
   useEffect(() => {
     const role = localStorage.getItem('role');
@@ -50,6 +71,8 @@ export default function CalendarMolecule() {
     const response = await fetch(`${beApiUrl}/users/schedules`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
+    await handleAuthError(response);
+
     if (!response.ok) throw new Error('예약 목록을 불러오는 데 실패했습니다.');
 
     const data: ReservedDataResponse = await response.json();
@@ -75,6 +98,7 @@ export default function CalendarMolecule() {
     const response = await fetch(`${beApiUrl}/dashboard/patient?start_date=${start}&end_date=${end}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
+    await handleAuthError(response);
 
     if (!response.ok) {
       console.error('훈련 데이터 fetch 실패:', response.status, await response.text());
@@ -158,6 +182,7 @@ export default function CalendarMolecule() {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${accessToken}` },
         });
+        await handleAuthError(response);
         if (!response.ok) throw new Error('예약 취소에 실패했습니다.');
         setReservedDates((prev) => prev.filter((r) => r.schedule_id !== reservation.schedule_id));
       } else {

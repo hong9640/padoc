@@ -55,36 +55,48 @@ export default function ProfilePage() {
 
   return (
     <main className={styles.page}>
-      {/* 헤더 */}
-      <header className={styles.headerBar}>
-        <h1 className={styles.title}>
+      {/* ✅ surface(흰 프레임) 안 우측 상단 전역 플로팅 */}
+      <div className={styles.globalLogout}>
+        <LogoutButton />
+      </div>
+
+      {/* 헤더(가운데) */}
+      <header
+        className={styles.headerBar}
+        style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}
+      >
+        <h1 className={styles.title} style={{ margin: 0, textAlign: 'center' }}>
           {userData ? `${userData.full_name}님` : '사용자'}의 프로필
         </h1>
-        
       </header>
 
-      {/* 탭 */}
-      <div className={styles.navRow}>
-        <nav aria-label="페이지 탭" className={styles.navWrap}>
+      {/* 탭 중앙 (↙︎ 여기서는 로그아웃 제거) */}
+      <div
+        className={styles.navRow}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr auto 1fr',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '12px',
+        }}
+      >
+        <div />
+        <nav aria-label="페이지 탭" className={styles.navWrap} style={{ gridColumn: 2, justifySelf: 'center' }}>
           <NavBar tabs={patientTabs} />
         </nav>
-
-        {/* 탭 줄 오른쪽으로 이동 */}
-        <div className={styles.navActions}>
-          <LogoutButton />
-        </div>
+        {/* ⛔️ 여기 있던 LogoutButton은 제거 */}
+        <div className={styles.navActions} style={{ gridColumn: 3, justifySelf: 'end', display: 'flex', gap: '8px' }} />
       </div>
+
       {/* 본문 */}
       <section className={styles.contentGrid}>
-        {/* 좌측: 사용자 정보 */}
         <section className={styles.card} aria-labelledby="profile-info-title">
           <h2 id="profile-info-title" className={styles.sectionTitle}>사용자 정보</h2>
-
           {userData ? (
             <>
               <dl className={styles.userList}>
                 {fieldOrder.map((field) => {
-                  if (!(field in userData)) return null;
                   const value = (userData as any)[field];
                   const display = value !== null && value !== '' ? String(value) : '입력 정보 없음';
                   return (
@@ -95,18 +107,10 @@ export default function ProfilePage() {
                   );
                 })}
               </dl>
-
               <div className={styles.actions}>
                 <Link href="/profile/checkpassword" style={{ textDecoration: 'none' }}>
-                  <MoveButton
-                    value="회원 정보 수정"
-                    width="auto"
-                    height="3.25rem"
-                    fontSize="1.2rem"
-                    backgroundColor="#1976D2"
-                    color="#FFFFFF"
-                    borderRadius="0.75rem"
-                  />
+                  <MoveButton value="회원 정보 수정" width="auto" height="3.25rem" fontSize="1.2rem"
+                    backgroundColor="#1976D2" color="#FFFFFF" borderRadius="0.75rem" />
                 </Link>
               </div>
             </>
@@ -115,7 +119,6 @@ export default function ProfilePage() {
           )}
         </section>
 
-        {/* 우측: 의사 연결 관리 */}
         <section className={styles.card} aria-labelledby="connection-title">
           <div className={styles.cardHeader}>
             <h2 id="connection-title" className={styles.sectionTitle}>의사 연결 관리</h2>
@@ -124,9 +127,7 @@ export default function ProfilePage() {
               <span className={`${styles.badge} ${styles.badgePrimary}`}>연결됨</span>
             </div>
           </div>
-
           <div className={styles.cardBody}>
-            {/* 내부 구조는 그대로 유지. 스타일은 래퍼에서만 조정 */}
             <DoctorConnectionManager />
           </div>
         </section>

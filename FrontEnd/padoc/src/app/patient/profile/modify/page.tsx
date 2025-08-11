@@ -9,6 +9,8 @@ import LogoutButton from "@/components/atoms/logout"
 import Label from '@/components/atoms/label';
 import TextInputForm from '@/components/atoms/textInputForm';
 
+import styles from './patientProfileEdit.module.css';
+
 interface UserData {
   login_id: string;
   full_name: string;
@@ -107,81 +109,84 @@ export default function Page() {
   };
 
   return (
-    <div>
-      <h1>환자계정 프로필 수정 페이지</h1>
-      <LogoutButton />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <main className={styles.page}>
+      {/* ✅ surface(흰 테두리) 내부 우측 상단 고정 */}
+      <div className={styles.globalLogout}>
+        <LogoutButton />
+      </div>
 
-        <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', border: '1px solid #ddd', borderRadius: '20px', backgroundColor: 'white' }}>
-          <h1 style={{ textAlign: 'center', fontSize: '1.8rem', marginBottom: '1.5rem' }}>프로필 수정</h1>
+      {/* 타이틀 */}
+      <header className={styles.headerBar}>
+        <h1 className={styles.title}>환자계정 프로필 수정 페이지</h1>
+      </header>
 
-          <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '1.5rem' }}>
-            <Label color="white">ID</Label>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-              <span style={{
-                display: 'inline-block',
-                height: 'auto',
-                width: '100%',
-                color: 'black',
-                textAlign: 'start',
-                fontSize: '1rem',
-                fontFamily: 'Arial',
-                fontStyle: 'normal',
-                backgroundColor: 'lightgray',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                padding: '4px 8px',
-                cursor: 'not-allowed'
-              }}>{loginId}</span>
+      {/* 메인 카드 */}
+      <section className={styles.formWrap}>
+        <div className={styles.card}>
+          {/* 기본 정보 */}
+          <h2 className={styles.sectionTitle} >기본 정보</h2>
+          <div className={styles.panel}>
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">ID</Label>
+              <span className={styles.readonly}>{loginId}</span>
             </div>
-            <Label color="white">full name</Label>
-            <TextInputForm value={fullName} onChange={(e) => setFullName(e.target.value)} />
+
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">이름</Label>
+              <TextInputForm value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            </div>
           </div>
 
-          <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
-            <Label color="white">선택사항</Label>
+          {/* 선택 정보 */}
+          <h2 className={styles.sectionTitle}>선택 정보</h2>
+          <div className={styles.panel}>
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">이메일</Label>
+              <TextInputForm value={email ? email : ''} onChange={(e) => setEmail(e.target.value)} />
+            </div>
 
-            <Label color="white">email</Label>
-            <TextInputForm value={email?email:''} onChange={(e) => setEmail(e.target.value)} />
-            <Label color="white">phone</Label>
-            <TextInputForm value={phone?phone:''} onChange={(e) => setPhone(e.target.value)} />
-            <Label color="white">address</Label>
-            <TextInputForm value={address?address:''} onChange={(e) => setAddress(e.target.value)} />
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">전화번호</Label>
+              <TextInputForm value={phone ? phone : ''} onChange={(e) => setPhone(e.target.value)} />
+            </div>
 
-            <Label color="white">gender</Label>
-            <select value={gender || ''} onChange={(e) => setGender(e.target.value as 'male' | 'female')} style={{ width: '100%', padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc', fontSize: '1rem' }}>
-              <option value="male" style={{ color: 'black' }}>남성</option>
-              <option value="female" style={{ color: 'black' }}>여성</option>
-            </select>
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">주소</Label>
+              <TextInputForm value={address ? address : ''} onChange={(e) => setAddress(e.target.value)} />
+            </div>
 
-            <Label color="white">age</Label>
-            <TextInputForm
-              value={age === null ? '' : String(age)}
-              placeholder="숫자만 입력해주세요"
-              onChange={handleAgeChange}
-            />
-            {ageError && (
-              <p style={{ color: 'salmon', fontSize: '0.9rem', marginTop: '0.2rem' }}>
-                {ageError}
-              </p>
-            )}
+            <div className={styles.field}>
+              <Label color="white" fontSize="1.5rem">성별</Label>
+              <select
+                value={gender || ''}
+                onChange={(e) => setGender(e.target.value as 'male' | 'female')}
+                className={styles.select}
+              >
+                <option value="male" >남성</option>
+                <option value="female">여성</option>
+              </select>
+            </div>
 
+            <div className={styles.field}>
+              <Label color="white">나이</Label>
+              <TextInputForm
+                value={age === null ? '' : String(age)}
+                placeholder="숫자만 입력해주세요"
+                onChange={handleAgeChange}
+              />
+              {ageError && <p className={styles.errorMsg}>{ageError}</p>}
+            </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
-            <SubmitButton
-              value="프로필 수정"
-              width="120px"
-              height="45px"
-              onClick={handleSubmit}
-            />
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <Link href={'/patient/profile'}><MoveButton value="이전 페이지로 이동" width="auto" /></Link>
+          {/* 액션 */}
+          <div className={styles.actions}>
+            <SubmitButton value="프로필 수정" width="140px" height="48px" onClick={handleSubmit} fontSize="1.5rem" />
+            <Link href="/patient/profile" style={{ textDecoration: 'none' }}>
+              <MoveButton value="이전 페이지로 이동" width="auto" height="48px" fontSize="1.5rem" />
+            </Link>
           </div>
         </div>
-      </div>
-    </div>
-  )
+      </section>
+    </main>
+  );
 }

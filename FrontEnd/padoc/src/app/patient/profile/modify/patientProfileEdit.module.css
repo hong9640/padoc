@@ -1,0 +1,144 @@
+:root {
+  --bg: #eaf3ff;
+  --ink: #113172;
+  --ink-strong: #0b2453;
+  --text: #111827;
+  --card: #ffffff;
+  --border: #edf2f7;
+  --accent: #1976d2;
+}
+
+/* 레이아웃 프레임 안쪽 전체 */
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 56px 1rem 3rem;        /* ⬅️ 우측 상단 플로팅 버튼 자리 확보 */
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  position: relative;             /* ⬅️ 플로팅 버튼 기준 */
+}
+
+/* 우측 상단 로그아웃 */
+.globalLogout {
+  position: absolute;
+  top: 12px;                      /* 프레임 상단과 간격 */
+  right: 16px;                    /* 프레임 우측과 간격 */
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+
+/* 헤더 */
+.headerBar {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+}
+.title {
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.2rem, 3.6vw, 2.8rem); /* ⬅️ 더 큼 */
+}
+
+/* 중앙 카드 래퍼 */
+.formWrap { position: relative; overflow: visible; }  /* 필요 시 */
+
+/* 메인 카드 */
+.card {
+  width: min(150%, 900px);               /* 원하는 넓이 유지 */
+  margin: 0;                             /* 기본 마진 제거 */
+  margin-left: calc(50% - min(150%, 900px) / 2);  /* ⬅️ 가운데 정렬 핵심 */
+  box-sizing: border-box;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(17,49,114,.06), 0 1px 2px rgba(17,49,114,.05);
+  padding: 20px 20px 24px;
+}
+
+/* 섹션 타이틀 */
+.sectionTitle {
+  color: var(--ink-strong);
+  font-weight: 800;
+  font-size: clamp(1.7rem, 1.7vw, 1.6rem);
+  margin: 8px 0 10px;
+}
+
+/* 파란 패널(필드 그룹) */
+.panel {
+  background: #1c2a53;
+  color: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+/* 필드 단위 */
+.field {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* 읽기전용 ID 박스 */
+.readonly {
+  display: inline-block;
+  width: 100%;
+  background: #e5e7eb;
+  color: #111827;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: not-allowed;
+  font-size: 1.5rem;
+}
+
+/* 셀렉트 */
+.select {
+  width: 100%;
+  padding: .6rem .75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+}
+
+/* 에러 메시지 */
+.errorMsg {
+  color: #ffb4b4;
+  font-size: 0.9rem;
+  margin: 2px 0 0;
+}
+
+/* 버튼 영역 */
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* 모바일 조정 */
+@media (max-width: 640px) {
+  .page { padding-top: 48px; }
+  .globalLogout { top: 8px; right: 12px; }
+  .card { padding: 16px; }
+}
+
+/* 헤더 */
+.headerBar {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* 모바일에서 너무 넓으면 100%로 복귀 */
+@media (max-width: 768px) {
+  .card { width: 100%; margin-left: 0; }
+}
