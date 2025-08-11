@@ -17,8 +17,9 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import SortablePatientButton from './sortablePatientButton';
+import useAuthStore from '@/store/authStore';
+import { authenticatedGet, authenticatedPost } from '@/utils/api';
 
-import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
 import useSelectedPatientStore from '@/store/selectedPatientStore';
 
 interface Patient {
@@ -31,36 +32,35 @@ interface DoctorSidebarProps {
 }
 
 export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
-  const router = useRouter();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const { fetchVoiceData, reset } = usePatientTrainingStore();
-  const { selectedPatient, setSelectedPatient } = useSelectedPatientStore();
+  const { accessToken, isAuthenticated } = useAuthStore();
+  const router = useRouter();
+  const { selectedPatient } = useSelectedPatientStore();
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );
 
+
+
   useEffect(() => {
     const fetchAndSortPatients = async () => {
+      if (!isAuthenticated) {
+        return;
+      }
       try {
-        const token = localStorage.getItem('access_token');
-        if (!token) {
-          router.push('/');
+        const [connectionsRes, orderRes] = await Promise.all([
+          authenticatedGet('/users/connections'),
+          authenticatedGet('/users/list-order')
+        ]);
+
+        if (connectionsRes.error || orderRes.error) {
           return;
         }
 
-        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
-
-        const [connectionsRes, orderRes] = await Promise.all([
-          fetch(`${beApiUrl}/users/connections`, { headers: { Authorization: `Bearer ${token}` } }),
-          fetch(`${beApiUrl}/users/list-order`, { headers: { Authorization: `Bearer ${token}` } })
-        ]);
-
-        if (!connectionsRes.ok || !orderRes.ok) return;
-
-        const { connections } = await connectionsRes.json();
-        const { patient_order: patientOrder } = await orderRes.json();
+        const { connections } = connectionsRes.data;
+        const { patient_order: patientOrder } = orderRes.data;
 
         const approved: Patient[] = connections
           .filter((c: any) => c.connection_status === 'approved')
@@ -81,18 +81,16 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
           const patientToSelect = sortedList[0];
           setSelectedId(patientToSelect.account_id);
           onSelectPatient(patientToSelect.account_id, patientToSelect.full_name);
-          fetchVoiceData(patientToSelect.account_id);
         } else if (selectedPatient) {
           setSelectedId(selectedPatient.account_id);
-          fetchVoiceData(selectedPatient.account_id);
         }
       } catch (e) {
-        console.error(e);
+        // 에러 처리
       }
     };
 
     fetchAndSortPatients();
-  }, [onSelectPatient, fetchVoiceData, selectedPatient, router]);
+  }, [onSelectPatient, selectedPatient, isAuthenticated]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -103,31 +101,17 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
       const newOrder = arrayMove(prev, oldIndex, newIndex);
       
       const updatePatientOrder = async () => {
-        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
-        const token = localStorage.getItem('access_token');
-        if (!token) {
-          router.push('/');
+        if (!isAuthenticated) {
           return;
         }
         const patientOrder = newOrder.map(p => p.account_id);
 
         try {
-          const response = await fetch(`${beApiUrl}/users/list-order`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ patient_order: patientOrder }),
-          });
-
-          if (!response.ok) {
+          const { error } = await authenticatedPost('/users/list-order', { patient_order: patientOrder });
+          if (error) {
             throw new Error('환자 순서 변경에 실패했습니다.');
           }
-
-          console.log('환자 순서가 성공적으로 업데이트되었습니다.');
         } catch (error) {
-          console.error('환자 순서 변경 요청 실패:', error);
           setPatients(prev);
         }
       };
@@ -141,12 +125,10 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   const handleSelect = (id: number) => {
     if (selectedId === id) return;
 
-    reset();
     setSelectedId(id);
     const patient = patients.find(p => p.account_id === id);
-    if (patient) {
+    if (patient && isAuthenticated) {
       onSelectPatient(id, patient.full_name);
-      fetchVoiceData(id);
     }
   };
 

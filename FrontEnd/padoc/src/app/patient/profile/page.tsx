@@ -1,16 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore';
+import useAuthStore from '@/store/authStore';
+import { authenticatedGet } from '@/utils/api';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
-import DoctorConnectionManager from '@/components/organisms/connectedDoctorList';
 
-import styles from './patientProfile.module.css'
+import styles from './patientProfile.module.css';
 
-// 네비게이션 탭 목록 (대시보드와 동일하게 사용)
+// 네비게이션 탭 목록
 const patientTabs = [
   { label: '대시보드', path: '/patient/dashboard' },
   { label: '개인정보', path: '/patient/profile' },
@@ -29,8 +31,73 @@ interface UserData {
 }
 
 export default function ProfilePage() {
-  // 전역 스토어에서 userData를 가져옵니다.
-  const { userData } = useUserStore();
+  const router = useRouter();
+  const { userData, setUser } = useUserStore();
+  const { isAuthenticated, role, isInitialized } = useAuthStore();
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 인증 상태 확인 - 초기화 완료 후에만 실행
+  useEffect(() => {
+    if (!isInitialized) {
+      return; // 아직 초기화되지 않았으면 대기
+    }
+
+    console.log('환자 프로필 페이지 로드:', { isAuthenticated, role });
+    
+    // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
+    if (!isAuthenticated) {
+      console.log('인증되지 않음 - 홈으로 리다이렉션');
+      router.push('/');
+      return;
+    }
+    
+    if (role !== 'patient') {
+      console.log('환자가 아님 - 홈으로 리다이렉션');
+      router.push('/');
+      return;
+    }
+
+    setIsLoading(false);
+  }, [isAuthenticated, role, router, isInitialized]);
+
+  // 사용자 정보 가져오기
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (!isAuthenticated || !isInitialized) {
+        return;
+      }
+      
+      if (!userData) {
+        try {
+          const { data, error } = await authenticatedGet('/users/profile');
+          if (error) {
+            router.push('/');
+            return;
+          }
+          setUser(data);
+        } catch (error) {
+          console.error('사용자 정보 가져오기 실패:', error);
+          router.push('/');
+        }
+      }
+    };
+
+    if (isAuthenticated && isInitialized && !isLoading) {
+      fetchUserProfile();
+    }
+  }, [isAuthenticated, isInitialized, userData, setUser, isLoading, router]);
+
+  // 초기화 중이거나 로딩 중이면 로딩 표시
+  if (!isInitialized || isLoading) {
+    return (
+      <main className={styles.page}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+          <p>로딩 중...</p>
+        </div>
+      </main>
+    );
+  }
+
   // 보기 쉬운 레이블 매핑 (UX 가독성 향상)
   const labelMap: Record<string, string> = {
     login_id: '아이디',
@@ -77,60 +144,49 @@ export default function ProfilePage() {
           display: 'grid',
           gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
-          gap: '12px',
-          marginBottom: '12px',
+          marginBottom: 12,
+          maxWidth: 1200,
+          marginInline: 'auto',
         }}
       >
-        <div />
-        <nav aria-label="페이지 탭" className={styles.navWrap} style={{ gridColumn: 2, justifySelf: 'center' }}>
+        <div></div> {/* 왼쪽 여백 */}
+        <nav aria-label="페이지 탭" className={styles.navWrap}>
           <NavBar tabs={patientTabs} />
         </nav>
-        {/* ⛔️ 여기 있던 LogoutButton은 제거 */}
-        <div className={styles.navActions} style={{ gridColumn: 3, justifySelf: 'end', display: 'flex', gap: '8px' }} />
+        <div></div> {/* 오른쪽 여백 */}
       </div>
 
       {/* 본문 */}
-      <section className={styles.contentGrid}>
-        <section className={styles.card} aria-labelledby="profile-info-title">
-          <h2 id="profile-info-title" className={styles.sectionTitle}>사용자 정보</h2>
+      <section className={styles.content}>
+        <div className={styles.profileCard}>
+          <h2 className={styles.sectionTitle}>사용자 정보</h2>
           {userData ? (
-            <>
-              <dl className={styles.userList}>
-                {fieldOrder.map((field) => {
-                  const value = (userData as any)[field];
-                  const display = value !== null && value !== '' ? String(value) : '입력 정보 없음';
-                  return (
-                    <div key={String(field)} className={styles.userRow}>
-                      <dt className={styles.term}>{labelMap[field as string] ?? field}</dt>
-                      <dd className={styles.desc}>{display}</dd>
-                    </div>
-                  );
-                })}
-              </dl>
-              <div className={styles.actions}>
-                <Link href="/profile/checkpassword" style={{ textDecoration: 'none' }}>
-                  <MoveButton value="회원 정보 수정" width="auto" height="3.25rem" fontSize="1.2rem"
-                    backgroundColor="#1976D2" color="#FFFFFF" borderRadius="0.75rem" />
-                </Link>
-              </div>
-            </>
-          ) : (
-            <p className={styles.emptyText}>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
-          )}
-        </section>
-
-        <section className={styles.card} aria-labelledby="connection-title">
-          <div className={styles.cardHeader}>
-            <h2 id="connection-title" className={styles.sectionTitle}>의사 연결 관리</h2>
-            <div className={styles.badgeRow}>
-              <span className={`${styles.badge} ${styles.badgeMuted}`}>연결 요청함</span>
-              <span className={`${styles.badge} ${styles.badgePrimary}`}>연결됨</span>
+            <div className={styles.profileInfo}>
+              {fieldOrder.map((field) => {
+                const value = userData[field];
+                const label = labelMap[field] || field;
+                return (
+                  <div key={field} className={styles.infoRow}>
+                    <span className={styles.label}>{label}</span>
+                    <span className={styles.value}>
+                      {value !== null ? String(value) : '입력 정보 없음'}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-          </div>
-          <div className={styles.cardBody}>
-            <DoctorConnectionManager />
-          </div>
-        </section>
+          ) : (
+            <p className={styles.errorMessage}>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
+          )}
+          
+          {userData && (
+            <div className={styles.actionButtons}>
+              <Link href="/patient/profile/modify">
+                <MoveButton value="회원 정보 수정" width="auto" />
+              </Link>
+            </div>
+          )}
+        </div>
       </section>
     </main>
   );

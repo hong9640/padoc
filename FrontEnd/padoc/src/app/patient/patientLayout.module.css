@@ -1,7 +1,3 @@
-:root {
-  --bg: #eaf3ff;
-}
-
 /* 전역 헤더(로고) 바로 아래의 전체 영역 */
 .pageWrap {
   background: var(--bg);

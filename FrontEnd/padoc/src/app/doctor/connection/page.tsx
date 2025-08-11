@@ -10,6 +10,7 @@ import useUserStore from "@/store/userStore";
 import LogoutButton from "@/components/atoms/logout";
 import MoveButton from "@/components/atoms/moveButton";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type ConnectionStatus = 'unconnected' | 'pending' | 'approved' | 'rejected' | 'disconnected';
 
@@ -24,15 +25,39 @@ interface Connection {
 
 const PatientConnectionManager: React.FC = () => {
   const [connections, setConnections] = useState<Connection[]>([]);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const { userData } = useUserStore();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
-  const accessToken = typeof window !== 'undefined'
-    ? localStorage.getItem('access_token')
-    : null;
+  const router = useRouter();
 
   const user = userData as any;
   const doctorId = user?.account_id as number;
   const doctorName = user?.full_name as string;
+
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('role');
+      
+      console.log('의사 연결 페이지 로드:', { token: !!token, role });
+      
+      setAccessToken(token);
+      
+      // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
+      if (!token) {
+        console.log('토큰이 없음 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+      
+      if (role !== 'doctor') {
+        console.log('의사가 아님 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+    }
+  }, []); // router 의존성 제거
 
   // 기존 연결/요청 목록 로드
   const fetchConnections = async () => {
@@ -53,6 +78,13 @@ const PatientConnectionManager: React.FC = () => {
       console.error("연결 목록 조회 실패", err);
     }
   };
+
+  // accessToken이 설정되면 연결 목록 가져오기
+  useEffect(() => {
+    if (accessToken) {
+      fetchConnections();
+    }
+  }, [accessToken]);
 
   // 이름 검색
   const handleSearch = async (query: string) => {
@@ -148,10 +180,6 @@ const PatientConnectionManager: React.FC = () => {
       await fetchConnections();
     }
   };
-
-  useEffect(() => {
-    fetchConnections();
-  }, []);
 
   const unconnected = connections.filter(c => c.connection_status === 'unconnected');
   const pending     = connections.filter(c => c.connection_status === 'pending');

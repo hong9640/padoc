@@ -24,20 +24,62 @@ const doctorTabs = [
 ];
 
 export default function DoctorAhDatatablePage() {
+  console.log('=== DoctorAhDatatablePage 컴포넌트 렌더링 시작 ===');
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
   const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  
+  console.log('컴포넌트 상태:', {
+    userData,
+    accessToken,
+    selectedPatient,
+    loading,
+    error
+  });
 
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
 
+  // localStorage에서 토큰 가져오기
   useEffect(() => {
-    if (selectedPatient) {
-      fetchVoiceData(selectedPatient.account_id, selectedDateRange?.start, selectedDateRange?.end);
+    console.log('=== 의사 아 발성 페이지 useEffect 시작 ===');
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('role');
+      
+      console.log('의사 아 발성 페이지 로드:', { token: !!token, role });
+      console.log('토큰 값:', token);
+      console.log('역할 값:', role);
+      
+      setAccessToken(token);
+      
+      // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
+      if (!token) {
+        console.log('❌ 토큰이 없음 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+      
+      if (role !== 'doctor') {
+        console.log('❌ 의사가 아님 - 홈으로 리다이렉션');
+        console.log('role !== doctor:', role !== 'doctor');
+        router.push('/');
+        return;
+      }
+      
+      console.log('✅ 인증 통과 - 페이지 렌더링 계속');
     }
-  }, [selectedPatient, selectedDateRange, fetchVoiceData]);
+    console.log('=== 의사 아 발성 페이지 useEffect 종료 ===');
+  }, []); // router 의존성 제거
+
+  useEffect(() => {
+    if (selectedPatient && accessToken) {
+      fetchVoiceData(selectedPatient.account_id, accessToken, selectedDateRange?.start, selectedDateRange?.end);
+    }
+  }, [selectedPatient, selectedDateRange, accessToken]); // fetchVoiceData 의존성 제거
 
   const ahData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_ah'), [voiceData]);
 
@@ -97,21 +139,34 @@ export default function DoctorAhDatatablePage() {
   }, [clearSelectedPatient, reset, setSelectedPatient]);
 
   useEffect(() => {
+    console.log('=== 프로필 fetch useEffect 시작 ===');
+    console.log('accessToken:', accessToken);
+    console.log('userData:', userData);
+    
     const fetchProfile = async () => {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        router.push('/');
-        return;
+      if (!accessToken) {
+        console.log('❌ accessToken이 없음 - 프로필 fetch 건너뜀');
+        return; // accessToken이 없으면 프로필 fetch를 건너뛰고 리다이렉션하지 않음
       }
       if (!userData) {
+        console.log('🔄 프로필 fetch 시작');
         const res = await fetch(`${beApiUrl}/users/profile`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${accessToken}` }
         });
-        if (res.ok) setUser(await res.json());
+        if (res.ok) {
+          const profileData = await res.json();
+          console.log('✅ 프로필 fetch 성공:', profileData);
+          setUser(profileData);
+        } else {
+          console.log('❌ 프로필 fetch 실패:', res.status);
+        }
+      } else {
+        console.log('✅ userData가 이미 있음 - 프로필 fetch 건너뜀');
       }
     };
     fetchProfile();
-  }, [beApiUrl, router, setUser, userData]);
+    console.log('=== 프로필 fetch useEffect 종료 ===');
+  }, [beApiUrl, setUser, userData, accessToken]); // router 의존성 제거
   
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');

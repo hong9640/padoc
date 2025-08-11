@@ -12,10 +12,19 @@ interface PatientSentenceTrainingTableProps {
 }
 
 const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ data, onSelectRow }) => {
+  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const router = useRouter();
   const pageSize = 7;
 
-  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
 
   const allSentenceData = useMemo(() => data
     .filter(d => d.recording_type === 'voice_sentence')
@@ -23,8 +32,6 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
 
   const totalItems = allSentenceData.length;
   const totalPages = Math.ceil(totalItems / pageSize);
-  const [currentPage, setCurrentPage] = useState(totalPages > 0 ? totalPages - 1 : 0);
-
   useEffect(() => {
     const newTotalPages = Math.ceil(allSentenceData.length / pageSize);
     setCurrentPage(newTotalPages > 0 ? newTotalPages - 1 : 0);
@@ -70,8 +77,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
   });
 
   const handlePlay = useCallback(async (recordId: number) => {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
+      if (!accessToken) {
         alert('로그인이 필요합니다.');
         return;
       }
@@ -79,7 +85,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
         const response = await fetch(`${beApiUrl}/training/basic/download/${recordId}`, {
           headers: {
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${accessToken}`
           }
         });
         if (!response.ok) {
@@ -97,7 +103,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
         console.error('음성 재생 중 오류 발생:', error);
         alert('음성 재생 중 오류가 발생했습니다.');
       }
-    }, []);
+    }, [accessToken]);
 
   const metrics = useMemo(() => [
     {
@@ -112,7 +118,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
         },
     { label: "CPP", getValue: (v: VoiceData | null) => v?.sentence_features?.cpp?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.cpp },
     { label: "CSID", getValue: (v: VoiceData | null) => v?.sentence_features?.csid?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.csid },
-  ], [router, onSelectRow]);
+  ], [router, onSelectRow, handlePlay]);
 
   const handleMetricClick = (label: string) => {
     const metric = metrics.find(m => m.label === label);

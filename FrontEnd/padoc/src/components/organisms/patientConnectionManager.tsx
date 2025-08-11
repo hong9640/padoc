@@ -22,15 +22,21 @@ interface Connection {
 
 export default function PatientConnectionManager() {
   const [connections, setConnections] = useState<Connection[]>([]);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const { userData } = useUserStore();
   const beApiUrl     = process.env.NEXT_PUBLIC_BE_API_URL!;
-  const accessToken = typeof window !== 'undefined'
-    ? localStorage.getItem('access_token')
-    : null;
 
   const user       = userData as any;
   const doctorId   = user?.account_id as number;
   const doctorName = user?.full_name  as string;
+
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
 
   // 1) approved + pending + rejected + disconnected 모두 가져오기
   async function fetchConnections() {
@@ -149,7 +155,7 @@ export default function PatientConnectionManager() {
 
   useEffect(() => {
     fetchConnections();
-  }, []);
+  }, [accessToken]); // accessToken이 변경될 때마다 다시 호출
 
   // 5) 상태별 분류
   const unconnected = connections.filter(c =>

@@ -1,9 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore';
+import useAuthStore from '@/store/authStore';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
 
@@ -28,8 +30,43 @@ interface UserData {
 }
 
 export default function ProfilePage() {
-  // 전역 스토어에서 userData를 가져옵니다.
+  const router = useRouter();
   const { userData } = useUserStore();
+  const { isAuthenticated, role, isInitialized } = useAuthStore();
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 인증 상태 확인 - 초기화 완료 후에만 실행
+  useEffect(() => {
+    if (!isInitialized) {
+      return; // 아직 초기화되지 않았으면 대기
+    }
+
+    console.log('의사 프로필 페이지 로드:', { isAuthenticated, role });
+    
+    // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
+    if (!isAuthenticated) {
+      console.log('인증되지 않음 - 홈으로 리다이렉션');
+      router.push('/');
+      return;
+    }
+    
+    if (role !== 'doctor') {
+      console.log('의사가 아님 - 홈으로 리다이렉션');
+      router.push('/');
+      return;
+    }
+
+    setIsLoading(false);
+  }, [isAuthenticated, role, router, isInitialized]);
+
+  // 초기화 중이거나 로딩 중이면 로딩 표시
+  if (!isInitialized || isLoading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <p>로딩 중...</p>
+      </div>
+    );
+  }
 
   return (
     <div>

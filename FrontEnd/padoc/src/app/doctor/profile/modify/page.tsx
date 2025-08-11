@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from "react"
+import { useRouter } from 'next/navigation';
 import useUserStore from "@/store/userStore"
 import SubmitButton from "@/components/atoms/submitButton"
 import MoveButton from "@/components/atoms/moveButton"
@@ -21,6 +22,7 @@ interface UserData {
 }
 
 export default function Page() {
+  const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
   
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -34,8 +36,33 @@ export default function Page() {
   const [age, setAge] = useState<number | null>(null);
   const [ageError, setAgeError] = useState<string | null>(null);
 
+  // localStorage에서 토큰 가져오기
   useEffect(() => {
-    setAccessToken(localStorage.getItem('access_token'));
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('role');
+      
+      console.log('의사 프로필 수정 페이지 로드:', { token: !!token, role });
+      
+      setAccessToken(token);
+      
+      // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
+      if (!token) {
+        console.log('토큰이 없음 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+      
+      if (role !== 'doctor') {
+        console.log('의사가 아님 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+    }
+  }, []); // router 의존성 제거
+
+  // 사용자 데이터 설정
+  useEffect(() => {
     if (userData) {
       setLoginId(userData.login_id);
       setFullName(userData.full_name);

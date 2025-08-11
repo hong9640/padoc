@@ -1,9 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import useUserStore from '@/store/userStore';
+import useAuthStore from '@/store/authStore';
+import { authenticatedGet } from '@/utils/api';
 import CalendarPage from '@/components/molecules/calenderMolecule';
 import PatientGraphMolecule from '@/components/molecules/patientGraphMolecule';
 
@@ -17,8 +20,67 @@ const patientTabs = [
 ];
 
 export default function DashboardPage() {
-  // 전역 스토어에서 직접 userData를 가져옵니다.
-  const { userData } = useUserStore();
+  const router = useRouter();
+  const { userData, setUser } = useUserStore();
+  const { accessToken, role, isAuthenticated, isInitialized } = useAuthStore();
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 인증 상태 확인 - 초기화 완료 후에만 실행
+  useEffect(() => {
+    if (!isInitialized) {
+      return; // 아직 초기화되지 않았으면 대기
+    }
+
+    // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
+    if (!isAuthenticated) {
+      router.push('/');
+      return;
+    }
+    
+    if (role !== 'patient') {
+      router.push('/');
+      return;
+    }
+    
+    setIsLoading(false);
+  }, [isAuthenticated, role, router, isInitialized]);
+
+  // 사용자 정보 가져오기
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (!isAuthenticated || !isInitialized) {
+        return;
+      }
+      
+      if (!userData) {
+        try {
+          const { data, error } = await authenticatedGet('/users/profile');
+          if (error) {
+            router.push('/');
+            return;
+          }
+          setUser(data);
+        } catch (error) {
+          router.push('/');
+        }
+      }
+    };
+
+    if (isAuthenticated && isInitialized && !isLoading) {
+      fetchUserProfile();
+    }
+  }, [isAuthenticated, isInitialized, userData, setUser, isLoading, router]);
+
+  // 초기화 중이거나 로딩 중이면 로딩 표시
+  if (!isInitialized || isLoading) {
+    return (
+      <main className={styles.page}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+          <p>로딩 중...</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
       <main className={styles.page}>

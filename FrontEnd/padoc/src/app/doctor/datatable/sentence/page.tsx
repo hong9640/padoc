@@ -29,16 +29,42 @@ export default function DoctorSentenceDatatablePage() {
   const { userData, setUser } = useUserStore();
   const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [selectedDataForChart, setSelectedDataForChart] = useState<VoiceData | null>(null);
 
+  // localStorage에서 토큰 가져오기
   useEffect(() => {
-    if (selectedPatient) {
-      fetchVoiceData(selectedPatient.account_id, selectedDateRange?.start, selectedDateRange?.end);
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('role');
+      
+      console.log('의사 문장 발성 페이지 로드:', { token: !!token, role });
+      
+      setAccessToken(token);
+      
+      // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
+      if (!token) {
+        console.log('토큰이 없음 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+      
+      if (role !== 'doctor') {
+        console.log('의사가 아님 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
     }
-  }, [selectedPatient, selectedDateRange, fetchVoiceData]);
+  }, []); // router 의존성 제거
+
+  useEffect(() => {
+    if (selectedPatient && accessToken) {
+      fetchVoiceData(selectedPatient.account_id, accessToken, selectedDateRange?.start, selectedDateRange?.end);
+    }
+  }, [selectedPatient, selectedDateRange, accessToken]); // fetchVoiceData 의존성 제거
 
   const sentenceData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_sentence'), [voiceData]);
 
@@ -104,20 +130,18 @@ export default function DoctorSentenceDatatablePage() {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        router.push('/');
-        return;
+      if (!accessToken) {
+        return; // accessToken이 없으면 프로필 fetch를 건너뛰고 리다이렉션하지 않음
       }
       if (!userData) {
         const res = await fetch(`${beApiUrl}/users/profile`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${accessToken}` }
         });
         if (res.ok) setUser(await res.json());
       }
     };
     fetchProfile();
-  }, [beApiUrl, router, setUser, userData]);
+  }, [beApiUrl, setUser, userData, accessToken]); // router 의존성 제거
   
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');

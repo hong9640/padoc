@@ -2,9 +2,11 @@
 // 이 컴포넌트는 의사 대시보드 페이지를 렌더링합니다.
 'use client';
 
-import React, { useEffect, useMemo, useCallback } from 'react';
+import React, { useEffect, useMemo, useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useUserStore from '@/store/userStore';
+import useAuthStore from '@/store/authStore';
+import { authenticatedGet } from '@/utils/api';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
 import SubmitButton from '@/components/atoms/submitButton';
@@ -24,16 +26,37 @@ const doctorTabs = [
 
 export default function DoctorDashboardPage() {
   const router = useRouter();
-  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
   const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
+  const { accessToken, role, isAuthenticated, isInitialized } = useAuthStore();
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 인증 상태 확인 - 초기화 완료 후에만 실행
+  useEffect(() => {
+    if (!isInitialized) {
+      return; // 아직 초기화되지 않았으면 대기
+    }
+
+    // 인증되지 않았거나 의사가 아닌 경우 홈으로 리다이렉션
+    if (!isAuthenticated) {
+      router.push('/');
+      return;
+    }
+    
+    if (role !== 'doctor') {
+      router.push('/');
+      return;
+    }
+
+    setIsLoading(false);
+  }, [isAuthenticated, role, router, isInitialized]);
 
   useEffect(() => {
-    if (selectedPatient) {
-      fetchVoiceData(selectedPatient.account_id);
+    if (selectedPatient && isAuthenticated && accessToken) {
+      fetchVoiceData(selectedPatient.account_id, accessToken);
     }
-  }, [selectedPatient, fetchVoiceData]);
+  }, [selectedPatient, isAuthenticated, accessToken, fetchVoiceData]);
 
   const handleSelectPatient = useCallback((id: number | null, name: string) => {
     if (id !== null) {
@@ -46,20 +69,23 @@ export default function DoctorDashboardPage() {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        router.push('/');
+      if (!isAuthenticated || !isInitialized) {
         return;
       }
       if (!userData) {
-        const res = await fetch(`${beApiUrl}/users/profile`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) setUser(await res.json());
+        try {
+          const { data, error } = await authenticatedGet('/users/profile');
+          if (error) {
+            return;
+          }
+          setUser(data);
+        } catch (error) {
+          // 에러 처리
+        }
       }
     };
     fetchProfile();
-  }, [beApiUrl, router, setUser, userData]);
+  }, [isAuthenticated, isInitialized, userData, setUser]);
 
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');
@@ -75,6 +101,15 @@ export default function DoctorDashboardPage() {
       secondLatestAh: ahData.length > 1 ? ahData[1] : null,
     };
   }, [voiceData]);
+
+  // 초기화 중이거나 로딩 중이면 로딩 표시
+  if (!isInitialized || isLoading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <p>로딩 중...</p>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
