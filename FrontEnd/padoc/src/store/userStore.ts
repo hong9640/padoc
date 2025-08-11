@@ -24,8 +24,17 @@ const useUserStore = create<UserState>()(
   persist<UserState, [], []>(
     (set) => ({
       userData: null,
-      setUser: (user) => set({ userData: user }),
-      clearUser: () => set({ userData: null }),
+      setUser: (user) => {
+        console.log('=== userStore setUser 호출 ===');
+        console.log('설정할 사용자 데이터:', user);
+        set({ userData: user });
+        console.log('=== userStore setUser 완료 ===');
+      },
+      clearUser: () => {
+        console.log('=== userStore clearUser 호출 ===');
+        set({ userData: null });
+        console.log('=== userStore clearUser 완료 ===');
+      },
     }),
     {
       name: 'user-storage',

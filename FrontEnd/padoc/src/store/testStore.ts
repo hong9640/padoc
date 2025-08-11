@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface VoiceAhState {
   jitter: {
@@ -108,28 +109,43 @@ const initialState = {
   exceedNormalCount: 0,
 };
 
-export const useTestStore = create<TestState>((set) => ({
-  ...initialState,
-  setAnswer: (questionId, value) =>
-    set((state) => ({
-      answers: {
-        ...state.answers,
-        [questionId]: value,
-      },
-    })),
-  setVoiceAh: (value) =>
-    set((state) => {
-      const exceedNormalCount = Object.keys(value).reduce((count, key) => {
-        const keyTyped = key as keyof VoiceAhState;
-        if (value[keyTyped] > state.normalRange[keyTyped]) {
-          return count + 1;
-        }
-        return count;
-      }, 0);
-      return { voice_ah: value, exceedNormalCount };
+export const useTestStore = create<TestState>()(
+  persist(
+    (set) => ({
+      ...initialState,
+      setAnswer: (questionId, value) =>
+        set((state) => ({
+          answers: {
+            ...state.answers,
+            [questionId]: value,
+          },
+        })),
+      setVoiceAh: (value) =>
+        set((state) => {
+          const exceedNormalCount = Object.keys(value).reduce((count, key) => {
+            const keyTyped = key as keyof VoiceAhState;
+            if (value[keyTyped] > state.normalRange[keyTyped]) {
+              return count + 1;
+            }
+            return count;
+          }, 0);
+          return { voice_ah: value, exceedNormalCount };
+        }),
+      setVoiceSentence: (value) => set({ voice_sentence: value }),
+      setTestMessage: (messages) => set({ testMessages: messages }),
+      setExceedNormalCount: (count) => set({ exceedNormalCount: count }),
+      reset: () => set(initialState),
     }),
-  setVoiceSentence: (value) => set({ voice_sentence: value }),
-  setTestMessage: (messages) => set({ testMessages: messages }),
-  setExceedNormalCount: (count) => set({ exceedNormalCount: count }),
-  reset: () => set(initialState),
-}));
+    {
+      name: 'test-storage',
+      // normalRange는 기본값이므로 persist하지 않음
+      partialize: (state) => ({
+        answers: state.answers,
+        voice_ah: state.voice_ah,
+        voice_sentence: state.voice_sentence,
+        testMessages: state.testMessages,
+        exceedNormalCount: state.exceedNormalCount,
+      }),
+    }
+  )
+);

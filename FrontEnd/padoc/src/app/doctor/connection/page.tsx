@@ -10,6 +10,7 @@ import useUserStore from "@/store/userStore";
 import LogoutButton from "@/components/atoms/logout";
 import MoveButton from "@/components/atoms/moveButton";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type ConnectionStatus = 'unconnected' | 'pending' | 'approved' | 'rejected' | 'disconnected';
 
@@ -27,6 +28,7 @@ const PatientConnectionManager: React.FC = () => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const { userData } = useUserStore();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
+  const router = useRouter();
 
   const user = userData as any;
   const doctorId = user?.account_id as number;
@@ -36,9 +38,26 @@ const PatientConnectionManager: React.FC = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('role');
+      
+      console.log('의사 연결 페이지 로드:', { token: !!token, role });
+      
       setAccessToken(token);
+      
+      // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
+      if (!token) {
+        console.log('토큰이 없음 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
+      
+      if (role !== 'doctor') {
+        console.log('의사가 아님 - 홈으로 리다이렉션');
+        router.push('/');
+        return;
+      }
     }
-  }, []);
+  }, []); // router 의존성 제거
 
   // 기존 연결/요청 목록 로드
   const fetchConnections = async () => {
