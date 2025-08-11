@@ -4,6 +4,7 @@ import Link from "next/link";
 import Container from "../atoms/container";
 import { useAutoSizing } from "@/hooks/useAutoSizing";
 import MoveButton from "../atoms/moveButton";
+import Text from "../atoms/text";
 
 export default function TestGuideList() {
   const width = useAutoSizing();
@@ -16,10 +17,16 @@ export default function TestGuideList() {
           <div>
             <li>
               테스트는 다음과 같은 과정으로 진행됩니다.
-              <ol type="a" style={{ listStyleType: "lower-alpha", paddingLeft: "20px" }}>
-                <li>자가 문진</li>
-                <li>아- 5초간 발성</li>
-                <li>정해진 문장 발성</li>
+              <ol type="a" style={{ listStyleType: "lower-alpha", paddingLeft: "20px", display: "flex", flexDirection: "row", gap: "10px" }}>
+                <Container backgroundColor="white" width="100%" borderRadius="10px" padding="10px">
+                  <Text textAlign="center">자가 문진</Text>
+                </Container>
+                <Container backgroundColor="white" width="100%" borderRadius="10px" padding="10px">
+                  <Text textAlign="center">모음 5초간 발성</Text>
+                </Container>
+                <Container backgroundColor="white" width="100%" borderRadius="10px" padding="10px">
+                  <Text textAlign="center">정해진 문장 발성</Text>
+                </Container>
               </ol>
             </li>
           </div>
