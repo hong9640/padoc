@@ -6,7 +6,7 @@ echo "🚀 PADOC Frontend Docker 배포 시작..."
 # 환경 변수 파일 확인
 if [ ! -f .env ]; then
     echo "⚠️  .env 파일이 없습니다. 기본값을 사용합니다."
-    echo "NEXT_PUBLIC_BE_API_URL=http://localhost:8080" > .env
+    echo "NEXT_PUBLIC_BE_API_URL=${NEXT_PUBLIC_BE_API_URL}" > .env
 fi
 
 # 기존 컨테이너와 이미지 정리
