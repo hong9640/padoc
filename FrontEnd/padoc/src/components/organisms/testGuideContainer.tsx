@@ -31,7 +31,7 @@ export default function TestGuideList() {
       </div>
       <Link
         href="/test/paperweight"
-        style={{ display: 'block', width: 'max-content', margin: '16px auto 0' }}
+        style={{ display: 'block', width: 'max-content', margin: '16px auto 0', textAlign: 'center' }}
       >
         <MoveButton value="테스트 진행하기" width="150px" />
       </Link>

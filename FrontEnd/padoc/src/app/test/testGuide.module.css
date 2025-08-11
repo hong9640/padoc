@@ -137,9 +137,13 @@
 .guideBody :global(.btn),
 .guideBody :global(.moveButton) {
   display: inline-flex;
+  justify-content: center;  /* 가로 중앙 */
+  align-items: center;      /* 세로 중앙 */
+  text-align: center;       /* 텍스트 중앙 */
   margin-left: auto;
   margin-right: auto;
 }
+
 
 /* 하단 홈 버튼 */
 .actions {
