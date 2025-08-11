@@ -6,8 +6,10 @@ import PasswordInputForm from "@/components/atoms/passwordInputForm"
 import SubmitButton from "@/components/atoms/submitButton"
 import MoveButton from "@/components/atoms/moveButton"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 export default function Page() {
+  const router = useRouter()
   const [pwd, setPwd] = useState('');
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
 
@@ -30,7 +32,7 @@ export default function Page() {
 
   const handleSuccess = () => {
     alert('비밀번호 확인이 완료되었습니다.');
-    window.location.href = nextRoute;
+    router.push(nextRoute);
   };
 
   const handleError = () => {
@@ -57,8 +59,14 @@ export default function Page() {
         throw new Error(errText || '비밀번호 확인에 실패하였습니다.');
       }
 
-      await response.json();
-      handleSuccess();
+      const data = await response.json();
+
+      if (data.result === true) {
+        handleSuccess();
+      } else {
+        handleError();
+      }
+      
     } catch (err) {
       handleError();
     }

@@ -86,6 +86,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       }
       const data = await response.json();
       const downloadUrl = data.download_url;
+      console.log(recordId, downloadUrl)
       if (downloadUrl) {
         window.open(downloadUrl, '_blank');
       } else {
