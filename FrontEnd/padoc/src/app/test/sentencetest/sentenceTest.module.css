@@ -1,14 +1,3 @@
-:global(:root) {
-  --bg: #eaf3ff;
-  --ink: #113172;
-  --ink-strong: #0b2453;
-  --text: #111827;
-  --card: #ffffff;
-  --border: #edf2f7;
-  --accent: #1976d2;
-  --accent-weak: #e8f2ff;
-}
-
 /* 페이지 배경 + 기준 */
 .page {
   min-height: 100vh;
@@ -31,18 +20,16 @@
 
 /* 프레임 우상단 로그아웃 */
 .globalLogout {
-  position: absolute;
-  top: 12px;
+  position: fixed;
+  top: 16px;
   right: 16px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
+  z-index: 40;
 }
 
 /* 타이틀 */
 .headerBar {
   max-width: 960px;
-  margin: 0 auto 12px;
+  margin: 0 auto 16px;
   text-align: center;
 }
 .title {
@@ -58,19 +45,22 @@
   font-size: 1rem;
 }
 
-/* 본문 2열 */
+/* 본문 그리드: 기본 1열 → 데스크톱 2열 */
 .grid {
   max-width: 1160px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
   gap: 24px;
+  grid-template-columns: 1fr; /* 기본 1열 */
 }
-@media (max-width: 980px) {
-  .grid { grid-template-columns: 1fr; }
+@media (min-width: 960px) {
+  .grid {
+    /* 축소 가능 컬럼: minmax(0, …) 가 핵심 */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
 }
 
-.leftCol { min-width: 0; } /* overflow 안전 */
+.leftCol { min-width: 0; }
 .rightCol { min-width: 0; }
 
 /* 우측 사이드 카드 */
@@ -101,13 +91,12 @@
   /* 가운데 정렬 */
   display: flex;
   flex-direction: column;
-  align-items: center;   /* 수평 중앙 */
-  justify-content: center; /* 수직 중앙(높이 있을 때) */
-  text-align: center;    /* 텍스트 중앙 */
-  gap: 12px;             /* 자식 간 간격(선택) */
-  /* min-height: 160px;  필요하면 박스 높이 부여 */
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  /* min-height: 160px; */
 }
-
 .tip {
   margin-top: 10px;
   color: #6b7280;
@@ -121,13 +110,18 @@
   margin-top: 16px;
 }
 
-/* ahTest와 동일한 섹션 카드 */
+/* 메인 콘텐츠 카드 */
 .contentCard {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: 0 8px 20px rgba(17,49,114,.06), 0 1px 2px rgba(17,49,114,.05);
   padding: 16px 16px 12px;
+
+  /* 넘침 방지 */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 카드 상단 타이틀 */
@@ -144,4 +138,24 @@
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 12px;
+
+  /* 넘침/축소 안전 */
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ===== 파형 클램프 ===== */
+.waveClamp {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: hidden; /* 파형 요소를 카드 내부로 클램프 */
+}
+
+/* 파형이 canvas/svg/div로 렌더돼도 폭을 부모에 맞춤 */
+.waveClamp > canvas,
+.waveClamp > svg,
+.waveClamp > div {
+  display: block;
+  width: 100%;
+  max-width: 100%;
 }

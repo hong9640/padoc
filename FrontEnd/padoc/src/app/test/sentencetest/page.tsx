@@ -33,7 +33,9 @@ export default function Page() {
           >
             <h2 id="record-title" className={styles.sectionTitle}>녹음하기</h2>
             <div className={styles.cardBody}>
-              <TestRecord testtype="voice_sentence" />
+              <div className={styles.waveClamp}>
+                <TestRecord testtype="voice_sentence" />
+              </div>
             </div>
           </section>
 
