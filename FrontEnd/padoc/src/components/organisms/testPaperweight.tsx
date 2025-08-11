@@ -6,6 +6,8 @@ import Text from "@/components/atoms/text";
 import { useAutoSizing } from "@/hooks/useAutoSizing";
 import RadioButton from "../atoms/radioButton";
 
+import styles from './testPaperweight.module.css';
+
 export default function TestPaperweight() {
   const width = useAutoSizing();
   const { answers, setAnswer } = useTestStore();
@@ -19,18 +21,20 @@ export default function TestPaperweight() {
 
   return (
     <main>
-      <Container backgroundColor="beige" borderRadius="30px" width={width} padding="20px">
-        <Text fontSize="24px" textAlign="center">
-          자가 문진
-        </Text>
-        <div style={{ fontSize: "16px", lineHeight: "1.6", textAlign: "initial" }}>
+      <Container backgroundColor="beige" borderRadius="30px" width='100%' padding="20px">
+        <div className={styles.title}>
+          <Text textAlign="center" fontSize='1.7rem'>
+            자가 문진
+          </Text>
+        </div>
+        <div style={{ fontSize: "1.45rem", lineHeight: "1.6", textAlign: "initial" }}>
           <p>아래의 질문에 답해주세요.</p>
           <div style={{ paddingLeft: "20px" }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: "10px" }}>
               <span>1. 입술, 턱, 손, 팔 또는 다리가 가만히 있을 때 떨립니까?</span>
               <div style={{ display: 'flex' }}>
-                <RadioButton id="q1_yes" name="q1" label="예" value="yes" onChange={handleRadioChange} checked={answers.q1 === 'yes'} />
-                <RadioButton id="q1_no" name="q1" label="아니오" value="no" onChange={handleRadioChange} checked={answers.q1 === 'no'} />
+                <RadioButton labelColor='#8A3B2E' selectedColor='#E76F51' id="q1_yes" name="q1" label="예" value="yes" onChange={handleRadioChange} checked={answers.q1 === 'yes'} />
+                <RadioButton labelColor='#0B4F9C' selectedColor='#1976D2' id="q1_no" name="q1" label="아니오" value="no" onChange={handleRadioChange} checked={answers.q1 === 'no'} />
               </div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: "10px" }}>

@@ -1,0 +1,121 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 56px 1rem 3rem;
+}
+
+.surface {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: var(--bg);
+  border: 4px solid #fff;
+  border-radius: 20px;
+  padding: 20px 16px 24px;
+  box-shadow: 0 8px 20px rgba(17,49,114,.06), 0 1px 2px rgba(17,49,114,.05);
+  position: relative;
+}
+
+/* 헤더 */
+.headerBar {
+  max-width: 920px;
+  margin: 0 auto 12px;
+  text-align: center;
+}
+.title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: clamp(2rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  margin: 0;
+  color: var(--sub);
+  font-size: clamp(1rem, 1.5vw, 1.1rem);
+}
+
+/* 카드 */
+.contentCard {
+  max-width: 980px;
+  margin: 16px auto 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 8px 20px rgba(17,49,114,.06),
+    0 1px 2px rgba(17,49,114,.05);
+  padding: 20px 20px 16px;
+}
+.sectionTitle {
+  color: var(--ink-strong);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+  margin: 0 0 10px;
+}
+.cardBody {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+/* 액션 영역 */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* 예 응답 수 뱃지 */
+.countPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid #e8eef7;
+  background: #f8fbff;
+  color: var(--ink-strong);
+  font-size: 1rem;
+}
+
+/* 제출 버튼 (MoveButton과 톤 맞춤) */
+.submitBtn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  height: 3.5rem;
+  padding: 0 1.5rem;
+  min-width: 12rem;
+
+  background: var(--ink);           /* #113172 */
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(17, 49, 114, .12);
+  cursor: pointer;
+  transition: transform .02s ease, box-shadow .18s ease;
+}
+
+.submitBtn:hover {
+  box-shadow: 0 8px 20px rgba(17, 49, 114, .16);
+}
+
+.submitBtn:active {
+  transform: translateY(1px);
+}
+
+/* 반응형 */
+@media (max-width: 980px) {
+  .page { padding-top: 48px; }
+  .surface { padding: 16px 12px 20px; }
+  .contentCard { margin: 12px auto 16px; }
+}

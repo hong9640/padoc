@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect } from "react";
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from "react";
 import { useAudioConverter } from '@/hooks/useAudioConverter'; // useAudioConverter 훅 임포트
 import { useTestStore } from '@/store/testStore';
 import Container from "../atoms/container";
@@ -14,6 +13,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import TestPaperweight from '../organisms/testPaperweight';
 import test from "node:test";
+
+import styles from './testRecord.module.css';
+
 
 interface TestRecordProps {
   testtype: string;
@@ -199,18 +201,42 @@ export default function TestRecord({
 
   return (
     <Container backgroundColor="beige" borderRadius="30px" padding="20px">
-      <Text>{testWord}</Text>
-      <div style={{ display: "flex", alignItems: 'center' }}>
-        <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
-        <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
-      </div>
-      {audioUrl && (
-        <div>
-          <Text>녹음 완료!</Text>
-          <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
+      <div className={styles.wrap}>
+        {/* 제목 */}
+        <div className={styles.header}>
+          <div className={styles.title}>
+            <Text>{testWord}</Text>
+          </div>
         </div>
-      )}
-      <Link href={nextTest}><MoveButton value='개발자용, 다음 테스트로' /></Link>
+
+        {/* 녹음/파형 영역 */}
+        <div className={styles.recordArea}>
+          <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>
+            <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
+          </div>
+
+          <div className={styles.waveCard}>
+            <div className={styles.waveInner}>
+              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+            </div>
+          </div>
+        </div>
+
+        {/* 녹음 완료 시 → 제출 UI 노출 */}
+        {audioUrl && (
+          <div className={styles.afterRecord}>
+            <span className={styles.badge}>녹음 완료</span>
+            <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
+          </div>
+        )}
+
+        {/* 개발자용 이동 버튼(그대로 유지) */}
+        <div className={styles.devAction}>
+          <Link href={nextTest}>
+            <MoveButton value="개발자용, 다음 테스트로" />
+          </Link>
+        </div>
+      </div>
     </Container>
   );
 }
