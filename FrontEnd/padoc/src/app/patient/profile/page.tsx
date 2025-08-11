@@ -181,7 +181,7 @@ export default function ProfilePage() {
           
           {userData && (
             <div className={styles.actionButtons}>
-              <Link href="/patient/profile/modify">
+              <Link href="/profile/checkpassword">
                 <MoveButton value="회원 정보 수정" width="auto" />
               </Link>
             </div>
