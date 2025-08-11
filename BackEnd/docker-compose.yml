@@ -2,6 +2,7 @@ version: '3.8'
 
 services:
   backend:
+    image: padoc-backend
     build: .
     ports:
       - "8000:8000"
