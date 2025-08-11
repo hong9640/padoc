@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { VoiceData } from "@/store/patientTrainingInformationStore";
@@ -69,12 +69,47 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
     });
   });
 
+  const handlePlay = useCallback(async (recordId: number) => {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        alert('로그인이 필요합니다.');
+        return;
+      }
+      try {
+        const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
+        const response = await fetch(`${beApiUrl}/training/basic/download/${recordId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        if (!response.ok) {
+          throw new Error('음성 파일 다운로드 URL 조회에 실패했습니다.');
+        }
+        const data = await response.json();
+        const downloadUrl = data.download_url;
+        console.log(recordId, downloadUrl)
+        if (downloadUrl) {
+          window.open(downloadUrl, '_blank');
+        } else {
+          alert('다운로드 URL을 찾을 수 없습니다.');
+        }
+      } catch (error) {
+        console.error('음성 재생 중 오류 발생:', error);
+        alert('음성 재생 중 오류가 발생했습니다.');
+      }
+    }, []);
+
   const metrics = useMemo(() => [
     {
       label: "그래프",
       getValue: (v: VoiceData | null) => v ? <button onClick={() => onSelectRow(v)} style={{ cursor: 'pointer' }}>📈</button> : "-",
       getRawValue: null,
     },
+    {
+          label: "음성파일 다운로드",
+          getValue: (v: VoiceData | null) => v ? <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
+          getRawValue: null,
+        },
     { label: "CPP", getValue: (v: VoiceData | null) => v?.sentence_features?.cpp?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.cpp },
     { label: "CSID", getValue: (v: VoiceData | null) => v?.sentence_features?.csid?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.csid },
   ], [router, onSelectRow]);
