@@ -38,7 +38,7 @@ def preprocess_wav_for_prediction(voice_data):
         # 2. 음성 신호에서 1초 구간 추출 (1.5초 ~ 2.5초)
         
         # 최소 2.5초(120000 샘플) 길이인지 확인
-        required_length = int(sr * 2.5)
+        required_length = int(sr * 1.5)
         if len(signal) < required_length:
             print(f"INFO: 음성 파일 '{voice_data}'의 길이가 2.5초 미만이라 패딩을 추가합니다.")
             # 길이가 짧으면 0으로 채워 2.5초를 만듭니다 (Zero Padding)
