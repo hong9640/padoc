@@ -31,7 +31,7 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - /home/ubuntu/S13P11A106/BackEnd/.env
+      - /home/ubuntu/PaDocService/docker/secure/.env
     networks:
       - padoc-network
     restart: unless-stopped
@@ -54,7 +54,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - swagger-docs:/app/padoc_api.json
+      - /home/ubuntu/PaDocService/docs:/app/padoc_api.json
     environment:
       - SWAGGER_URL=/app/padoc_api.json
     networks:

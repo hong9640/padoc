@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  backend:
+    image: padoc-backend  # 이전에 빌드한 이미지
+    build: .              # 또는 docker-compose build로 빌드
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./.env            # .env 파일을 환경 변수로 사용
