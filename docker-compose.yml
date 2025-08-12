@@ -3,7 +3,7 @@ version: '3.8'
 volumes:
   registry-image-data:
   registry-auth:
-  swagger_docs:
+  swagger-docs:
 
 networks:
   padoc-network:
@@ -12,7 +12,7 @@ networks:
 services:
   proxy:
     image: nginx:latest
-    container_name: nginx_proxy
+    container_name: nginx-proxy
     ports:
       - "80:80"
     volumes:
@@ -20,15 +20,14 @@ services:
     networks:
       - padoc-network
     depends_on:
-      - padoc_backend
-      - padoc_frontend
-      - registry-ui
-      - api_docs
+      - padoc-backend
+      - padoc-frontend
+      - api-docs
     restart: unless-stopped
 
-  padoc_backend:
+  padoc-backend:
     image: i13a106.p.ssafy.io:5000/padoc-backend
-    container_name: padoc_backend
+    container_name: padoc-backend
     ports:
       - "8000:8000"
     env_file:
@@ -37,9 +36,9 @@ services:
       - padoc-network
     restart: unless-stopped
 
-  padoc_frontend:
+  padoc-frontend:
     image: i13a106.p.ssafy.io:5000/padoc-frontend
-    container_name: padoc_frontend
+    container_name: padoc-frontend
     ports:
       - "3000:3000"
     environment:
@@ -49,13 +48,13 @@ services:
       - padoc-network
     restart: unless-stopped
 
-  api_docs:
+  api-docs:
     image: swaggerapi/swagger-ui:latest
-    container_name: swagger_ui
+    container_name: swagger-ui
     ports:
       - "8080:8080"
     volumes:
-      - swagger_docs:/app/padoc_api.json
+      - swagger-docs:/app/padoc_api.json
     environment:
       - SWAGGER_URL=/app/padoc_api.json
     networks:
@@ -81,6 +80,8 @@ services:
     networks:
       - padoc-network
     restart: unless-stopped
+    profiles:
+      - "docker-tools"
 
   registry-ui:
     image: joxit/docker-registry-ui:latest
@@ -97,3 +98,5 @@ services:
     depends_on:
       - registry
     restart: unless-stopped
+    profiles:
+      - "docker-tools"
