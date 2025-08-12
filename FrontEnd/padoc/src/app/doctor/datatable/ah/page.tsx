@@ -186,7 +186,7 @@ export default function DoctorAhDatatablePage() {
         onClick={handleRequestConnection}
         height='40px'
         width='100%'
-        backgroundColor='#113172'
+        backgroundColor='var(--brand-blue)'
         color='white'
         fontSize='1rem'
         borderRadius='8px'
@@ -199,7 +199,7 @@ export default function DoctorAhDatatablePage() {
         <section style={{ flex: 1 }}>
           {selectedPatient ? (
             <>
-              <h2 style={{ color: '#113172' }}>{selectedPatient.full_name}님의 /아/ 발성 훈련 데이터</h2>
+              <h2 style={{ color: 'var(--brand-blue)' }}>{selectedPatient.full_name}님의 /아/ 발성 훈련 데이터</h2>
               {loading && <p>로딩 중…</p>}
               {error && <p style={{ color: 'red' }}>{error}</p>}
               {!loading && !error && (

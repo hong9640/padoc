@@ -1,10 +1,10 @@
 :root {
-  --ink: #113172;
-  --text: #111827;
-  --sub: #6b7280;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --panel: #fff;
+  --ink: var(--brand-blue);
+  --text: var(--text);
+  --sub: var(--secondary);
+  --card: var(--white);
+  --border: var(--border);
+  --panel: var(--white);
 }
 
 .wrap {

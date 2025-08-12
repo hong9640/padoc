@@ -78,6 +78,17 @@
   --border-light: #DDD;       /* 연한 테두리 */
   --text-dark: #263238;       /* 진한 텍스트 */
   --text-light: #555;         /* 연한 텍스트 */
+  
+  /* 컴포넌트에서 사용되는 추가 색상들 */
+  --brand-blue: #113172;      /* 브랜드 블루 (기존 하드코딩된 색상) */
+  --success-green: #4CAF50;   /* 성공 그린 */
+  --warning-orange: #F59E0B;  /* 경고 오렌지 */
+  --sunday-red: #FF0000;      /* 일요일 빨강 */
+  --saturday-blue: #0000FF;   /* 토요일 파랑 */
+  --trained-green: #00FF00;   /* 훈련 완료 그린 */
+  --reserved-orange: #FFA500; /* 예약 오렌지 */
+  --danger-light: #FEE2E2;    /* 연한 위험 색상 */
+  --danger-border: #FCA5A5;   /* 위험 테두리 색상 */
 }
 
 /* ===== 다크 테마 (선택적) ===== */
@@ -97,6 +108,15 @@
     --gray-bg: #2A2A2A;
     --text-dark: #EDEDED;
     --text-light: #9CA3AF;
+    
+    /* 다크 테마에서의 추가 색상들 */
+    --brand-blue: #4A90E2;      /* 다크 테마에서는 더 밝은 블루 */
+    --success-green: #66BB6A;   /* 다크 테마에서는 더 밝은 그린 */
+    --warning-orange: #FFB74D;  /* 다크 테마에서는 더 밝은 오렌지 */
+    --sunday-red: #EF5350;      /* 다크 테마에서는 더 부드러운 빨강 */
+    --saturday-blue: #42A5F5;   /* 다크 테마에서는 더 부드러운 파랑 */
+    --trained-green: #66BB6A;   /* 다크 테마에서는 더 부드러운 그린 */
+    --reserved-orange: #FFB74D; /* 다크 테마에서는 더 부드러운 오렌지 */
   }
 }
 
@@ -122,18 +142,18 @@
 .icon-danger {
   background: var(--card);
   color: var(--danger);
-  border: 1px solid #FCA5A5;
+  border: 1px solid var(--danger-border);
   width: 36px; 
   height: 36px; 
   border-radius: 10px;
 }
 
 .icon-danger:hover { 
-  background: #FEE2E2; 
+  background: var(--danger-light); 
 }
 
 .icon-danger:focus-visible { 
-  outline: 3px solid #FCA5A5; 
+  outline: 3px solid var(--danger-border); 
   outline-offset: 2px; 
 }
 

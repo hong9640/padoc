@@ -162,7 +162,7 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
           onClick={handleRequestConnection}
           height='40px'
           width='100%'
-          backgroundColor='#113172'
+          backgroundColor='var(--brand-blue)'
           color='white'
           fontSize='1rem'
           borderRadius='8px'

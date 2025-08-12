@@ -2,7 +2,7 @@
   box-sizing: border-box;
   min-height: 100vh;
   padding: 24px 16px;
-  background: #e3f2fd; /* 환자 프로필과 같은 밝은 톤 */
+  background: var(--cyan-light); /* 환자 프로필과 같은 밝은 톤 */
 }
 
 .centerFill {
@@ -29,7 +29,7 @@
   margin: 0;
   font-size: 1.75rem; /* ~28px */
   font-weight: 800;
-  color: #1e3a8a; /* 네이비 계열 */
+  color: var(--primary); /* 네이비 계열 */
   text-align: center;
 }
 
@@ -43,7 +43,7 @@
 
 .navWrap {
   grid-column: 2 / 3;
-  background: #ffffff;
+  background: var(--white);
   border-radius: 12px;
   padding: 8px 12px;
   box-shadow: 0 6px 20px rgba(17, 49, 114, 0.15);
@@ -57,7 +57,7 @@
 }
 
 .profileCard {
-  background: #ffffff;
+  background: var(--white);
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 10px 30px rgba(17, 49, 114, 0.15);
@@ -67,7 +67,7 @@
   margin: 0 0 12px 0;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e3a8a;
+  color: var(--primary);
 }
 
 .profileInfo {
@@ -88,18 +88,18 @@
   gap: 8px;
   align-items: center;
   padding: 10px 12px;
-  background: #f9fbff;
-  border: 1px solid #eef3ff;
+  background: var(--accent-weak);
+  border: 1px solid var(--accent-weak);
   border-radius: 10px;
 }
 
 .label {
   font-weight: 600;
-  color: #26407a;
+  color: var(--ink-strong);
 }
 
 .value {
-  color: #1f2937; /* 회색 800 */
+  color: var(--text-dark); /* 회색 800 */
   word-break: break-word;
 }
 
@@ -111,9 +111,9 @@
 }
 
 .errorMessage {
-  color: #b91c1c; /* 붉은색 */
-  background: #fee2e2;
-  border: 1px solid #fecaca;
+  color: var(--danger); /* 붉은색 */
+  background: var(--danger-light);
+  border: 1px solid var(--danger-border);
   padding: 10px 12px;
   border-radius: 10px;
 }

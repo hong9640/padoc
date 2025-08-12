@@ -72,7 +72,7 @@
   padding: clamp(14px, 2vw, 18px);
   border-radius: 16px;
   border: 1px solid var(--accent-weak);
-  background: linear-gradient(180deg, var(--accent-weak) 0%, #eef5ff 100%);
+  background: linear-gradient(180deg, var(--accent-weak) 0%, var(--accent-weak) 100%);
   box-shadow: 0 6px 16px rgba(25, 118, 210, 0.06);
   text-align: left;
   line-height: 1.7;

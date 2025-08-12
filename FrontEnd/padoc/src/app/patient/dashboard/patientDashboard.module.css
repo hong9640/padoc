@@ -64,8 +64,8 @@
   margin: 0;
 }
 .cardBody {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--white);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
 }
@@ -81,20 +81,20 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #374151;
+  color: var(--text-dark);
   font-size: .95rem;
   padding: 4px 10px;
-  border: 1px solid #e8eef7;
+  border: 1px solid var(--accent-weak);
   border-radius: 999px;
-  background: #f8fbff;
+  background: var(--accent-weak);
 }
 .legendItem::before {
   content: "";
   width: 10px; height: 10px; border-radius: 999px;
   display: inline-block;
 }
-.legendTrained::before  { background: #4caf50; } /* 훈련 */
-.legendReserved::before { background: #f59e0b; } /* 예약 */
+.legendTrained::before  { background: var(--success-green); } /* 훈련 */
+.legendReserved::before { background: var(--warning-orange); } /* 예약 */
 
 
 /* 그래프 카드 영역: 버튼 자리를 위해 상단 여유 확보 */

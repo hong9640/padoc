@@ -139,10 +139,10 @@ export default function Page() {
       <LogoutButton />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
-        <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', border: '1px solid #ddd', borderRadius: '20px', backgroundColor: 'white' }}>
+        <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', border: '1px solid var(--border-light)', borderRadius: '20px', backgroundColor: 'var(--white)' }}>
           <h1 style={{ textAlign: 'center', fontSize: '1.8rem', marginBottom: '1.5rem' }}>프로필 수정</h1>
 
-          <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '1.5rem' }}>
+          <div style={{ backgroundColor: 'var(--dark-blue)', color: 'var(--white)', padding: '1rem', borderRadius: '10px', marginBottom: '1.5rem' }}>
             <Label color="white">ID</Label>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
               <span style={{
@@ -155,7 +155,7 @@ export default function Page() {
                 fontFamily: 'Arial',
                 fontStyle: 'normal',
                 backgroundColor: 'lightgray',
-                border: '1px solid #ccc',
+                border: '1px solid var(--gray-medium)',
                 borderRadius: '4px',
                 padding: '4px 8px',
                 cursor: 'not-allowed'
@@ -165,7 +165,7 @@ export default function Page() {
             <TextInputForm value={fullName} onChange={(e) => setFullName(e.target.value)} />
           </div>
 
-          <div style={{ backgroundColor: '#1C2A53', color: 'white', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
+          <div style={{ backgroundColor: 'var(--dark-blue)', color: 'var(--white)', padding: '1rem', borderRadius: '10px', marginBottom: '2rem' }}>
             <Label color="white">선택사항</Label>
 
             <Label color="white">email</Label>
@@ -176,7 +176,7 @@ export default function Page() {
             <TextInputForm value={address?address:''} onChange={(e) => setAddress(e.target.value)} />
 
             <Label color="white">gender</Label>
-            <select value={gender || ''} onChange={(e) => setGender(e.target.value as 'male' | 'female')} style={{ width: '100%', padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc', fontSize: '1rem' }}>
+            <select value={gender || ''} onChange={(e) => setGender(e.target.value as 'male' | 'female')} style={{ width: '100%', padding: '0.5rem', borderRadius: '5px', border: '1px solid var(--gray-medium)', fontSize: '1rem' }}>
               <option value="male" style={{ color: 'black' }}>남성</option>
               <option value="female" style={{ color: 'black' }}>여성</option>
             </select>
