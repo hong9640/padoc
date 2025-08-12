@@ -140,10 +140,19 @@ def extract_sentence_features_with_cpp_csid(file_path: str) -> Optional[Dict[str
         csid_val = estimate_csid_awan2016(cpp, lh_series)
 
         # ----- Intensity/Pitch 추가 정보 -----
-        intensity = call(snd, "To Intensity...", 100, 0.0, True)
+        intensity = call(snd, "To Intensity...", 100, 0.025, True)
         pitch = call(snd, "To Pitch...", 0.0, PITCH_FLOOR, PITCH_CEIL)
-        mean_energy = float(np.nan_to_num(call(intensity, "Get mean", 0, 0, "energy")))
-        mean_frequency = float(np.nan_to_num(call(pitch, "Get mean", 0, 0, "Hertz")))
+        # mean_energy = float(np.nan_to_num(call(intensity, "Get mean", 0, 0, "energy")))
+        # mean_frequency = float(np.nan_to_num(call(pitch, "Get mean", 0, 0, "Hertz")))
+        times = intensity.xs()
+        data_points = []
+        for t in times:
+            energy = intensity.get_value(t)
+            frequency = pitch.get_value_at_time(t)
+            energy_val = float(np.nan_to_num(energy))
+            frequency_val = float(np.nan_to_num(frequency))
+            data_points.append({"energy": energy_val, "frequency": frequency_val})
+
         sampling_rate = float(snd.sampling_frequency)
 
         return {
@@ -152,7 +161,7 @@ def extract_sentence_features_with_cpp_csid(file_path: str) -> Optional[Dict[str
                 "csid": csid_val,
                 "sampling_data": {
                     "sampling_rate": sampling_rate,
-                    "data_points": [{"energy": mean_energy, "frequency": mean_frequency}]
+                    "data_points": data_points
                 },
             },
         }
