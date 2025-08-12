@@ -200,7 +200,7 @@ export default function TestRecord({
   };
 
   return (
-    <Container backgroundColor="beige" borderRadius="30px" padding="20px">
+    <Container backgroundColor="var(--beige)" borderRadius="30px" padding="20px">
       <div className={styles.wrap}>
         {/* 제목 */}
         <div className={styles.header}>

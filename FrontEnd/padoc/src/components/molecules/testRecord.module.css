@@ -35,8 +35,8 @@
 .recCtrl {
   display: grid;
   place-items: center;
-  background: #f8fbff;
-  border: 1px solid #e8eef7;
+  background: var(--accent-weak, #f8fbff);
+  border: 1px solid var(--accent-weak, #e8eef7);
   border-radius: 16px;
   padding: 16px;
   transition: box-shadow .2s ease, border-color .2s ease, transform .12s ease;
@@ -48,7 +48,7 @@
 
 /* 파형 카드 */
 .waveCard {
-  background: #fff;
+  background: var(--card, #fff);
   border: 1px solid var(--border, #e5e7eb);
   border-radius: 16px;
   box-shadow:

@@ -18,7 +18,7 @@ interface ContainerProps {
 export default function Container({
   height = 'auto',
   width = '100%',
-  backgroundColor = 'white',
+  backgroundColor = 'var(--card)',
   border,
   borderRadius,
   padding = '1rem',

@@ -21,9 +21,9 @@ export default function RadioButton({
   value,
   height = '40px',
   width = '80px',
-  selectedColor = '#113172',
-  borderColor = '#ccc',
-  labelColor = '#000',
+  selectedColor = 'var(--primary)',
+  borderColor = 'var(--border)',
+  labelColor = 'var(--text)',
   checked,
   onChange,
 }: RadioButtonProps) {
@@ -60,7 +60,7 @@ export default function RadioButton({
       <style jsx>{`
         input[type="radio"]:checked + .radio-box {
           background-color: ${selectedColor};
-          color: white;
+          color: var(--white);
           border-color: ${selectedColor};
         }
 

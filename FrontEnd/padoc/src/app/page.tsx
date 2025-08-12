@@ -11,8 +11,7 @@ export default function Home() {
     <main
       style={{
         boxSizing: 'border-box',
-        // minHeight: '100vh',
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--bg)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -23,7 +22,7 @@ export default function Home() {
         style={{
           fontSize: '2.5rem',
           fontWeight: 700,
-          color: '#1E3A8A',
+          color: 'var(--ink)',
           margin: '0 0 0.5rem 0',
           textAlign: 'center',
         }}
@@ -33,7 +32,7 @@ export default function Home() {
       <h2
         style={{
           fontSize: '1.25rem',
-          color: '#374151',
+          color: 'var(--sub)',
           margin: '0 0 2rem 0',
           textAlign: 'center',
         }}
@@ -43,21 +42,19 @@ export default function Home() {
       <Link href="/test" style={{ textDecoration: 'none' }}>
         <MoveButton
           value="파킨슨 테스트"
-          width="20rem"            // 버튼 가로 256px
-          height="5rem"          // 버튼 세로 72px
-          fontSize="2rem"       // 텍스트 20px
-          backgroundColor="#1E3A8A"
-          color="#FFFFFF"
-          borderRadius="0.75rem"   // 모서리 12px
-          margin="1rem 0 0 0"      // 위쪽 여백 16px
+          width="20rem"
+          height="5rem"
+          fontSize="2rem"
+          backgroundColor="var(--primary)"
+          color="var(--background)"
+          borderRadius="0.75rem"
+          margin="1rem 0 0 0"
         />
       </Link>
 
       <div style={{ width: '100%', maxWidth: '35rem', marginBottom: '2rem' }}>
         <LoginComponent />
       </div>
-
-      
     </main>
   );
 }

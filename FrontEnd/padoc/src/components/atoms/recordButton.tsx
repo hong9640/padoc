@@ -10,18 +10,22 @@ export default function RecordButton({ isRecording, onClick }: RecordButtonProps
     <button
       onClick={onClick}
       style={{
-        width: '140px',
-        height: '140px',
-        backgroundColor: isRecording ? '#d93025' : '#113172',
+        width: '80px',
+        height: '80px',
+        borderRadius: '50%',
+        border: 'none',
+        backgroundColor: isRecording ? 'var(--danger)' : 'var(--primary)',
         color: 'white',
         fontSize: '1rem',
-        borderRadius: '100%',
-        border: 'solid white 2px',
         cursor: 'pointer',
-        transition: 'all 0.2s'
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transition: 'all 0.3s ease',
+        boxShadow: isRecording ? '0 0 20px rgba(220, 38, 38, 0.5)' : '0 4px 8px rgba(0, 0, 0, 0.2)',
       }}
     >
-      {isRecording ? '🔴 Recording' : '🎙️ Click to Record'}
+      {isRecording ? '■' : '●'}
     </button>
   );
 }

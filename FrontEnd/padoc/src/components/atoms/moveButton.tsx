@@ -22,8 +22,8 @@ export default function MoveButton({
   value = '이동',
   height = 'auto',  // 자동 높이
   width = '100px',
-  backgroundColor = '#113172',
-  color = 'white',
+  backgroundColor = 'var(--primary)',
+  color = 'var(--white)',
   fontSize = '1rem',
   borderRadius = '6px',
   border = 'none',
@@ -52,8 +52,8 @@ export default function MoveButton({
       style={{
         minHeight: height,
         width,
-        backgroundColor: disabled ? '#cccccc' : backgroundColor,
-        color: disabled ? '#666666' : color,
+        backgroundColor: disabled ? 'var(--gray-medium)' : backgroundColor,
+        color: disabled ? 'var(--gray-dark)' : color,
         fontSize,
         borderRadius,
         border,

@@ -16,7 +16,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <header style={{
-          backgroundColor: "#ffffff",
+          backgroundColor: "var(--white)",
           height: "clamp(60px, 10vh, 100px)",
           display: "flex",
           alignItems: "center",
@@ -26,7 +26,7 @@ export default function RootLayout({
           <Logo />
           <h1 style={{
             fontSize: '2rem',
-            color: '#1E3A8A',
+            color: 'var(--ink)',
             margin: '0 1rem',
             fontWeight: 700,
           }}>PaDoc</h1>

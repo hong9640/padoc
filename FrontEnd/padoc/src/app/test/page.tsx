@@ -28,8 +28,8 @@ export default function TestGuidePage() {
             width="15rem"
             height="4rem"
             fontSize="1.5rem"
-            backgroundColor="#113172"
-            color="#FFFFFF"
+            backgroundColor="var(--ink)"
+            color="var(--background)"
             borderRadius="0.75rem"
             margin="0"
           />

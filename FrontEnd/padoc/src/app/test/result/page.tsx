@@ -114,12 +114,12 @@ export default function ResultPage() {
         <div className={styles.actions}>
           <Link href="/">
             <MoveButton
-              value="초기 화면으로"
-              width="18rem"
-              height="3.5rem"
-              fontSize="1.1rem"
-              backgroundColor="#1976D2"
-              color="#FFFFFF"
+              value="홈으로 돌아가기"
+              width="15rem"
+              height="4rem"
+              fontSize="1.5rem"
+              backgroundColor="var(--accent)"
+              color="var(--white)"
               borderRadius="0.75rem"
               margin="0"
             />

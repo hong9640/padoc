@@ -71,8 +71,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
       data: normalizeVoiceData({
         ah_features: normalRange,
       } as VoiceData),
-      backgroundColor: 'rgba(144, 238, 144, 0.6)', // 연두색
-      borderColor: 'rgba(144, 238, 144, 1)',
+      backgroundColor: 'var(--success)', // 연두색
+      borderColor: 'var(--success)',
       borderWidth: 0,
     });
   }
@@ -89,8 +89,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
   datasets.push({
     label: data1Label,
     data: normalizeVoiceData(data1),
-    backgroundColor: 'rgba(100, 149, 237, 0.3)', // 파랑
-    borderColor: 'rgba(100, 149, 237, 1)',
+    backgroundColor: 'var(--accent)', // 파랑
+    borderColor: 'var(--accent)',
     borderWidth: 3,
   });
 
@@ -107,8 +107,8 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     datasets.unshift({
       label: data2Label,
       data: normalizeVoiceData(data2),
-      backgroundColor: 'rgba(255, 99, 132, 0.3)', // 빨강
-      borderColor: 'rgba(255, 99, 132, 1)',
+      backgroundColor: 'var(--warning)', // 빨강
+      borderColor: 'var(--warning)',
       borderWidth: 3,
     });
   }
