@@ -91,11 +91,16 @@ export default function ResultPage() {
                   height="280px"
                   showLegend={false}
                   showLabels={false}
-                  showNormalRangeInfo={true}
+                  showNormalRangeInfo={false}
                 />
               </div>
-              <div className={styles.chartFooter}>
-                초과 항목: <strong>{exceedNormalCount}개</strong>
+              <div className={styles.chartInfo}>
+                <div className={styles.normalRangeInfo}>
+                  초록색 영역: 정상 범위
+                </div>
+                <div className={styles.chartFooter}>
+                  초과 항목: <strong>{exceedNormalCount}개</strong>
+                </div>
               </div>
             </div>
           </section>

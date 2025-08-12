@@ -32,6 +32,9 @@
   color: var(--ink);
   margin: 0 0 0.5rem 0;
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .subtitle {
@@ -40,6 +43,9 @@
   margin: 0;
   text-align: center;
   line-height: 1.5;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 본문 그리드: 기본 1열 → 데스크톱 2열 */
@@ -73,6 +79,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 /* 카드 상단 타이틀 */
@@ -82,9 +89,10 @@
   font-size: clamp(1.15rem, 1.7vw, 1.55rem);
   margin: 0 0 clamp(8px, 1.2vw, 10px);
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
-
-
 
 /* 우측 사이드 카드 */
 .sideCard {
@@ -99,6 +107,9 @@
   justify-content: center;
   text-align: center;
   gap: 12px;
+  /* 넘침 방지 */
+  overflow: hidden;
+  min-width: 0;
 }
 
 .sideTitle {
@@ -107,6 +118,9 @@
   font-weight: 800;
   font-size: 1.2rem;
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .sideHelp {
@@ -114,15 +128,19 @@
   color: var(--sub);
   font-size: 0.95rem;
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
-
-
 
 .tip {
   margin-top: 10px;
   color: var(--sub);
   font-size: 0.9rem;
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 하단 네비 */
@@ -137,6 +155,7 @@
   inline-size: 100%;
   max-inline-size: 100%;
   overflow: hidden; /* 파형 요소를 카드 내부로 클램프 */
+  min-width: 0;
 }
 
 /* 파형이 canvas/svg/div로 렌더돼도 폭을 부모에 맞춤 */
@@ -167,6 +186,18 @@
   .subtitle {
     font-size: 1.1rem;
   }
+  
+  .sideTitle {
+    font-size: 1.1rem;
+  }
+  
+  .sideHelp {
+    font-size: 0.9rem;
+  }
+  
+  .tip {
+    font-size: 0.85rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -180,5 +211,17 @@
   
   .subtitle {
     font-size: 1rem;
+  }
+  
+  .sideTitle {
+    font-size: 1rem;
+  }
+  
+  .sideHelp {
+    font-size: 0.85rem;
+  }
+  
+  .tip {
+    font-size: 0.8rem;
   }
 }

@@ -14,10 +14,13 @@ export default function TestGuideList() {
       boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)",
       border: "2px solid var(--border)",
       maxWidth: "1080px",
+      width: "100%",
       margin: "0 auto",
       borderRadius: "1.5rem",
       backgroundColor: "var(--white)",
-      padding: "2rem"
+      padding: "clamp(1rem, 2.2vw, 2rem)",
+      boxSizing: "border-box",
+      overflow: "hidden"
     }}>
       {/* 제목 섹션 */}
       <div style={{
@@ -28,16 +31,20 @@ export default function TestGuideList() {
       }}>
         <h1 style={{
           fontWeight: "700",
-          fontSize: "2rem",
+          fontSize: "clamp(1.5rem, 2.2vw, 2rem)",
           color: "var(--ink-strong)",
-          margin: "0 0 0.5rem 0"
+          margin: "0 0 0.5rem 0",
+          wordWrap: "break-word",
+          overflowWrap: "break-word"
         }}>
           테스트 전 안내사항
         </h1>
         <p style={{
-          fontSize: "1rem",
+          fontSize: "clamp(0.9rem, 1.1vw, 1rem)",
           color: "var(--text-weak)",
-          margin: "0"
+          margin: "0",
+          wordWrap: "break-word",
+          overflowWrap: "break-word"
         }}>
           테스트 진행 전 반드시 확인해주세요
         </p>
@@ -45,20 +52,24 @@ export default function TestGuideList() {
 
       {/* 안내사항 내용 */}
       <div style={{
-        fontSize: "1.1rem",
+        fontSize: "clamp(1rem, 1.2vw, 1.1rem)",
         lineHeight: "1.8",
         color: "var(--text)",
-        marginBottom: "2rem"
+        marginBottom: "2rem",
+        wordWrap: "break-word",
+        overflowWrap: "break-word"
       }}>
         <ol style={{
           listStyleType: "decimal",
-          paddingLeft: "1.5rem",
+          paddingLeft: "clamp(1rem, 1.5vw, 1.5rem)",
           margin: "0"
         }}>
           <li style={{
-            fontSize: "1.2rem",
+            fontSize: "clamp(1.1rem, 1.3vw, 1.2rem)",
             marginBottom: "1.5rem",
-            fontWeight: "600"
+            fontWeight: "600",
+            wordWrap: "break-word",
+            overflowWrap: "break-word"
           }}>
             <div style={{ marginBottom: "1rem" }}>
               테스트는 다음과 같은 과정으로 진행됩니다.
@@ -75,10 +86,10 @@ export default function TestGuideList() {
                 backgroundColor: "var(--primary-light)",
                 width: "100%",
                 borderRadius: "1rem",
-                padding: "1.5rem",
+                padding: "clamp(1rem, 1.5vw, 1.5rem)",
                 border: "2px solid var(--primary)",
                 textAlign: "center",
-                position: "relative"
+                position: "relative",
               }}>
                 <div style={{
                   position: "absolute",
@@ -100,15 +111,17 @@ export default function TestGuideList() {
                 </div>
                 <Text
                   textAlign="center"
-                  fontSize="1.1rem"
+                  fontSize="clamp(1rem, 1.2vw, 1.1rem)"
                   color="var(--ink-strong)"
                 >
                   자가 문진
                 </Text>
                 <p style={{
-                  fontSize: "0.9rem",
+                  fontSize: "clamp(0.8rem, 1vw, 0.9rem)",
                   color: "var(--text-weak)",
-                  margin: "0.5rem 0 0 0"
+                  margin: "0.5rem 0 0 0",
+                  wordWrap: "break-word",
+                  overflowWrap: "break-word"
                 }}>
                   기본적인 건강 상태 확인
                 </p>
@@ -118,10 +131,10 @@ export default function TestGuideList() {
                 backgroundColor: "var(--primary-light)",
                 width: "100%",
                 borderRadius: "1rem",
-                padding: "1.5rem",
+                padding: "clamp(1rem, 1.5vw, 1.5rem)",
                 border: "2px solid var(--primary)",
                 textAlign: "center",
-                position: "relative"
+                position: "relative",
               }}>
                 <div style={{
                   position: "absolute",
@@ -143,15 +156,17 @@ export default function TestGuideList() {
                 </div>
                 <Text
                   textAlign="center"
-                  fontSize="1.1rem"
+                  fontSize="clamp(1rem, 1.2vw, 1.1rem)"
                   color="var(--ink-strong)"
                 >
                   모음 5초간 발성
                 </Text>
                 <p style={{
-                  fontSize: "0.9rem",
+                  fontSize: "clamp(0.8rem, 1vw, 0.9rem)",
                   color: "var(--text-weak)",
-                  margin: "0.5rem 0 0 0"
+                  margin: "0.5rem 0 0 0",
+                  wordWrap: "break-word",
+                  overflowWrap: "break-word"
                 }}>
                   "아" 소리로 5초간 발성
                 </p>
@@ -161,10 +176,10 @@ export default function TestGuideList() {
                 backgroundColor: "var(--primary-light)",
                 width: "100%",
                 borderRadius: "1rem",
-                padding: "1.5rem",
+                padding: "clamp(1rem, 1.5vw, 1.5rem)",
                 border: "2px solid var(--primary)",
                 textAlign: "center",
-                position: "relative"
+                position: "relative",
               }}>
                 <div style={{
                   position: "absolute",
@@ -186,15 +201,17 @@ export default function TestGuideList() {
                 </div>
                 <Text
                   textAlign="center"
-                  fontSize="1.1rem"
+                  fontSize="clamp(1rem, 1.2vw, 1.1rem)"
                   color="var(--ink-strong)"
                 >
                   정해진 문장 발성
                 </Text>
                 <p style={{
-                  fontSize: "0.9rem",
+                  fontSize: "clamp(0.8rem, 1vw, 0.9rem)",
                   color: "var(--text-weak)",
-                  margin: "0.5rem 0 0 0"
+                  margin: "0.5rem 0 0 0",
+                  wordWrap: "break-word",
+                  overflowWrap: "break-word"
                 }}>
                   화면에 표시되는 문장 읽기
                 </p>
@@ -205,8 +222,10 @@ export default function TestGuideList() {
           {/* 중요 안내사항 */}
           <li style={{
             marginTop: "1.5rem",
-            fontSize: "1.2rem",
-            fontWeight: "600"
+            fontSize: "clamp(1.1rem, 1.3vw, 1.2rem)",
+            fontWeight: "600",
+            wordWrap: "break-word",
+            overflowWrap: "break-word"
           }}>
             <div style={{
               display: "flex",
@@ -215,12 +234,12 @@ export default function TestGuideList() {
               marginBottom: "0.5rem"
             }}>
               <span style={{
-                fontSize: "1.5rem"
+                fontSize: "clamp(1.3rem, 1.6vw, 1.5rem)"
               }}>
                 ⚠️
               </span>
               <Text
-                fontSize="1.1rem"
+                fontSize="clamp(1rem, 1.2vw, 1.1rem)"
                 color="var(--warning-dark)"
               >
                 중요 안내사항
@@ -230,16 +249,19 @@ export default function TestGuideList() {
               backgroundColor: "var(--warning-light)",
               width: "100%",
               borderRadius: "1rem",
-              padding: "1.5rem",
+              padding: "clamp(1rem, 1.5vw, 1.5rem)",
               border: "2px solid var(--warning)",
-              marginTop: "1rem"
+              marginTop: "1rem",
+              overflow: "hidden"
             }}>
 
               <p style={{
-                fontSize: "1rem",
+                fontSize: "clamp(0.9rem, 1.1vw, 1rem)",
                 color: "var(--text)",
                 margin: "0",
-                lineHeight: "1.6"
+                lineHeight: "1.6",
+                wordWrap: "break-word",
+                overflowWrap: "break-word"
               }}>
                 본 테스트는 전문 의료 행위가 아닙니다. <br />
                 자세한 상담은 전문적인 의사와 진행하시기 바랍니다.
@@ -265,9 +287,9 @@ export default function TestGuideList() {
         >
           <MoveButton
             value="🎤 테스트 진행하기"
-            width="18rem"
-            height="4.5rem"
-            fontSize="1.3rem"
+            width="clamp(14rem, 18vw, 18rem)"
+            height="clamp(3.5rem, 4.5vw, 4.5rem)"
+            fontSize="clamp(1.1rem, 1.3vw, 1.3rem)"
             backgroundColor="var(--primary)"
             color="var(--white)"
             borderRadius="1rem"
@@ -275,9 +297,11 @@ export default function TestGuideList() {
           />
         </Link>
         <p style={{
-          fontSize: "0.9rem",
+          fontSize: "clamp(0.8rem, 1vw, 0.9rem)",
           color: "var(--text-weak)",
-          margin: "1rem 0 0 0"
+          margin: "1rem 0 0 0",
+          wordWrap: "break-word",
+          overflowWrap: "break-word"
         }}>
           버튼을 클릭하면 테스트가 시작됩니다
         </p>

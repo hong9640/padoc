@@ -23,6 +23,9 @@
   color: var(--ink);
   margin: 0 0 0.5rem 0;
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .subtitle {
@@ -31,6 +34,9 @@
   margin: 0;
   text-align: center;
   line-height: 1.5;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 콘텐츠 카드 */
@@ -43,6 +49,9 @@
   box-shadow: 0 8px 20px rgba(17, 49, 114, 0.06), 0 1px 2px rgba(17, 49, 114, 0.05);
   padding: clamp(16px, 2.2vw, 20px);
   margin-bottom: 2rem;
+  /* 넘침 방지 */
+  overflow: hidden;
+  min-width: 0;
 }
 
 .sectionTitle {
@@ -51,6 +60,9 @@
   font-size: clamp(1.15rem, 1.7vw, 1.55rem);
   margin: 0 0 clamp(8px, 1.2vw, 10px);
   text-align: center;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .cardBody {
@@ -58,6 +70,9 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: clamp(10px, 1.6vw, 12px);
+  /* 넘침 방지 */
+  overflow: hidden;
+  min-width: 0;
 }
 
 /* 액션 영역 */
@@ -84,6 +99,10 @@
   color: var(--ink-strong);
   font-size: 1rem;
   margin: 1rem 0;
+  /* 텍스트 넘침 방지 */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
 }
 
 /* 제출 버튼 */
@@ -145,6 +164,17 @@
     flex-direction: column;
     gap: 8px;
   }
+  
+  .submitBtn {
+    height: 3rem;
+    font-size: 1rem;
+    min-width: 10rem;
+  }
+  
+  .countPill {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -162,5 +192,17 @@
   
   .actions {
     margin-top: 0.75rem;
+  }
+  
+  .submitBtn {
+    height: 2.75rem;
+    font-size: 0.95rem;
+    min-width: 8rem;
+    padding: 0 1rem;
+  }
+  
+  .countPill {
+    font-size: 0.85rem;
+    padding: 6px 10px;
   }
 }
