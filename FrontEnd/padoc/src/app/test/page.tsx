@@ -15,8 +15,7 @@ export default function TestGuidePage() {
       </header>
 
       {/* 안내 카드 */}
-      <section className={styles.contentCard} aria-labelledby="guide-title">
-        <h2 id="guide-title" className={styles.sectionTitle}>진행 방법</h2>
+      <section>
         <TestGuideContainer />
       </section>
 
