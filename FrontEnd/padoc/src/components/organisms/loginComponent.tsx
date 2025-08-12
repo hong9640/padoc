@@ -120,8 +120,8 @@ export default function LoginComponent() {
             height="4rem"
             width="100%"
             fontSize="1.25rem"
-            backgroundColor="var(--gray-light)"
-            color="var(--text-dark)"
+            backgroundColor="var(--secondary)"
+            color="var(--white)"
             borderRadius="0.75rem"
           />
           </div>
