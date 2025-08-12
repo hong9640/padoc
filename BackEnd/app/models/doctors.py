@@ -1,88 +1,78 @@
-# doctors.py
-from __future__ import annotations
+# app/models/doctors.py
+
 from typing import Optional, List, TYPE_CHECKING
-from datetime import datetime, timezone
-import enum
 from sqlmodel import Field, Relationship, SQLModel
-from sqlalchemy import func
-
-# 다른 모델들을 임포트
+from sqlalchemy import Column, Integer, ForeignKey
+from sqlalchemy.orm import Mapped
+from .enums import GenderEnum
 if TYPE_CHECKING:
-    from .user_doctor_access import UserDoctorAccess
+    from .accounts import Account
+    from .patient_doctor_access import PatientDoctorAccess
     from .doctor_notes import DoctorNote
-    from .doctor_user_view_settings import DoctorUserViewSetting
+    from .doctor_patient_view_settings import DoctorPatientViewSetting
+    
 
-class Gender(str, enum.Enum):
-    MALE = "male"
-    FEMALE = "female"
-    OTHER = "other"
 
+# 의사 고유 정보만 포함하는 DoctorBase 모델
 class DoctorBase(SQLModel):
-    doctor_login_id: str = Field(max_length=255, unique=True, index=True) 
-    full_name: str = Field(max_length=255) 
     valid_license_id: str = Field(max_length=255, unique=True)
-    is_verified: bool = Field(default=False)
-    email: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
-    phone_number: Optional[str] = Field(max_length=20, default=None)
-    address: Optional[str] = Field(max_length=500, default=None)
-    gender: Optional[Gender] = Field(default=None) 
-    age: Optional[int] = Field(default=None) 
+    is_verified: bool = Field(default=False, nullable=False)
+    address: Optional[str] = Field(default=None, max_length=500)
+    gender: Optional["GenderEnum"] = Field(default=None)
+    age: Optional[int] = Field(default=None)
 
+# 데이터베이스 테이블과 매핑되는 Doctor 모델
 class Doctor(DoctorBase, table=True):
-    """
-    MySQL의 'doctors' 테이블에 매핑되는 SQLModel.
-    의사 계정 정보를 저장합니다.
-    """
-    id: Optional[int] = Field(default=None, primary_key=True)
-    password: str = Field(max_length=255, nullable=False)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=False)
-    updated_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc), 
-        sa_column_kwargs={"onupdate": func.now()}, 
-        nullable=False
-    )
-    # Relationship은 객체 간의 관계 정의
-    # List 가 붙는 이유는 Doctor하나 당 여러개의 UserDoctorAccess가 올 수 있기 때문.
-    patient_accesses: List["UserDoctorAccess"] = Relationship(
-        back_populates="doctor_user" 
-    )
-    doctor_notes_written: List["DoctorNote"] = Relationship(
-        back_populates="doctor_for_note"
-    )
-    user_view_settings: Optional["DoctorUserViewSetting"] = Relationship(
-        back_populates="doctor_settings"
+    account_id: int = Field(
+        default=None,
+        sa_column=Column(
+            Integer,
+            ForeignKey("account.id", ondelete="CASCADE"),
+            primary_key=True,
+            nullable=False
+        )
     )
 
+    # Account 테이블과의 1:1 관계 설정
+    account: Mapped["Account"] = Relationship(back_populates="doctor")
 
-class DoctorCreate(DoctorBase):
-    """
-    새로운 의사 계정 생성 시 사용되는 Pydantic 모델.
-    비밀번호는 생성 시에만 필요합니다.
-    """
-    password: str = Field(max_length=255, nullable=False)
+    # 다른 테이블과의 관계 설정
+    patient_accesses: Mapped[List["PatientDoctorAccess"]] = Relationship(back_populates="doctor")
+    notes_written: Mapped[List["DoctorNote"]] = Relationship(back_populates="doctor")
+    view_setting: Mapped[Optional["DoctorPatientViewSetting"]] = Relationship(back_populates="doctor")
 
+# API에서 의사 계정 생성 시 받을 데이터를 위한 모델
+# Account 정보와 Doctor 정보를 모두 포함
+class DoctorCreate(SQLModel):
+    login_id: str
+    password: str
+    full_name: str
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    is_verified: bool 
+    valid_license_id: str
+    address: Optional[str] = None
+    gender: Optional["GenderEnum"] = None
+    age: Optional[int] = None
+
+# API에서 의사 정보를 반환할 때 사용할 모델
+# Account 정보와 Doctor 정보를 통합하여 제공
 class DoctorRead(DoctorBase):
-    """
-    의사 계정 정보를 읽어올 때 (API 응답) 사용되는 Pydantic 모델.
-    ID와 타임스탬프 필드를 포함하며, 비밀번호는 제외됩니다.
-    """
-    id: int
-    created_at: datetime
-    updated_at: datetime
-    # 아래의 코드는 데이터베이스에서 조회한 객체를 변환하여 json 응답을 받게 합니다.
-    # Pydantic 모델의 역할인데 sqlmodel이 pydantic모델의 역할도 할 수 있기에 쓸 수 있습니다.
-    model_config = {
-        "from_attributes": True
-    }
+    account_id: int
+    login_id: str
+    full_name: str
+    email: Optional[str]
+    phone_number: Optional[str]
+    role: str
 
+# 의사 정보 수정을 위한 모델
+# Account와 Doctor 정보 중 수정 가능한 필드를 Optional로 정의
 class DoctorUpdate(SQLModel):
-    """
-    의사 계정 정보를 부분적으로 업데이트할 때 사용되는 Pydantic 모델.
-    모든 필드는 선택 사항이며, 기본값은 None입니다.
-    """
-    doctor_login_id: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
-    full_name: Optional[str] = Field(max_length=255, default=None)
-    email: Optional[str] = Field(max_length=255, default=None, unique=True, index=True)
-    phone_number: Optional[str] = Field(max_length=20, default=None)
-    address: Optional[str] = Field(max_length=500, default=None)
-    password: Optional[str] = Field(max_length=255, default=None)
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    password: Optional[str] = None # 비밀번호 변경 시 사용
+    
+    address: Optional[str] = None
+    gender: Optional["GenderEnum"] = None
+    age: Optional[int] = None

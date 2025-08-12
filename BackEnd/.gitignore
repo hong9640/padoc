@@ -1,7 +1,7 @@
 # Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,django,venv,pycharm,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,python,django,venv,pycharm,windows
 
-
+app/extern/savemodel_101_all_Dense_32.h5
 ### Django ###
 *.log
 *.pot
@@ -437,5 +437,7 @@ $RECYCLE.BIN/
 # DB account
 db_access.json
 
+# venv
+BE_venv/
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,django,venv,pycharm,windows
