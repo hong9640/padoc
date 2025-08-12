@@ -17,3 +17,109 @@
 
 /* 혹시 모를 자식 초과 방지 */
 .cardBody > * { max-width: 100%; }
+
+/* 문진 컨테이너 스타일 */
+.questionnaireContainer {
+  background-color: var(--gray-light);
+  border-radius: 20px;
+  padding: 24px;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 문진 제목 스타일 */
+.questionnaireTitle {
+  font-size: 1.45rem;
+  line-height: 1.6;
+  text-align: initial;
+  color: var(--text);
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+/* 질문 목록 컨테이너 */
+.questionsList {
+  padding-left: 20px;
+}
+
+/* 개별 질문 스타일 */
+.questionItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding: 16px;
+  background-color: var(--white);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.questionItem:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border-color: var(--accent);
+}
+
+/* 질문 텍스트 스타일 */
+.questionText {
+  flex: 1;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--text);
+  margin-right: 20px;
+  font-weight: 500;
+  margin: auto 0;
+}
+
+/* 라디오 버튼 그룹 스타일 */
+.radioGroup {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* 질문 번호 스타일 */
+.questionNumber {
+  font-weight: 700;
+  color: var(--primary);
+  margin-right: 8px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .questionItem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .questionText {
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+  
+  .radioGroup {
+    justify-content: center;
+  }
+  
+  .questionnaireContainer {
+    padding: 16px;
+  }
+  
+  .questionsList {
+    padding-left: 10px;
+  }
+}
+
+/* 긴 질문 텍스트를 위한 스타일 */
+.questionText br {
+  margin-bottom: 4px;
+}
+
+/* 선택된 질문 강조 */
+.questionItem.selected {
+  border-color: var(--accent);
+  background-color: var(--accent-weak);
+}

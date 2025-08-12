@@ -76,13 +76,14 @@
 .countPill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 10px 14px;
+  gap: 6px;
   border-radius: 999px;
   border: 1px solid var(--accent-weak);
   background: var(--accent-weak);
   color: var(--ink-strong);
   font-size: 1rem;
+  margin: 1rem 0;
 }
 
 /* 제출 버튼 */

@@ -41,11 +41,8 @@ export default function TestRecord({
   const { convertToWav } = useAudioConverter(); // 훅 사용
 
   const messages: string[] = [
-    "그리워하면 언젠가 만나게되는",
-    "사랑했나봐 잊을 수 없나봐",
-    "어쩌다 마주친 그대 모습에",
-    "눈이 부시게 아름다운 바닷가",
-    "내 맘 속에 그대가 분다.",
+    "무엇보다도 산에 오를 땐 더욱더 그 빼어난 아름다움이 느껴진다.",
+    "바닷가에 나가 조개를 주우며 넓게 펼쳐있는 바다를 바라보면 내 마음 역시 넓어지는 것 같다.",
   ];
 
   const testMessages = useTestStore((state) => state.testMessages);

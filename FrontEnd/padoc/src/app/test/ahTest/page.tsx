@@ -57,7 +57,7 @@ export default function Page() {
                 width="15rem"
                 height="4rem"
                 fontSize="1.5rem"
-                backgroundColor="var(--accent)"
+                backgroundColor="var(--ink-strong)"
                 color="var(--white)"
                 borderRadius="0.75rem"
                 margin="0"
