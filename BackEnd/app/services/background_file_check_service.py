@@ -101,50 +101,32 @@ async def process_voice_features(
 
         # 3. 음성 타입에 따라 특징 추출
         if record.type == RecordingTypeEnum.voice_ah:
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio_file:
-                temp_audio_file.write(voice_data)
-                temp_file_path = temp_audio_file.name
-            try: 
-                # 'ah' 특징 추출 (nested schema)
-                flat_features_dict = praat_ah_real.extract_features(temp_file_path)
-                
-                if flat_features_dict is None:
-                    raise ValueError("특징 추출 함수(praat_ah_real)가 실패하여 None을 반환했습니다.")
+            # 'ah' 특징 추출 (nested schema)
+            flat_features_dict = praat_ah_real.extract_features(voice_data)
+            
+            if flat_features_dict is None:
+                raise ValueError("특징 추출 함수(praat_ah_real)가 실패하여 None을 반환했습니다.")
 
-                # 특징 테이블에 저장
-                new_ah_features = AhFeatures(
-                    record_id=record.id,
-                    **flat_features_dict
-                )
-                db.add(new_ah_features)
-            finally:
-                # 6. 성공하든 실패하든 임시 파일을 항상 삭제합니다.
-                if os.path.exists(temp_file_path):
-                    os.remove(temp_file_path)
-
+            # 특징 테이블에 저장
+            new_ah_features = AhFeatures(
+                record_id=record.id,
+                **flat_features_dict
+            )
+            db.add(new_ah_features)
         elif record.type == RecordingTypeEnum.voice_sentence:
+            # 문장 특징 추출
+            features_dict = praat_sentence_real.extract_sentence_features_with_cpp_csid(voice_data)
 
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio_file:
-                temp_audio_file.write(voice_data)
-                temp_file_path = temp_audio_file.name
-            try:
-                # 문장 특징 추출
-                features_dict = praat_sentence_real.extract_sentence_features_with_cpp_csid(temp_file_path)
-
-                if features_dict is None:
-                    raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")
-                
-                sentence_features_data = features_dict["sentence_features"]
-                # 4. 특징 테이블에 저장
-                new_sentence_features = SentenceFeatures(
-                    record_id=record.id,
-                    **sentence_features_data
-                )
-                db.add(new_sentence_features)
-            finally:
-                if os.path.exists(temp_file_path):
-                    os.remove(temp_file_path)
-        
+            if features_dict is None:
+                raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")
+            
+            sentence_features_data = features_dict["sentence_features"]
+            # 4. 특징 테이블에 저장
+            new_sentence_features = SentenceFeatures(
+                record_id=record.id,
+                **sentence_features_data
+            )
+            db.add(new_sentence_features)
         else:
             # 지원하지 않는 타입이면 실패 처리
             raise ValueError(f"Unsupported recording type: {record.type}")

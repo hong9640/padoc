@@ -1,7 +1,8 @@
-import os, json
+import os, json, io
 from typing import Dict, Any, Optional
 import numpy as np
 import parselmouth
+import soundfile as sf
 from parselmouth.praat import call
 from scipy.signal import get_window # ✨✨✨ 1. 새로운 import 추가 ✨✨✨
 
@@ -17,7 +18,7 @@ def _extract_mono(snd: parselmouth.Sound) -> parselmouth.Sound:
     return snd
 
 #  2. 새로운 CPP 계산 함수 추가
-def compute_cpp_numpy(file_path: str,
+def compute_cpp_numpy(snd: parselmouth.Sound,
                       fmin=60.0, fmax=330.0,
                       fs_target=16000,
                       frame_len=0.01,
@@ -27,7 +28,6 @@ def compute_cpp_numpy(file_path: str,
     순수 Python/Numpy로 CPPS(평균) 근사 계산.
     Praat의 불안정한 기능 대신 안정적인 계산을 보장합니다.
     """
-    snd = parselmouth.Sound(file_path)
     if snd.n_channels > 1:
         snd = call(snd, "Extract one channel...", 1)
 
@@ -117,18 +117,17 @@ def estimate_csid_awan2016(cpp: float, lh_series_db: np.ndarray) -> float:
     return float(csid)
 
 # ========= 메인 추출 함수 =========
-def extract_sentence_features_with_cpp_csid(file_path: str) -> Optional[Dict[str, Any]]:
+def extract_sentence_features_with_cpp_csid(voice_data: bytes) -> Optional[Dict[str, Any]]:
     try:
-        if not os.path.exists(file_path):
-            print(f"Error: file not found: {file_path}")
-            return None
+        samples, sampling_rate = sf.read(io.BytesIO(voice_data))
+        snd_orig = parselmouth.Sound(samples, sampling_rate)
 
         # ----- CPP (안정적인 Numpy 방식으로 계산) -----
         # ✨✨✨ 3. 새로운 함수 호출로 교체 ✨✨✨
-        cpp = compute_cpp_numpy(file_path)
+        cpp = compute_cpp_numpy(snd_orig)
 
         # parselmouth 객체는 다른 분석을 위해 한 번만 로드
-        snd = parselmouth.Sound(file_path)
+        snd = parselmouth.Sound(snd_orig)
         snd = _extract_mono(snd)
 
         # ----- 기존 지표들 (Jitter, Shimmer 등) -----

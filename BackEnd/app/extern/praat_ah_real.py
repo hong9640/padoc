@@ -1,3 +1,4 @@
+import io
 import os
 import numpy as np
 import pandas as pd
@@ -6,13 +7,15 @@ import seaborn as sns
 from matplotlib import rc
 import parselmouth
 import app.exceptions as exceptions
+import soundfile as sf
 
 # ============================
 # 1. 음성 특성 추출 함수
 # ============================
-def extract_features(file_path):
+def extract_features(voice_data: bytes):
     try:
-        snd = parselmouth.Sound(file_path)
+        samples, sampling_rate = sf.read(io.BytesIO(voice_data))
+        snd = parselmouth.Sound(samples, sampling_rate)
         point_process = parselmouth.praat.call(snd, "To PointProcess (periodic, cc)", 75, 500)
         pitch = parselmouth.praat.call(snd, "To Pitch...", 0.0, 75, 500)
 
@@ -50,5 +53,7 @@ def extract_features(file_path):
             "max_f0": max_f0,
             "min_f0": min_f0,
         }
-    except:
-        raise exceptions.BackEndInternalError("특징 추출 중 오류가 발생했습니다.")
+    except Exception as e:
+        # soundfile에서 지원하지 않는 형식이거나 파일이 손상된 경우 에러 발생 가능
+        raise exceptions.BackEndInternalError(f"특징 추출 중 오디오 데이터 처리 오류: {e}")
+
