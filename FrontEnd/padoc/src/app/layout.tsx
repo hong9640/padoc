@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Logo from "@/components/atoms/logo";
+import Header from "@/components/atoms/header";
+import { ThemeProvider } from "../components/atoms/themeProvider";
 
 export const metadata: Metadata = {
   title: "Padoc : Parkinson's Doctor",
@@ -15,25 +16,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <header style={{
-          backgroundColor: "var(--white)",
-          height: "clamp(60px, 10vh, 100px)",
-          display: "flex",
-          alignItems: "center",
-          padding: "0 clamp(10px, 2vw, 30px)",
-          borderBottom: "solid rgba(202, 202, 202, 0.51) 1px",
-        }}>
-          <Logo />
-          <h1 style={{
-            fontSize: '2rem',
-            color: 'var(--ink)',
-            margin: '0 1rem',
-            fontWeight: 700,
-          }}>PaDoc</h1>
-        </header>
-        <main>
-          {children}
-        </main>
+        <ThemeProvider>
+          <Header />
+          <main>
+            {children}
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   );

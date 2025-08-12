@@ -7,7 +7,7 @@ import PendingRequestPatientItem from "@/components/molecules/pendingRequestPati
 import ConnectedPatientItem from "@/components/molecules/connectedPatientItem";
 import PatientSearchBar from "@/components/atoms/patientSearchBar";
 import useUserStore from "@/store/userStore";
-import LogoutButton from "@/components/atoms/logout";
+
 import MoveButton from "@/components/atoms/moveButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -188,7 +188,6 @@ const PatientConnectionManager: React.FC = () => {
   return (
     <div style={{ padding: "1rem" }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <LogoutButton/>
       </header>
       <PatientSearchBar onSearch={handleSearch} />
 

@@ -8,7 +8,7 @@ import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import { authenticatedGet } from '@/utils/api';
 import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+
 import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
 import DoctorSidebar from '@/components/molecules/doctorSidebar';
 import RadarChart from '@/components/atoms/radarChart';
@@ -110,7 +110,6 @@ export default function DoctorDashboardPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1>{userData?.full_name ?? '의사'}님, 안녕하세요!</h1>
-        <LogoutButton />
       </header>
 
       <NavBar tabs={doctorTabs} />

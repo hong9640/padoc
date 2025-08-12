@@ -86,7 +86,7 @@ export default function ResultPage() {
               <div className={styles.chartInner}>
                 <RadarChart 
                   data1={chartData} 
-                  backgroundColor="#FFFFFF"
+                  backgroundColor="var(--card)"
                   width="100%"
                   height="280px"
                   showLegend={false}
@@ -146,7 +146,7 @@ export default function ResultPage() {
               height="4rem"
               fontSize="1.5rem"
               backgroundColor="var(--ink-strong)"
-              color="var(--white)"
+              color="var(--text)"
               borderRadius="0.75rem"
               margin="0"
             />

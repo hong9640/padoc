@@ -33,7 +33,7 @@ interface RadarChartProps {
 export default function RadarChart({ 
   data1, 
   data2, 
-  backgroundColor = '#FFFFFF',
+  backgroundColor = 'var(--card)',
   width = '100%',
   height = 'auto',
   showLegend = true,
@@ -155,11 +155,11 @@ export default function RadarChart({
           display: showLabels,
           font: {
             size: 14,
-            color: '#333333', // 어두운 회색으로 변경하여 하얀 배경에서 잘 보이도록
+            color: 'var(--text)', // 테마에 맞는 텍스트 색상 사용
           },
         },
         grid: {
-          color: '#E5E7EB', // 연한 회색으로 변경
+          color: 'var(--border)', // 테마에 맞는 경계선 색상 사용
         },
         backgroundColor: backgroundColor, // 배경색 설정
       },
@@ -171,14 +171,14 @@ export default function RadarChart({
         labels: {
           usePointStyle: true,
           pointStyle: 'circle',
-          color: '#333333', // 어두운 회색으로 변경
+          color: 'var(--text)', // 테마에 맞는 텍스트 색상 사용
         },
       },
       tooltip: {
-        backgroundColor: '#FFFFFF',
-        titleColor: '#333333',
-        bodyColor: '#333333',
-        borderColor: '#E5E7EB',
+        backgroundColor: 'var(--card)',
+        titleColor: 'var(--text)',
+        bodyColor: 'var(--text)',
+        borderColor: 'var(--border)',
         borderWidth: 1,
         callbacks: {
           label: function (context: any) {
@@ -235,11 +235,11 @@ export default function RadarChart({
         <div style={{
           marginTop: '12px',
           padding: '8px 12px',
-          backgroundColor: '#E8F5E9',
-          border: '1px solid #4CAF50',
+          backgroundColor: 'var(--banner-success-bg)',
+          border: '1px solid var(--banner-success-border)',
           borderRadius: '6px',
           fontSize: '0.9rem',
-          color: '#2E7D32',
+          color: 'var(--banner-success-text)',
           textAlign: 'center'
         }}>
           초록색 영역: 정상 범위

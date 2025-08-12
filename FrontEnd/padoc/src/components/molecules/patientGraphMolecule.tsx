@@ -78,30 +78,28 @@ export default function PatientGraphMolecule() {
   }, [trainings]);
 
   return (
-    <div className="h-full flex flex-col items-center justify-center bg-gray-50 p-6 box-border">
-      <Container className="flex flex-col items-center">
-        <DateRangeSelector
-          minDate="2025-06-01"
-          maxDate={format(new Date(), 'yyyy-MM-dd')}
-          onChange={handleRangeChange}
-        />
-        <p className="flex flex-col items-center">훈련 데이터가 있는 날짜</p>
-        <DateSelector
-          availableDates={reverseSorted.map((d) => format(new Date(d.date), 'yyyy-MM-dd'))}
-          selectedDates={selectedDates}
-          onChange={setSelectedDates}
-        />
-        <div
-          className="flex flex-col items-center"
-          style={{ width: '100%', maxWidth: '400px', height: '300px' }}
-        >
-          {filteredData.length > 0 ? (
-            <PatientGameGraph data={filteredData} />
-          ) : (
-            <p className="text-gray-500 text-sm">선택된 날짜에 훈련 데이터가 없습니다.</p>
-          )}
-        </div>
-      </Container>
-    </div>
+    <Container className="flex flex-col items-center">
+      <DateRangeSelector
+        minDate="2025-06-01"
+        maxDate={format(new Date(), 'yyyy-MM-dd')}
+        onChange={handleRangeChange}
+      />
+      <p className="flex flex-col items-center">훈련 데이터가 있는 날짜</p>
+      <DateSelector
+        availableDates={reverseSorted.map((d) => format(new Date(d.date), 'yyyy-MM-dd'))}
+        selectedDates={selectedDates}
+        onChange={setSelectedDates}
+      />
+      <div
+        className="flex flex-col items-center"
+        style={{ width: '100%', maxWidth: '400px', height: '300px' }}
+      >
+        {filteredData.length > 0 ? (
+          <PatientGameGraph data={filteredData} />
+        ) : (
+          <p className="text-gray-500 text-sm">선택된 날짜에 훈련 데이터가 없습니다.</p>
+        )}
+      </div>
+    </Container>
   );
 }

@@ -5,13 +5,13 @@ interface CheckPasswordProps{
 export default function CheckPassword({
   isMatched,
 }:CheckPasswordProps) {
-  let color:string = "black";
+  let color:string = "var(--text)";
   let text:string = "UNKNOWN";
   if (isMatched === true) {
-    color = "green"
+    color = "var(--success)"
     text = "Password is Matched"
   } else if (isMatched === false) {
-    color = "red"
+    color = "var(--danger)"
     text = "Password is NOT Matched"
   }
   return (

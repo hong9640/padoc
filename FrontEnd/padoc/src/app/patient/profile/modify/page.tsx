@@ -6,7 +6,7 @@ import useUserStore from "@/store/userStore"
 import SubmitButton from "@/components/atoms/submitButton"
 import MoveButton from "@/components/atoms/moveButton"
 import Link from "next/link"
-import LogoutButton from "@/components/atoms/logout"
+
 import Label from '@/components/atoms/label';
 import TextInputForm from '@/components/atoms/textInputForm';
 
@@ -138,9 +138,7 @@ export default function Page() {
   return (
     <main className={styles.page}>
       {/* ✅ surface(흰 테두리) 내부 우측 상단 고정 */}
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
+
 
       {/* 타이틀 */}
       <header className={styles.headerBar}>

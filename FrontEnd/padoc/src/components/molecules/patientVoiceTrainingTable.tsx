@@ -226,7 +226,7 @@ const thStyle: React.CSSProperties = {
   padding: "8px",
   backgroundColor: "var(--primary)",
   textAlign: "center",
-  color: "var(--white)",
+  color: "var(--text)",
   whiteSpace: "nowrap",
 };
 
@@ -239,7 +239,7 @@ const tdStyle: React.CSSProperties = {
 const buttonStyle: React.CSSProperties = {
   padding: "8px 16px",
   backgroundColor: "var(--primary)",
-  color: "var(--white)",
+  color: "var(--text)",
   border: "none",
   borderRadius: "4px",
   cursor: "pointer",

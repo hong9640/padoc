@@ -26,9 +26,12 @@ export default function PatientDataFilter({
   const [showDateRangeSelector, setShowDateRangeSelector] = useState(false);
 
   return (
-    <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+    <div className="mb-6 p-4 rounded-lg" style={{
+      backgroundColor: 'var(--bg-light)',
+      color: 'var(--text)'
+    }}>
       <div className="flex flex-wrap gap-4 items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+        <h3 className="text-lg font-semibold" style={{ color: 'var(--text)' }}>{title}</h3>
         <div className="flex gap-2">
           <button
             onClick={() => setShowDateRangeSelector(!showDateRangeSelector)}
@@ -56,7 +59,7 @@ export default function PatientDataFilter({
 
       {/* 개별 날짜 선택기 */}
       <div>
-        <h4 className="text-sm font-medium text-gray-700 mb-2">개별 날짜 선택:</h4>
+        <h4 className="text-sm font-medium mb-2" style={{ color: 'var(--text)' }}>개별 날짜 선택:</h4>
         <DateSelector
           availableDates={availableDates}
           selectedDates={selectedDates}
@@ -65,7 +68,7 @@ export default function PatientDataFilter({
       </div>
 
       {/* 현재 필터 상태 표시 */}
-      <div className="text-sm text-gray-600">
+      <div className="text-sm" style={{ color: 'var(--text-light)' }}>
         {selectedDateRange && (
           <p>선택된 날짜 범위: {selectedDateRange.start} ~ {selectedDateRange.end}</p>
         )}

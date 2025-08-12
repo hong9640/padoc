@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import MoveButton from '@/components/atoms/moveButton';
@@ -96,9 +96,7 @@ export default function ProfilePage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
+
 
       <header className={styles.headerBar}>
         <h1 className={styles.title}>

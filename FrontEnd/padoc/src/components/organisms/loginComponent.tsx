@@ -110,7 +110,7 @@ export default function LoginComponent() {
             width="100%"
             fontSize="1.25rem"
             backgroundColor="var(--primary)"
-            color="var(--white)"
+            color="var(--text-on-primary)"
             borderRadius="0.75rem"
           />
 
@@ -121,7 +121,7 @@ export default function LoginComponent() {
             width="100%"
             fontSize="1.25rem"
             backgroundColor="var(--secondary)"
-            color="var(--white)"
+            color="var(--text-on-primary)"
             borderRadius="0.75rem"
           />
           </div>

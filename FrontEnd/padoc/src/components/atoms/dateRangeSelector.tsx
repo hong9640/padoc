@@ -30,10 +30,14 @@ export default function DateRangeSelector({
   };
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4 border rounded-md bg-white">
+    <div className="flex flex-col items-center gap-4 p-4 border rounded-md" style={{
+      backgroundColor: 'var(--card)',
+      borderColor: 'var(--border)',
+      color: 'var(--text)'
+    }}>
       <div className="flex flex-wrap gap-4 items-center">
         <div className="flex gap-2 items-center">
-          <label htmlFor="start-date">탐색 시작일:</label>
+          <label htmlFor="start-date" style={{ color: 'var(--text)' }}>탐색 시작일:</label>
           <input
             id="start-date"
             type="date"
@@ -42,19 +46,29 @@ export default function DateRangeSelector({
             min={minDate}
             max={defaultEnd}
             className="border rounded px-2 py-1"
+            style={{
+              backgroundColor: 'var(--card)',
+              borderColor: 'var(--border)',
+              color: 'var(--text)'
+            }}
           />
         </div>
         <div className="flex gap-2 items-center">
-          <label htmlFor="end-date">탐색 종료일:</label>
-          <input
-            id="end-date"
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            min={startDate || minDate}
-            max={defaultEnd}
-            className="border rounded px-2 py-1"
-          />
+          <label htmlFor="end-date" style={{ color: 'var(--text)' }}>탐색 종료일:</label>
+                      <input
+              id="end-date"
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              min={startDate || minDate}
+              max={defaultEnd}
+              className="border rounded px-2 py-1"
+              style={{
+                backgroundColor: 'var(--card)',
+                borderColor: 'var(--border)',
+                color: 'var(--text)'
+              }}
+            />
         </div>
       </div>
       <button

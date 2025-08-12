@@ -5,8 +5,23 @@ import React from 'react';
 import LoginComponent from '@/components/organisms/loginComponent';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
+import useAuthStore from '@/store/authStore';
 
 export default function Home() {
+  const { isAuthenticated, role, isInitialized } = useAuthStore();
+
+  const getDashboardUrl = () => {
+    if (!role) {
+      return '/';
+    }
+    if (role === 'doctor') {
+      return '/doctor/dashboard';
+    } else if (role === 'patient') {
+      return '/patient/dashboard';
+    }
+    return '/'; // 기본값
+  };
+
   return (
     <main
       style={{
@@ -39,6 +54,7 @@ export default function Home() {
       >
         파킨슨병 진단 권유 및 음성 트레이닝 서비스, 파닥입니다.
       </h2>
+      
       <Link href="/test" style={{ textDecoration: 'none' }}>
         <MoveButton
           value="파킨슨 테스트"
@@ -53,7 +69,40 @@ export default function Home() {
       </Link>
 
       <div style={{ width: '100%', maxWidth: '35rem', marginBottom: '2rem' }}>
-        <LoginComponent />
+        {!isInitialized ? (
+          <div style={{ textAlign: 'center' }}>
+            <h3 style={{
+              fontSize: '1.5rem',
+              color: 'var(--ink)',
+              marginTop: '5rem',
+            }}>
+              로딩 중...
+            </h3>
+          </div>
+        ) : isAuthenticated ? (
+          <div style={{ textAlign: 'center' }}>
+            <h3 style={{
+              fontSize: '1.5rem',
+              color: 'var(--ink)',
+              marginTop: '5rem',
+            }}>
+              이미 로그인되어 있습니다
+            </h3>
+            <MoveButton
+              url={getDashboardUrl()}
+              value={'대시보드로 이동'}
+              width="20rem"
+              height="4rem"
+              fontSize="1.5rem"
+              backgroundColor="var(--primary)"
+              color="var(--background)"
+              borderRadius="0.75rem"
+              margin="1rem 0 0 0"
+            />
+          </div>
+        ) : (
+          <LoginComponent />
+        )}
       </div>
     </main>
   );

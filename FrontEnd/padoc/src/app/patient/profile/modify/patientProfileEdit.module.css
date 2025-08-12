@@ -61,8 +61,8 @@
 
 /* 파란 패널(필드 그룹) */
 .panel {
-  background: #1c2a53;
-  color: #fff;
+  background: var(--dark-blue);
+  color: var(--white);
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 18px;
@@ -80,9 +80,9 @@
 .readonly {
   display: inline-block;
   width: 100%;
-  background: #e5e7eb;
-  color: #111827;
-  border: 1px solid #cbd5e1;
+  background: var(--gray-light);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
   cursor: not-allowed;
@@ -94,13 +94,13 @@
   width: 100%;
   padding: .6rem .75rem;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   font-size: 1rem;
 }
 
 /* 에러 메시지 */
 .errorMsg {
-  color: #ffb4b4;
+  color: var(--danger);
   font-size: 0.9rem;
   margin: 2px 0 0;
 }

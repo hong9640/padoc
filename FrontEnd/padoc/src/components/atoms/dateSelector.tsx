@@ -49,7 +49,7 @@ export default function DateSelector({
             style={{
               padding: '6px 12px',
               backgroundColor: isSelected ? 'var(--purple-medium)' : 'var(--purple-light)',
-              color: isSelected ? 'var(--white)' : 'var(--text-light)',
+              color: isSelected ? 'var(--text-on-primary)' : 'var(--text)',
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',

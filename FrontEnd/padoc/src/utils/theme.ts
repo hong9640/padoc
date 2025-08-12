@@ -28,7 +28,7 @@ const getDefaultColor = (variableName: string): string => {
     '--gray-light': '#E5E7EB',
   };
   
-  return defaultColors[variableName] || '#000000';
+  return defaultColors[variableName] || 'var(--text)';
 };
 
 // 테마 색상들을 객체로 반환하는 함수

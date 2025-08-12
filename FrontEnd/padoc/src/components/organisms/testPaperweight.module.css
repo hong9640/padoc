@@ -61,7 +61,7 @@
   align-items: flex-start;
   margin-bottom: 16px;
   padding: 16px;
-  background-color: var(--white);
+  background-color: var(--card);
   border-radius: 12px;
   border: 1px solid var(--border);
   transition: all 0.2s ease;

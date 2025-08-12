@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import useUserStore from '@/store/userStore';
 import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+
 import SubmitButton from '@/components/atoms/submitButton';
 import PatientSentenceTrainingTable from '@/components/molecules/patientSentenceTrainingTable';
 import DoctorSidebar from '@/components/molecules/doctorSidebar';
@@ -151,7 +151,6 @@ export default function DoctorSentenceDatatablePage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1>{userData?.full_name ?? '의사'}님, 안녕하세요!</h1>
-        <LogoutButton />
       </header>
 
       <NavBar tabs={doctorTabs} />

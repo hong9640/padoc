@@ -18,7 +18,7 @@ export default function PasswordInputForm({
   value,
   height = 'auto',
   width = '100%',
-  color = 'black',
+  color = 'var(--text)',
   textAlign = 'start',
   fontSize = '1.5rem',
   fontFamily = 'Arial',
@@ -44,7 +44,7 @@ export default function PasswordInputForm({
         fontSize,
         fontFamily,
         fontStyle,
-        backgroundColor: 'white',
+        backgroundColor: 'var(--card)',
         border: '1px solid var(--border)',
         borderRadius: '4px',
         padding: '4px 8px'

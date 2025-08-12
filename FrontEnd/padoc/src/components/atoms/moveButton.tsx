@@ -23,7 +23,7 @@ export default function MoveButton({
   height = 'auto',  // 자동 높이
   width = '100px',
   backgroundColor = 'var(--primary)',
-  color = 'var(--white)',
+  color = 'var(--text-on-primary)',
   fontSize = '1rem',
   borderRadius = '6px',
   border = 'none',

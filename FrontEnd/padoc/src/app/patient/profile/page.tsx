@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import { authenticatedGet } from '@/utils/api';
@@ -124,9 +124,7 @@ export default function ProfilePage() {
   return (
     <main className={styles.page}>
       {/* ✅ surface(흰 프레임) 안 우측 상단 전역 플로팅 */}
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
+
 
       {/* 헤더(가운데) */}
       <header

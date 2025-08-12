@@ -2,9 +2,9 @@
   --ink: var(--brand-blue);
   --text: var(--text);
   --sub: var(--secondary);
-  --card: var(--white);
+  --card: var(--card);
   --border: var(--border);
-  --panel: var(--white);
+  --panel: var(--card);
 }
 
 .wrap {

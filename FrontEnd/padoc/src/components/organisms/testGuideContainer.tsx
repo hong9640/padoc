@@ -17,7 +17,7 @@ export default function TestGuideList() {
       width: "100%",
       margin: "0 auto",
       borderRadius: "1.5rem",
-      backgroundColor: "var(--white)",
+      backgroundColor: "var(--card)",
       padding: "clamp(1rem, 2.2vw, 2rem)",
       boxSizing: "border-box",
       overflow: "hidden"
@@ -97,7 +97,7 @@ export default function TestGuideList() {
                   left: "50%",
                   transform: "translateX(-50%)",
                   backgroundColor: "var(--primary)",
-                  color: "var(--white)",
+                  color: "var(--text)",
                   borderRadius: "50%",
                   width: "30px",
                   height: "30px",
@@ -142,7 +142,7 @@ export default function TestGuideList() {
                   left: "50%",
                   transform: "translateX(-50%)",
                   backgroundColor: "var(--primary)",
-                  color: "var(--white)",
+                  color: "var(--text)",
                   borderRadius: "50%",
                   width: "30px",
                   height: "30px",
@@ -187,7 +187,7 @@ export default function TestGuideList() {
                   left: "50%",
                   transform: "translateX(-50%)",
                   backgroundColor: "var(--primary)",
-                  color: "var(--white)",
+                  color: "var(--text)",
                   borderRadius: "50%",
                   width: "30px",
                   height: "30px",
@@ -286,12 +286,12 @@ export default function TestGuideList() {
           }}
         >
           <MoveButton
-            value="🎤 테스트 진행하기"
+            value="테스트 진행하기"
             width="clamp(14rem, 18vw, 18rem)"
             height="clamp(3.5rem, 4.5vw, 4.5rem)"
             fontSize="clamp(1.1rem, 1.3vw, 1.3rem)"
             backgroundColor="var(--primary)"
-            color="var(--white)"
+            color="var(--text-on-primary)"
             borderRadius="1rem"
             margin="0"
           />

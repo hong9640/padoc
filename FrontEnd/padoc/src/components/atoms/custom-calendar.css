@@ -57,6 +57,60 @@
   z-index: 2;
 }
 
+/* 다크 모드에서 캘린더 스타일 */
+[data-theme="dark"] .react-calendar {
+  background-color: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .react-calendar__navigation {
+  background-color: var(--card);
+  color: var(--text);
+}
+
+[data-theme="dark"] .react-calendar__navigation button {
+  background-color: var(--card);
+  color: var(--text);
+}
+
+[data-theme="dark"] .react-calendar__navigation button:hover {
+  background-color: var(--bg-light);
+}
+
+[data-theme="dark"] .react-calendar__tile {
+  background-color: var(--card);
+  color: var(--text);
+}
+
+[data-theme="dark"] .react-calendar__tile:hover {
+  background-color: var(--bg-light);
+}
+
+[data-theme="dark"] .react-calendar__tile--active {
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+}
+
+[data-theme="dark"] .react-calendar__tile--now {
+  background-color: var(--accent-weak);
+  color: var(--text);
+}
+
+[data-theme="dark"] .react-calendar__month-view__weekdays {
+  background-color: var(--card);
+  color: var(--text);
+}
+
+[data-theme="dark"] .react-calendar__month-view__weekdays__weekday {
+  background-color: var(--card);
+  color: var(--text);
+}
+
+[data-theme="dark"] .react-calendar__month-view__weekdays__weekday abbr {
+  color: var(--text);
+}
+
 /* 선 연결 효과 */
 .left-line::before,
 .right-line::after {

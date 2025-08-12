@@ -187,23 +187,29 @@ export default function CalendarMolecule() {
         />
       </div>
       <div className="space-y-4">
-        <div className="bg-white p-4 rounded-lg shadow">
-          <h3 className="font-bold text-lg mb-2">이번 달 훈련 횟수</h3>
-          <p className="text-xl">{trainedCountInMonth}회</p>
+        <div className="p-4 rounded-lg shadow" style={{
+          backgroundColor: 'var(--card)',
+          color: 'var(--text)'
+        }}>
+          <h3 className="font-bold text-lg mb-2" style={{ color: 'var(--text)' }}>이번 달 훈련 횟수</h3>
+          <p className="text-xl" style={{ color: 'var(--text)' }}>{trainedCountInMonth}회</p>
         </div>
         {userRole === 'patient' && (
-          <div className="bg-white p-4 rounded-lg shadow">
-            <h3 className="font-bold text-lg mb-2">이번 달 방문 예약</h3>
+          <div className="p-4 rounded-lg shadow" style={{
+            backgroundColor: 'var(--card)',
+            color: 'var(--text)'
+          }}>
+            <h3 className="font-bold text-lg mb-2" style={{ color: 'var(--text)' }}>이번 달 방문 예약</h3>
             {reservedInMonth.length > 0 ? (
               <ul className="space-y-2">
                 {reservedInMonth.map((r) => (
-                  <li key={r.schedule_id} className="text-sm">
+                  <li key={r.schedule_id} className="text-sm" style={{ color: 'var(--text)' }}>
                     {format(r.date, 'M월 d일 (eee)')}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-gray-500">예정된 방문이 없습니다.</p>
+              <p className="text-sm" style={{ color: 'var(--text-light)' }}>예정된 방문이 없습니다.</p>
             )}
           </div>
         )}

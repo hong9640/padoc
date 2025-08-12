@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import { authenticatedGet } from '@/utils/api';
@@ -85,9 +85,7 @@ export default function DashboardPage() {
   return (
       <main className={styles.page}>
       {/* ✅ surface(흰 프레임) 안의 전역 우측 상단 */}
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
+
 
       {/* 타이틀 중앙 */}
       <header className={styles.headerBar}>

@@ -106,7 +106,7 @@ export default function SubmitButton({
   height = "40px",
   width = "100px",
   backgroundColor = "var(--primary)",
-  color = "var(--white)",
+  color = "var(--text-on-primary)",
   fontSize = "1rem",
   borderRadius = "6px",
   border = "none",

@@ -3,7 +3,7 @@
 /* 화면 전체를 감싸는 래퍼 */
 .wrapper {
   /* min-height: 100vh; */
-  background-color: var(--white);
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -63,7 +63,7 @@
   font-size: 1.5rem;       /* 24px */
   font-weight: 600;
   background-color: var(--accent);
-  color: var(--white);
+  color: var(--text);
   border: none;
   border-radius: 0.75rem;  /* 12px */
   cursor: pointer;
