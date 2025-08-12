@@ -82,7 +82,7 @@ export default function PatientGameGraph({ data }: PatientGameGraphProps) {
   };
 
   return (
-    <div style={{ width: '40vw' }}>
+    <div style={{ width: '100%' }}>
       <Line data={chartData} options={options} />
     </div>
   );

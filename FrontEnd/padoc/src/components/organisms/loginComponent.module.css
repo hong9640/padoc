@@ -2,8 +2,8 @@
 
 /* 화면 전체를 감싸는 래퍼 */
 .wrapper {
-  min-height: 100vh;
-  background-color: #e3f2fd;
+  /* min-height: 100vh; */
+  background-color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -173,10 +173,10 @@ export default function SignupPage() {
       style={{
         padding: '3rem',               // 변경: 48px padding
         maxWidth: '900px',             // 변경: 최대너비 900px
-        margin: '0 auto',
+        margin: '1rem auto',
         border: '1px solid #ccc',      // 변경: border 색
         borderRadius: '24px',          // 변경: radius 24px
-        backgroundColor: '#ffffff',
+        backgroundColor: '#f4f6f9',
       }}
     >
       {/* 대형 타이틀은 CSS 모듈로 조절 */}
@@ -279,16 +279,17 @@ export default function SignupPage() {
               <button
                 onClick={handleCheckDoctorLicense}
                 style={{
+                  width: '90px',
+                  height: '40px',
                   backgroundColor: '#fff',
                   color: '#1C2A53',
-                  padding: '0.5rem 1rem',
                   border: 'none',
                   borderRadius: '5px',
                   fontWeight: 'bold',
                   cursor: 'pointer',
                 }}
               >
-                확인 요청
+                확인요청
               </button>
             </div>
             {licenseCheckMessage && (
@@ -368,7 +369,7 @@ export default function SignupPage() {
           width="150px"
           height="45px"
           fontSize='1.25rem'
-          className={styles.btnBold}
+          className={styles.submitButton}
         />
       </div>
     </div>

@@ -15,14 +15,21 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <header style={{ 
-          backgroundColor:"#e3f2fd", 
+        <header style={{
+          backgroundColor: "#ffffff",
           height: "clamp(60px, 10vh, 100px)",
           display: "flex",
           alignItems: "center",
-          padding: "0 clamp(10px, 2vw, 30px)"
+          padding: "0 clamp(10px, 2vw, 30px)",
+          borderBottom: "solid rgba(202, 202, 202, 0.51) 1px",
         }}>
           <Logo />
+          <h1 style={{
+            fontSize: '2rem',
+            color: '#1E3A8A',
+            margin: '0 1rem',
+            fontWeight: 700,
+          }}>PaDoc</h1>
         </header>
         <main>
           {children}

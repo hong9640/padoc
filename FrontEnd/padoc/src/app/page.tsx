@@ -11,8 +11,8 @@ export default function Home() {
     <main
       style={{
         boxSizing: 'border-box',
-        minHeight: '100vh',
-        backgroundColor: '#e3f2fd',
+        // minHeight: '100vh',
+        backgroundColor: '#ffffff',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -46,7 +46,7 @@ export default function Home() {
           width="20rem"            // 버튼 가로 256px
           height="5rem"          // 버튼 세로 72px
           fontSize="2rem"       // 텍스트 20px
-          backgroundColor="#1976D2"
+          backgroundColor="#1E3A8A"
           color="#FFFFFF"
           borderRadius="0.75rem"   // 모서리 12px
           margin="1rem 0 0 0"      // 위쪽 여백 16px
