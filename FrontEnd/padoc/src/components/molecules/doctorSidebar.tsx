@@ -17,6 +17,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import SortablePatientButton from './sortablePatientButton';
+import SubmitButton from '@/components/atoms/submitButton';
 import useAuthStore from '@/store/authStore';
 import { authenticatedGet, authenticatedPost } from '@/utils/api';
 
@@ -42,6 +43,9 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );
 
+  const handleRequestConnection = async () => {
+    await router.push('/doctor/connection');
+  };
 
 
   useEffect(() => {
@@ -133,22 +137,38 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   };
 
   return (
-    <aside style={{ width: 200, padding: 16, background: 'var(--gray-bg)' }}>
+    <aside style={{ width: 200, padding: 16, background: 'var(--gray-bg)', display: 'flex', flexDirection: 'column', height: '100%' }}>
       <h2>연결된 환자</h2>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={patients.map(p => p.account_id)} strategy={verticalListSortingStrategy}>
-          {patients.map(p => (
-            <SortablePatientButton
-              key={p.account_id}
-              id={p.account_id}
-              fullName={p.full_name}
-              isActive={p.account_id === selectedId}
-              onClick={handleSelect}
-            />
-          ))}
-        </SortableContext>
-      </DndContext>
-      {patients.length === 0 && <p>연결된 환자가 없습니다.</p>}
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={patients.map(p => p.account_id)} strategy={verticalListSortingStrategy}>
+            {patients.map(p => (
+              <SortablePatientButton
+                key={p.account_id}
+                id={p.account_id}
+                fullName={p.full_name}
+                isActive={p.account_id === selectedId}
+                onClick={handleSelect}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+        {patients.length === 0 && <p>연결된 환자가 없습니다.</p>}
+      </div>
+      
+      <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
+        <SubmitButton
+          value='환자 연결 신청'
+          onClick={handleRequestConnection}
+          height='40px'
+          width='100%'
+          backgroundColor='#113172'
+          color='white'
+          fontSize='1rem'
+          borderRadius='8px'
+          border='none'
+        />
+      </div>
     </aside>
   );
 }

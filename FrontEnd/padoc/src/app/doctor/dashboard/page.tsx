@@ -9,7 +9,6 @@ import useAuthStore from '@/store/authStore';
 import { authenticatedGet } from '@/utils/api';
 import NavBar from '@/components/molecules/navBar';
 import LogoutButton from '@/components/atoms/logout';
-import SubmitButton from '@/components/atoms/submitButton';
 import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
 import DoctorSidebar from '@/components/molecules/doctorSidebar';
 import RadarChart from '@/components/atoms/radarChart';
@@ -87,10 +86,6 @@ export default function DoctorDashboardPage() {
     fetchProfile();
   }, [isAuthenticated, isInitialized, userData, setUser]);
 
-  const handleRequestConnection = async () => {
-    await router.push('/doctor/connection');
-  };
-
   const latestAhData = useMemo(() => {
     const ahData = voiceData
       .filter(d => d.recording_type === 'voice_ah')
@@ -119,18 +114,6 @@ export default function DoctorDashboardPage() {
       </header>
 
       <NavBar tabs={doctorTabs} />
-
-      <SubmitButton
-        value='환자 연결 신청'
-        onClick={handleRequestConnection}
-        height='40px'
-        width='100%'
-        backgroundColor='#113172'
-        color='white'
-        fontSize='1rem'
-        borderRadius='8px'
-        border='none'
-      />
 
       <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
         <DoctorSidebar onSelectPatient={handleSelectPatient} />
