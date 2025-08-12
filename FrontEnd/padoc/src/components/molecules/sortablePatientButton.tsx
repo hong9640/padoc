@@ -13,17 +13,22 @@ interface Props {
   onClick: (id: number) => void;
 }
 
-const SortablePatientButton: React.FC<Props> = ({ id, fullName, isActive, onClick }) => {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
+const SortablePatientButton: React.FC<Props> = ({ 
+  id, 
+  fullName, 
+  isActive, 
+  onClick
+}) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
 
   // 스타일: 드래그 변환 + 레이아웃
   const style: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
     transform: CSS.Transform.toString(transform),
     transition,
-    padding: '4px 0',
+    opacity: isDragging ? 0.5 : 1,
+    cursor: isDragging ? 'grabbing' : 'grab',
+    position: 'relative',
+    zIndex: isDragging ? 1000 : 1,
   };
 
   return (

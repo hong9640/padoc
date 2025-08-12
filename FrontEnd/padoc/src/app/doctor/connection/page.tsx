@@ -1,4 +1,4 @@
-// components/molecules/PatientConnectionManager.tsx
+// app/doctor/connection/page.tsx
 'use client';
 
 import React, { useEffect, useState } from "react";
@@ -7,10 +7,12 @@ import PendingRequestPatientItem from "@/components/molecules/pendingRequestPati
 import ConnectedPatientItem from "@/components/molecules/connectedPatientItem";
 import PatientSearchBar from "@/components/atoms/patientSearchBar";
 import useUserStore from "@/store/userStore";
+import DoctorLayout from "@/components/templates/doctorLayout";
 
 import MoveButton from "@/components/atoms/moveButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import styles from './doctorConnection.module.css';
 
 type ConnectionStatus = 'unconnected' | 'pending' | 'approved' | 'rejected' | 'disconnected';
 
@@ -186,43 +188,85 @@ const PatientConnectionManager: React.FC = () => {
   const approved    = connections.filter(c => c.connection_status === 'approved');
 
   return (
-    <div style={{ padding: "1rem" }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      </header>
-      <PatientSearchBar onSearch={handleSearch} />
+    <DoctorLayout>
+      <div className={styles.connectionContainer}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>환자 연결 관리</h1>
+        </header>
+        
+        <div className={styles.searchSection}>
+          <PatientSearchBar onSearch={handleSearch} />
+        </div>
 
-      <h3>🔍 연결되지 않은 환자</h3>
-      {unconnected.map(p => (
-        <UnconnectedPatientItem
-          key={p.patient_id}
-          id={p.patient_id}
-          patientName={p.patient_name}
-          onConnect={() => handleConnect(p.patient_id)}
-        />
-      ))}
+        <div className={styles.connectionSections}>
+          <section className={styles.connectionSection}>
+            <h3 className={styles.sectionTitle}>
+              <span className={styles.icon}>🔍</span>
+              연결되지 않은 환자
+            </h3>
+            <div className={styles.patientList}>
+              {unconnected.map(p => (
+                <UnconnectedPatientItem
+                  key={p.patient_id}
+                  id={p.patient_id}
+                  patientName={p.patient_name}
+                  onConnect={() => handleConnect(p.patient_id)}
+                />
+              ))}
+              {unconnected.length === 0 && (
+                <p className={styles.emptyMessage}>연결 가능한 환자가 없습니다.</p>
+              )}
+            </div>
+          </section>
 
-      <h3>📨 요청 중인 환자</h3>
-      {pending.map(p => (
-        <PendingRequestPatientItem
-          key={p.id}
-          id={p.id}
-          patientName={p.patient_name}
-          onCancelRequest={() => handleDisconnect(p.id)}
-        />
-      ))}
+          <section className={styles.connectionSection}>
+            <h3 className={styles.sectionTitle}>
+              <span className={styles.icon}>📨</span>
+              요청 중인 환자
+            </h3>
+            <div className={styles.patientList}>
+              {pending.map(p => (
+                <PendingRequestPatientItem
+                  key={p.id}
+                  id={p.id}
+                  patientName={p.patient_name}
+                  onCancelRequest={() => handleDisconnect(p.id)}
+                />
+              ))}
+              {pending.length === 0 && (
+                <p className={styles.emptyMessage}>요청 중인 환자가 없습니다.</p>
+              )}
+            </div>
+          </section>
 
-      <h3>✅ 연결된 환자</h3>
-      {approved.map(p => (
-        <ConnectedPatientItem
-          key={p.id}
-          id={p.id}
-          patientName={p.patient_name}
-          onDisconnect={() => handleDisconnect(p.id)}
-        />
-      ))}
+          <section className={styles.connectionSection}>
+            <h3 className={styles.sectionTitle}>
+              <span className={styles.icon}>✅</span>
+              연결된 환자
+            </h3>
+            <div className={styles.patientList}>
+              {approved.map(p => (
+                <ConnectedPatientItem
+                  key={p.id}
+                  id={p.id}
+                  patientName={p.patient_name}
+                  onDisconnect={() => handleDisconnect(p.id)}
+                />
+              ))}
+              {approved.length === 0 && (
+                <p className={styles.emptyMessage}>연결된 환자가 없습니다.</p>
+              )}
+            </div>
+          </section>
+        </div>
 
-      <Link href={'/doctor/dashboard'}><MoveButton value="대시보드로 이동"/></Link>
-    </div>
+        <div className={styles.actionSection}>
+          <Link href={'/doctor/dashboard'}>
+            <MoveButton value="대시보드로 이동"/>
+          </Link>
+        </div>
+      </div>
+    </DoctorLayout>
   );
 };
 

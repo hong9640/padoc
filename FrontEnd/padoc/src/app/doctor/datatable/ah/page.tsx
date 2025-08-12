@@ -5,16 +5,16 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import useUserStore from '@/store/userStore';
-import NavBar from '@/components/molecules/navBar';
 
 import SubmitButton from '@/components/atoms/submitButton';
 import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
-import DoctorSidebar from '@/components/molecules/doctorSidebar';
 import PatientVoiceComparisonChart from '@/components/molecules/patientVoiceComparisonChart';
 import PatientDataFilter from '@/components/molecules/patientDataFilter';
+import DoctorLayout from '@/components/templates/doctorLayout';
 
 import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
 import useSelectedPatientStore from '@/store/selectedPatientStore';
+import styles from './doctorAhDatatable.module.css';
 
 const doctorTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
@@ -31,7 +31,7 @@ export default function DoctorAhDatatablePage() {
   const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  
+
   console.log('컴포넌트 상태:', {
     userData,
     accessToken,
@@ -49,27 +49,27 @@ export default function DoctorAhDatatablePage() {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
-      
+
       console.log('의사 아 발성 페이지 로드:', { token: !!token, role });
       console.log('토큰 값:', token);
       console.log('역할 값:', role);
-      
+
       setAccessToken(token);
-      
+
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('❌ 토큰이 없음 - 홈으로 리다이렉션');
         router.push('/');
         return;
       }
-      
+
       if (role !== 'doctor') {
         console.log('❌ 의사가 아님 - 홈으로 리다이렉션');
         console.log('role !== doctor:', role !== 'doctor');
         router.push('/');
         return;
       }
-      
+
       console.log('✅ 인증 통과 - 페이지 렌더링 계속');
     }
     console.log('=== 의사 아 발성 페이지 useEffect 종료 ===');
@@ -142,7 +142,7 @@ export default function DoctorAhDatatablePage() {
     console.log('=== 프로필 fetch useEffect 시작 ===');
     console.log('accessToken:', accessToken);
     console.log('userData:', userData);
-    
+
     const fetchProfile = async () => {
       if (!accessToken) {
         console.log('❌ accessToken이 없음 - 프로필 fetch 건너뜀');
@@ -167,54 +167,82 @@ export default function DoctorAhDatatablePage() {
     fetchProfile();
     console.log('=== 프로필 fetch useEffect 종료 ===');
   }, [beApiUrl, setUser, userData, accessToken]); // router 의존성 제거
-  
+
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>{userData?.full_name ?? '의사'}님, 안녕하세요!</h1>
+    <DoctorLayout onSelectPatient={handleSelectPatient}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>
+          {userData?.full_name ?? '의사'}님, 안녕하세요!
+        </h1>
       </header>
+      <div className={styles.datatableContainer}>
 
-      <NavBar tabs={doctorTabs} />
-
-      <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
-        <DoctorSidebar onSelectPatient={handleSelectPatient} />
-
-        <section style={{ flex: 1 }}>
+        <section className={styles.content}>
           {selectedPatient ? (
             <>
-              <h2 style={{ color: 'var(--brand-blue)' }}>{selectedPatient.full_name}님의 /아/ 발성 훈련 데이터</h2>
-              {loading && <p>로딩 중…</p>}
-              {error && <p style={{ color: 'red' }}>{error}</p>}
+              <div className={styles.patientInfo}>
+                <h2 className={styles.patientTitle}>
+                  {selectedPatient.full_name}님의 MPT 훈련 데이터
+                </h2>
+              </div>
+
+              {loading && (
+                <div className={styles.loadingMessage}>
+                  <p>로딩 중…</p>
+                </div>
+              )}
+
+              {error && (
+                <div className={styles.errorMessage}>
+                  <p>{error}</p>
+                </div>
+              )}
+
               {!loading && !error && (
-                 fetchedNoDataForPatient[selectedPatient.account_id] || ahData.length === 0 ? (
-                   <p>훈련 정보가 없습니다.</p>
-                 ) : (
-                   <div>
-                     <PatientDataFilter
-                       availableDates={availableDates}
-                       selectedDateRange={selectedDateRange}
-                       selectedDates={selectedDates}
-                       onDateRangeChange={handleDateRangeChange}
-                       onDateSelection={handleDateSelection}
-                       onResetFilters={resetFilters}
-                       title="/아/ 발성 데이터 필터"
-                     />
-                     
+                fetchedNoDataForPatient[selectedPatient.account_id] || ahData.length === 0 ? (
+                  <div className={styles.noDataMessage}>
+                    <p>훈련 정보가 없습니다.</p>
+                  </div>
+                ) : (
+                  <div className={styles.dataContent}>
+                    <div className={styles.filterSection}>
+                      <PatientDataFilter
+                        availableDates={availableDates}
+                        selectedDateRange={selectedDateRange}
+                        selectedDates={selectedDates}
+                        onDateRangeChange={handleDateRangeChange}
+                        onDateSelection={handleDateSelection}
+                        onResetFilters={resetFilters}
+                        title="데이터 필터"
+                      />
+                    </div>
+
+                    <div className={styles.tableSection}>
+                      <h3 className={styles.sectionTitle}>훈련 데이터 테이블</h3>
                       <PatientVoiceTrainingTable data={displayData} />
-                      <PatientVoiceComparisonChart data={displayData} />
-                   </div>
-                 )
-               )}
+                    </div>
+
+                    <div className={styles.chartSection}>
+                      <h3 className={styles.sectionTitle}>비교 분석 차트</h3>
+                      <div className={styles.chartContainer}>
+                        <PatientVoiceComparisonChart data={displayData} />
+                      </div>
+                    </div>
+                  </div>
+                )
+              )}
             </>
           ) : (
-            <p>환자를 선택해주세요.</p>
+            <div className={styles.selectPatientMessage}>
+              <p>환자를 선택해주세요.</p>
+            </div>
           )}
         </section>
       </div>
-    </div>
+    </DoctorLayout>
   );
 }

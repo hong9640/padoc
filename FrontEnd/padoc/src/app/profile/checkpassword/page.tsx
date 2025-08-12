@@ -103,22 +103,22 @@ export default function Page() {
           <div className={styles.panel}>
             <div className={styles.field}>
               <Label color="white" fontSize="1.5rem">비밀번호</Label>
-              <PasswordInputForm
-                placeholder="비밀번호를 입력하세요"
-                onChange={(e) => setPwd(e.target.value)}
-                height="3.25rem"
-                fontSize="1.25rem"
-              />
+                             <PasswordInputForm
+                 placeholder="비밀번호를 입력하세요"
+                 onChange={(e) => setPwd(e.target.value)}
+                 height="3.25rem"
+                 fontSize="1.25rem"
+               />
             </div>
 
             <div className={styles.actions}>
-              <SubmitButton
-                value="비밀번호 확인"
-                width="180px"
-                height="48px"
-                fontSize="1.25rem"
-                onClick={handleSubmit}
-              />
+                           <SubmitButton
+               value="비밀번호 확인"
+               width="180px"
+               height="48px"
+               fontSize="1.25rem"
+               onClick={handleSubmit}
+             />
               <Link href={beforeRoute} style={{ textDecoration: 'none' }}>
                 <MoveButton
                   value="이전 페이지로 이동"

@@ -14,7 +14,7 @@ import React, { use } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useTestStore } from '@/store/testStore';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
-import { getThemeColors } from '@/utils/theme';
+import { getChartColors, getDoctorColors, getCSSVariable } from '@/utils/theme';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
@@ -33,15 +33,19 @@ interface RadarChartProps {
 export default function RadarChart({ 
   data1, 
   data2, 
-  backgroundColor = 'var(--card)',
+  backgroundColor,
   width = '100%',
-  height = 'auto',
+  height = '500px',
   showLegend = true,
   showLabels = true,
   showNormalRangeInfo = false
 }: RadarChartProps) {
   const labels = ['Jitter', 'Shimmer', 'NHR', 'F0', 'Max F0', 'Min F0'];
-  const colors = getThemeColors();
+  const chartColors = getChartColors();
+  const doctorColors = getDoctorColors();
+  
+  // 배경색이 지정되지 않은 경우 기본값 사용
+  const chartBackgroundColor = backgroundColor || doctorColors.card;
 
   // ✅ 정상 범위 값
   const normalRange = useTestStore((state) => state.normalRange);
@@ -88,11 +92,11 @@ export default function RadarChart({
       data: normalizeVoiceData({
         ah_features: normalRange,
       } as VoiceData),
-      backgroundColor: `${colors.success}4D`, // 연두색 (--success) with 30% opacity
-      borderColor: colors.success, // 연두색 (--success)
+      backgroundColor: `${chartColors.success}4D`, // 차트 성공 색상 with 30% opacity
+      borderColor: chartColors.success, // 차트 성공 색상
       borderWidth: 0,
-      pointBackgroundColor: colors.success,
-      pointBorderColor: colors.success,
+      pointBackgroundColor: chartColors.success,
+      pointBorderColor: chartColors.success,
     });
   }
 
@@ -108,11 +112,11 @@ export default function RadarChart({
   datasets.push({
     label: data1Label,
     data: normalizeVoiceData(data1),
-    backgroundColor: `${colors.accent}4D`, // 파랑 (--accent) with 30% opacity
-    borderColor: colors.accent, // 파랑 (--accent)
+    backgroundColor: `${chartColors.primary}4D`, // 차트 메인 색상 with 30% opacity
+    borderColor: chartColors.primary, // 차트 메인 색상
     borderWidth: 3,
-    pointBackgroundColor: colors.accent,
-    pointBorderColor: colors.accent,
+    pointBackgroundColor: chartColors.primary,
+    pointBorderColor: chartColors.primary,
   });
 
   // ✅ 두 번째 측정값 (비교)
@@ -128,11 +132,11 @@ export default function RadarChart({
     datasets.unshift({
       label: data2Label,
       data: normalizeVoiceData(data2),
-      backgroundColor: `${colors.warning}4D`, // 빨강 (--warning) with 30% opacity
-      borderColor: colors.warning, // 빨강 (--warning)
+      backgroundColor: `${chartColors.danger}4D`, // 차트 위험 색상 with 30% opacity
+      borderColor: chartColors.danger, // 차트 위험 색상
       borderWidth: 3,
-      pointBackgroundColor: colors.warning,
-      pointBorderColor: colors.warning,
+      pointBackgroundColor: chartColors.danger,
+      pointBorderColor: chartColors.danger,
     });
   }
 
@@ -155,13 +159,13 @@ export default function RadarChart({
           display: showLabels,
           font: {
             size: 14,
-            color: 'var(--text)', // 테마에 맞는 텍스트 색상 사용
+            color: doctorColors.text, // doctor 페이지 텍스트 색상 사용
           },
         },
         grid: {
-          color: 'var(--border)', // 테마에 맞는 경계선 색상 사용
+          color: chartColors.grid, // 차트 그리드 색상 사용
         },
-        backgroundColor: backgroundColor, // 배경색 설정
+        backgroundColor: chartBackgroundColor, // 배경색 설정
       },
     },
     plugins: {
@@ -171,15 +175,25 @@ export default function RadarChart({
         labels: {
           usePointStyle: true,
           pointStyle: 'circle',
-          color: 'var(--text)', // 테마에 맞는 텍스트 색상 사용
+          color: doctorColors.text, // doctor 페이지 텍스트 색상 사용
+          font: {
+            size: 12
+          }
         },
       },
       tooltip: {
-        backgroundColor: 'var(--card)',
-        titleColor: 'var(--text)',
-        bodyColor: 'var(--text)',
-        borderColor: 'var(--border)',
+        backgroundColor: doctorColors.card,
+        titleColor: doctorColors.text,
+        bodyColor: doctorColors.text,
+        borderColor: doctorColors.border,
         borderWidth: 1,
+        titleFont: {
+          size: 14,
+          weight: 'bold'
+        },
+        bodyFont: {
+          size: 12
+        },
         callbacks: {
           label: function (context: any) {
             const index = context.dataIndex;
@@ -226,21 +240,26 @@ export default function RadarChart({
     <div style={{ 
       width: width, 
       height: height,
-      backgroundColor: backgroundColor,
-      borderRadius: '8px',
-      padding: '16px'
+      backgroundColor: chartBackgroundColor,
+      borderRadius: '12px',
+      padding: '20px',
+      border: `1px solid ${doctorColors.border}`,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center'
     }}>
       <Radar data={chartData} options={options} />
       {showNormalRangeInfo && (
         <div style={{
-          marginTop: '12px',
-          padding: '8px 12px',
-          backgroundColor: 'var(--banner-success-bg)',
-          border: '1px solid var(--banner-success-border)',
-          borderRadius: '6px',
+          marginTop: '16px',
+          padding: '12px 16px',
+          backgroundColor: getCSSVariable('--green-light'),
+          border: `1px solid ${doctorColors.success}`,
+          borderRadius: '8px',
           fontSize: '0.9rem',
-          color: 'var(--banner-success-text)',
-          textAlign: 'center'
+          color: doctorColors.success,
+          textAlign: 'center',
+          fontWeight: '500'
         }}>
           초록색 영역: 정상 범위
         </div>

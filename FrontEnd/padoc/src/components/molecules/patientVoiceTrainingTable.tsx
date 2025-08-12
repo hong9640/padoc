@@ -155,7 +155,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
               다음 →
             </button>
           </div>
-          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "4px", marginBottom: "2rem" }}>
+          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--doctor-border)", borderRadius: "8px", marginBottom: "2rem", boxShadow: "0 4px 12px rgba(30, 58, 138, 0.08)" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -222,34 +222,41 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
 };
 
 const thStyle: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  padding: "8px",
-  backgroundColor: "var(--primary)",
+  border: "1px solid var(--doctor-border)",
+  padding: "12px",
+  backgroundColor: "var(--doctor-primary)",
   textAlign: "center",
-  color: "var(--text)",
+  color: "white",
   whiteSpace: "nowrap",
+  fontWeight: "600",
+  fontSize: "0.9rem",
 };
 
 const tdStyle: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  padding: "8px",
+  border: "1px solid var(--doctor-border)",
+  padding: "10px",
   textAlign: "center",
+  backgroundColor: "var(--doctor-card)",
+  color: "var(--doctor-text)",
+  fontSize: "0.9rem",
 };
 
 const buttonStyle: React.CSSProperties = {
   padding: "8px 16px",
-  backgroundColor: "var(--primary)",
-  color: "var(--text)",
+  backgroundColor: "var(--doctor-accent)",
+  color: "white",
   border: "none",
-  borderRadius: "4px",
+  borderRadius: "8px",
   cursor: "pointer",
   fontSize: "14px",
-  fontWeight: "bold",
+  fontWeight: "600",
+  transition: "all 0.3s ease",
 };
 
 const disabledButtonStyle: React.CSSProperties = {
-  backgroundColor: "var(--gray-medium)",
+  backgroundColor: "var(--doctor-secondary)",
   cursor: "not-allowed",
+  opacity: 0.6,
 };
 
 export default PatientVoiceTrainingTable;

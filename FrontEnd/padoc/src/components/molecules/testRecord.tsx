@@ -29,6 +29,7 @@ export default function TestRecord({
   const [wavAudioUrl, setWavAudioUrl] = useState<string | null>(null); // WAV 파일 URL 상태 추가
   const [wavBlob, setWavBlob] = useState<Blob | null>(null);
   const [decibelHistory, setDecibelHistory] = useState<number[]>([]);
+  const [isComponentMounted, setIsComponentMounted] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -57,6 +58,11 @@ export default function TestRecord({
       setTestMessage([random]);
     }
   }, [setTestMessage, testMessages]);
+
+  // 컴포넌트 마운트 완료 표시
+  useEffect(() => {
+    setIsComponentMounted(true);
+  }, []);
 
   const startRecording = async () => {
     try {
@@ -209,7 +215,9 @@ export default function TestRecord({
       <div className={styles.recordArea}>
         <div className={styles.waveCard}>
           <div className={styles.waveInner}>
-            <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+            {isComponentMounted && (
+              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+            )}
           </div>
         </div>
       </div>

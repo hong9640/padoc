@@ -156,7 +156,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
               다음 →
             </button>
           </div>
-          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "4px", marginBottom: "2rem" }}>
+          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--doctor-border)", borderRadius: "8px", marginBottom: "2rem", boxShadow: "0 4px 12px rgba(30, 58, 138, 0.08)" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -183,7 +183,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
                   <React.Fragment key={metric.label}>
                     <tr>
                       <td 
-                        style={{...tdStyle, ...(metric.getRawValue && {cursor: 'pointer', fontWeight: 'bold'})}}
+                        style={{...tdStyle, ...(metric.getRawValue && {cursor: 'pointer', fontWeight: 'bold', color: 'var(--doctor-primary)'})}}
                         onClick={() => handleMetricClick(metric.label)}
                       >
                         {metric.label} {metric.getRawValue && (expandedMetric === metric.label ? '▲' : '▼')}
@@ -198,7 +198,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
                     </tr>
                     {expandedMetric === metric.label && chartData && (
                       <tr>
-                        <td colSpan={sentenceData.length + 1} style={{ padding: '16px' }}>
+                        <td colSpan={sentenceData.length + 1} style={{ padding: '20px', backgroundColor: 'var(--doctor-bg)' }}>
                           <MetricTrendChart 
                             metricLabel={expandedMetric}
                             chartLabels={chartData.chartLabels}
@@ -214,7 +214,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
           </div>
         </>
       ) : (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8" style={{ color: 'var(--doctor-text-light)', fontSize: '1.1rem', fontStyle: 'italic' }}>
           문장 훈련 데이터가 없습니다.
         </div>
       )}
@@ -223,34 +223,41 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
 };
 
 const thStyle: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  padding: "8px",
-  backgroundColor: "var(--primary)",
+  border: "1px solid var(--doctor-border)",
+  padding: "12px",
+  backgroundColor: "var(--doctor-primary)",
   textAlign: "center",
-  color: "var(--text)",
+  color: "white",
   whiteSpace: "nowrap",
+  fontWeight: "600",
+  fontSize: "0.9rem",
 };
 
 const tdStyle: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  padding: "8px",
+  border: "1px solid var(--doctor-border)",
+  padding: "10px",
   textAlign: "center",
+  backgroundColor: "var(--doctor-card)",
+  color: "var(--doctor-text)",
+  fontSize: "0.9rem",
 };
 
 const buttonStyle: React.CSSProperties = {
   padding: "8px 16px",
-  backgroundColor: "var(--primary)",
-  color: "var(--text)",
+  backgroundColor: "var(--doctor-accent)",
+  color: "white",
   border: "none",
-  borderRadius: "4px",
+  borderRadius: "8px",
   cursor: "pointer",
   fontSize: "14px",
-  fontWeight: "bold",
+  fontWeight: "600",
+  transition: "all 0.3s ease",
 };
 
 const disabledButtonStyle: React.CSSProperties = {
-  backgroundColor: "var(--gray-medium)",
+  backgroundColor: "var(--doctor-secondary)",
   cursor: "not-allowed",
+  opacity: 0.6,
 };
 
 export default PatientSentenceTrainingTable;

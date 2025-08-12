@@ -13,7 +13,7 @@ import {
   Legend,
 } from 'chart.js';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
-import { getThemeColors } from '@/utils/theme';
+import { getChartColors, getDoctorColors } from '@/utils/theme';
 
 ChartJS.register(
   CategoryScale,
@@ -30,11 +30,12 @@ interface SentenceDataChartProps {
 }
 
 export default function SentenceDataChart({ data }: SentenceDataChartProps) {
-  const colors = getThemeColors();
+  const chartColors = getChartColors();
+  const doctorColors = getDoctorColors();
   
   if (!data) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8" style={{ color: doctorColors.textLight, fontSize: '1.1rem', fontStyle: 'italic' }}>
         차트를 보려면 테이블에서 데이터 행을 선택하세요.
       </div>
     );
@@ -42,7 +43,7 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
 
   if (!data.sentence_features?.sampling_data?.data_points) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8" style={{ color: doctorColors.textLight, fontSize: '1.1rem', fontStyle: 'italic' }}>
         sampling_data가 없습니다.
       </div>
     );
@@ -52,7 +53,7 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
 
   if (!Array.isArray(dataPoints)) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8" style={{ color: doctorColors.textLight, fontSize: '1.1rem', fontStyle: 'italic' }}>
         data_points가 배열이 아닙니다.
       </div>
     );
@@ -64,16 +65,22 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
       {
         label: 'Energy',
         data: dataPoints.map(point => point.energy || point.energe),
-        borderColor: colors.accent, // 파랑색 (--accent)
-        backgroundColor: `${colors.accent}80`, // 파랑색 with 50% opacity
+        borderColor: chartColors.primary, // 차트 메인 색상
+        backgroundColor: `${chartColors.primary}80`, // 차트 메인 색상 with 50% opacity
         yAxisID: 'y',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
       },
       {
         label: 'Frequency',
         data: dataPoints.map(point => point.frequency),
-        borderColor: colors.warning, // 빨강색 (--warning)
-        backgroundColor: `${colors.warning}80`, // 빨강색 with 50% opacity
+        borderColor: chartColors.secondary, // 차트 보조 색상
+        backgroundColor: `${chartColors.secondary}80`, // 차트 보조 색상 with 50% opacity
         yAxisID: 'y1',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
       }
     ]
   };
@@ -88,10 +95,21 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
     plugins: {
       title: {
         display: true,
-        text: 'Energy & Frequency Over Time'
+        text: 'Energy & Frequency 그래프',
+        color: doctorColors.primary,
+        font: {
+          size: 16,
+          weight: 'bold' as const
+        }
       },
       legend: {
         position: 'top' as const,
+        labels: {
+          color: doctorColors.text,
+          font: {
+            size: 12
+          }
+        }
       },
     },
     scales: {
@@ -109,7 +127,18 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
         position: 'left' as const,
         title: {
           display: true,
-          text: 'Energy'
+          text: 'Energy',
+          color: doctorColors.text,
+          font: {
+            size: 12,
+            weight: 'bold' as const
+          }
+        },
+        ticks: {
+          color: doctorColors.text
+        },
+        grid: {
+          color: chartColors.grid
         }
       },
       y1: {
@@ -118,18 +147,26 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
         position: 'right' as const,
         title: {
           display: true,
-          text: 'Frequency'
+          text: 'Frequency',
+          color: doctorColors.text,
+          font: {
+            size: 12,
+            weight: 'bold' as const
+          }
+        },
+        ticks: {
+          color: doctorColors.text
         },
         grid: {
           drawOnChartArea: false,
+          color: chartColors.grid
         },
       },
     },
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto mt-8">
-      <h3 className="text-lg font-semibold mb-4" style={{ color: colors.primary }}>Energy & Frequency 그래프</h3>
+    <div className="w-full max-w-4xl mx-auto mt-8" style={{ padding: '1rem', backgroundColor: doctorColors.card, borderRadius: '12px', border: `1px solid ${doctorColors.border}` }}>
       <Line data={chartData} options={options} />
     </div>
   );

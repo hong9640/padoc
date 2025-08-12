@@ -17,6 +17,8 @@ export default function Header() {
       justifyContent: "space-between",
       padding: "0 clamp(10px, 2vw, 30px)",
       borderBottom: "solid rgba(202, 202, 202, 0.51) 1px",
+      position: "relative",
+      zIndex: 1000,
     }}>
       <div style={{
         display: "flex",

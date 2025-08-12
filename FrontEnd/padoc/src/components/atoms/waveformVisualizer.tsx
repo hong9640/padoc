@@ -13,6 +13,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
   const startTimeRef = useRef<number | null>(null);
   const animationRef = useRef<number | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const [isInitialized, setIsInitialized] = useState(false);
 
   // 캔버스 크기 초기화 및 업데이트 함수
   const updateCanvasSize = () => {
@@ -20,6 +21,8 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return; // 유효하지 않은 크기면 무시
+
     const dpr = window.devicePixelRatio || 1;
     
     // 캔버스 실제 크기 설정
@@ -38,39 +41,47 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
     // 안티앨리어싱 활성화
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
+
+    // 초기화 완료 표시
+    if (!isInitialized) {
+      setIsInitialized(true);
+    }
   };
 
-  // 리사이즈 처리
+  // 리사이즈 처리 - ResizeObserver만 사용
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // 초기 크기 설정
-    updateCanvasSize();
-
-    // 리사이즈 이벤트 리스너
-    const handleResize = () => {
+    // 초기 크기 설정을 위한 타이머 (여러 번 시도)
+    const initTimer = setTimeout(() => {
       updateCanvasSize();
-    };
+      
+      // 첫 번째 시도가 실패할 경우를 대비해 추가 시도
+      const retryTimer = setTimeout(() => {
+        updateCanvasSize();
+      }, 200);
+      
+      return () => clearTimeout(retryTimer);
+    }, 50);
 
-    // ResizeObserver를 사용하여 더 정확한 크기 변경 감지
-    const resizeObserver = new ResizeObserver(handleResize);
+    // ResizeObserver를 사용하여 크기 변경 감지
+    const resizeObserver = new ResizeObserver(() => {
+      updateCanvasSize();
+    });
     resizeObserver.observe(canvas);
-
-    // 윈도우 리사이즈 이벤트도 추가 (ResizeObserver가 지원되지 않는 경우 대비)
-    window.addEventListener('resize', handleResize);
 
     // 클린업 함수
     return () => {
+      clearTimeout(initTimer);
       resizeObserver.disconnect();
-      window.removeEventListener('resize', handleResize);
     };
   }, []);
 
   // 파형 그리기
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !canvasSize.width || !canvasSize.height) return;
+    if (!canvas || !isInitialized || !canvasSize.width || !canvasSize.height) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -176,7 +187,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
       }
     };
 
-  }, [isRecording, decibelHistory, canvasSize.width, canvasSize.height]);
+  }, [isRecording, decibelHistory, canvasSize.width, canvasSize.height, isInitialized]);
 
   const colors = getThemeColors();
   

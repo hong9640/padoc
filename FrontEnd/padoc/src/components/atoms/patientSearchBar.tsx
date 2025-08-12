@@ -54,7 +54,7 @@ const buttonStyle: React.CSSProperties = {
   fontSize: "16px",
   border: "1px solid var(--primary)",
   backgroundColor: "var(--primary)",
-          color: "var(--text)",
+          color: "var(--text-on-primary)",
   borderRadius: "0 4px 4px 0",
   cursor: "pointer",
 };

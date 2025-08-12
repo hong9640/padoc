@@ -7,21 +7,14 @@ import { useRouter } from 'next/navigation';
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import { authenticatedGet } from '@/utils/api';
-import NavBar from '@/components/molecules/navBar';
-
 import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
-import DoctorSidebar from '@/components/molecules/doctorSidebar';
+import PatientSentenceTrainingTable from '@/components/molecules/patientSentenceTrainingTable';
+import SentenceDataChart from '@/components/molecules/SentenceDataChart';
 import RadarChart from '@/components/atoms/radarChart';
-import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
-
+import usePatientTrainingStore, { VoiceData } from '@/store/patientTrainingInformationStore';
 import useSelectedPatientStore from '@/store/selectedPatientStore';
-
-const doctorTabs = [
-  { label: '대시보드', path: '/doctor/dashboard' },
-  { label: '최대발성지속시간(MPT)', path: '/doctor/datatable/ah' },
-  { label: '문장 발성', path: '/doctor/datatable/sentence' },
-  { label: '개인정보', path: '/doctor/profile' },
-];
+import DoctorLayout from '@/components/templates/doctorLayout';
+import styles from './doctorDashboard.module.css';
 
 export default function DoctorDashboardPage() {
   const router = useRouter();
@@ -30,6 +23,7 @@ export default function DoctorDashboardPage() {
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
   const { accessToken, role, isAuthenticated, isInitialized } = useAuthStore();
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedSentenceDataForChart, setSelectedSentenceDataForChart] = useState<VoiceData | null>(null);
 
   // 인증 상태 확인 - 초기화 완료 후에만 실행
   useEffect(() => {
@@ -64,7 +58,12 @@ export default function DoctorDashboardPage() {
       clearSelectedPatient();
       reset();
     }
+    setSelectedSentenceDataForChart(null);
   }, [setSelectedPatient, clearSelectedPatient, reset]);
+
+  const handleSelectSentenceRowForChart = useCallback((rowData: VoiceData) => {
+    setSelectedSentenceDataForChart(rowData);
+  }, []);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -97,79 +96,138 @@ export default function DoctorDashboardPage() {
     };
   }, [voiceData]);
 
+  const sentenceData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_sentence'), [voiceData]);
+
+  const renderPatientData = () => {
+    if (!selectedPatient) return null;
+    
+    if (fetchedNoDataForPatient[selectedPatient.account_id]) {
+      return (
+        <div className={styles.noDataMessage}>
+          <p>훈련 정보가 없습니다.</p>
+        </div>
+      );
+    }
+    
+    if (voiceData.length === 0) {
+      return (
+        <div className={styles.noDataMessage}>
+          <p>훈련 정보가 없습니다.</p>
+        </div>
+      );
+    }
+    
+    return (
+      <div className={styles.dataContent}>
+        {/* AH 발성 데이터 섹션 */}
+        <div className={styles.sectionContainer}>
+          <h3 className={styles.sectionTitle}>MPT 훈련 데이터</h3>
+          <div className={styles.tableContainer}>
+            <PatientVoiceTrainingTable data={voiceData} />
+          </div>
+        </div>
+        
+        {/* AH 발성 차트 섹션 */}
+        {latestAhData.latestAh ? (
+          <div className={styles.sectionContainer}>
+            <h3 className={styles.sectionTitle}>MPT 분석 차트</h3>
+            <div className={styles.chartSection}>
+              <div className={styles.comparisonPanel}>
+                <h4 className={styles.comparisonTitle}>차트 설명</h4>
+                <div className={styles.comparisonContent}>
+                  <p><strong>파란색</strong>: {latestAhData.latestAh.created_at}</p>
+                  {latestAhData.secondLatestAh ? (
+                    <p><strong>빨간색</strong>: {latestAhData.secondLatestAh.created_at}</p>
+                  ) : (
+                    <p><strong>연두색 영역</strong>: 정상 범위</p>
+                  )}
+                </div>
+              </div>
+              
+              <div className={styles.chartContainer}>
+                <RadarChart
+                  data1={latestAhData.latestAh}
+                  data2={latestAhData.secondLatestAh || undefined}
+                  width="100%"
+                  height="550px"
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.noChartMessage}>
+            <p>최근의 /아/ 발성 데이터가 없습니다.</p>
+          </div>
+        )}
+
+        {/* 문장 발성 데이터 섹션 */}
+        {sentenceData.length > 0 && (
+          <div className={styles.sectionContainer}>
+            <h3 className={styles.sectionTitle}>문장 발성 훈련 데이터</h3>
+            <div className={styles.tableContainer}>
+              <PatientSentenceTrainingTable 
+                data={voiceData} 
+                onSelectRow={handleSelectSentenceRowForChart} 
+              />
+            </div>
+            
+            {/* 문장 발성 차트 섹션 */}
+            <div className={styles.sectionContainer}>
+              <h3 className={styles.sectionTitle}>문장 발성 분석 차트</h3>
+              <SentenceDataChart data={selectedSentenceDataForChart} />
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   // 초기화 중이거나 로딩 중이면 로딩 표시
   if (!isInitialized || isLoading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <p>로딩 중...</p>
+      <div className={styles.loadingContainer}>
+        <div className={styles.loadingContent}>
+          <h3 className={styles.loadingText}>로딩 중...</h3>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>{userData?.full_name ?? '의사'}님, 안녕하세요!</h1>
+    <DoctorLayout onSelectPatient={handleSelectPatient}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>
+          {userData?.full_name ?? '의사'}님, 안녕하세요!
+        </h1>
       </header>
-
-      <NavBar tabs={doctorTabs} />
-
-      <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
-        <DoctorSidebar onSelectPatient={handleSelectPatient} />
-
-        <section style={{ flex: 1 }}>
-          {selectedPatient ? (
-            <>
-              <h2 style={{ color: 'var(--brand-blue)' }}>{selectedPatient.full_name}님의 훈련 데이터</h2>
-              {loading && <p>로딩 중…</p>}
-              {error && <p style={{ color: 'red' }}>{error}</p>}
-              {!loading && !error && (
-                fetchedNoDataForPatient[selectedPatient.account_id] ? (
-                  <p>훈련 정보가 없습니다.</p>
-                ) : voiceData.length > 0 ? (
-                  <div>
-                    <PatientVoiceTrainingTable data={voiceData} />
-                    {latestAhData.latestAh ? (
-                      <div>
-                        <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-                          <h4 className="text-lg font-semibold mb-2 text-blue-800">비교 설명</h4>
-                          <div className="text-sm text-blue-700">
-                            <p>• <strong>파란색</strong>: {latestAhData.latestAh.created_at}</p>
-                            {latestAhData.secondLatestAh ? (
-                              <div>
-                                <p>• <strong>빨간색</strong>: {latestAhData.secondLatestAh.created_at}</p>
-                                <p>• 차트에서 두 데이터의 차이점을 시각적으로 비교할 수 있습니다.</p>
-                              </div>
-                            ) : (
-                              <div>
-                                <p>• <strong>연두색 영역</strong>: 정상 범위</p>
-                                <p>• 정상 범위와 비교하여 현재 상태를 확인할 수 있습니다.</p>
-                              </div>
-                            )}
-                            <p>• 자세한 날짜 비교는 발성 페이지에서 가능합니다.</p>
-                          </div>
-                        </div>
-                        <RadarChart
-                          data1={latestAhData.latestAh}
-                          data2={latestAhData.secondLatestAh || undefined}
-                        />
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-gray-500">
-                        최근의 /아/ 발성 데이터가 없습니다.
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <p>훈련 정보가 없습니다.</p>
-                )
-              )}
-            </>
-          ) : (
+      {/* 환자 데이터 섹션 */}
+      <div className={styles.patientDataSection}>
+        {selectedPatient ? (
+          <div className={styles.patientData}>
+            <h2 className={styles.patientTitle}>
+              {selectedPatient.full_name}님의 훈련 데이터
+            </h2>
+            
+            {loading && (
+              <div className={styles.loadingMessage}>
+                <p>데이터를 불러오는 중...</p>
+              </div>
+            )}
+            
+            {error && (
+              <div className={styles.errorMessage}>
+                <p>{error}</p>
+              </div>
+            )}
+            
+            {!loading && !error && renderPatientData()}
+          </div>
+        ) : (
+          <div className={styles.selectPatientMessage}>
             <p>환자를 선택해주세요.</p>
-          )}
-        </section>
+          </div>
+        )}
       </div>
-    </div>
+    </DoctorLayout>
   );
 }

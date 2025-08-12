@@ -2,12 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import NavBar from '@/components/molecules/navBar';
-
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
+import DoctorLayout from '@/components/templates/doctorLayout';
 
 import styles from './doctorProfile.module.css';
 
@@ -95,20 +94,12 @@ export default function ProfilePage() {
   const profile = userData as UserData | null;
 
   return (
-    <main className={styles.page}>
-
-
+    <DoctorLayout>
       <header className={styles.headerBar}>
         <h1 className={styles.title}>
           {profile ? `${profile.full_name}님` : '사용자'}의 프로필
         </h1>
       </header>
-
-      <div className={styles.navRow}>
-        <nav aria-label="페이지 탭" className={styles.navWrap}>
-          <NavBar tabs={doctorTabs} />
-        </nav>
-      </div>
 
       <section className={styles.content}>
         <div className={styles.profileCard}>
@@ -139,16 +130,7 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
-
-        <div className={styles.profileCard}>
-          <h2 className={styles.sectionTitle}>연결 관리</h2>
-          <div className={styles.actionButtons}>
-            <Link href="/doctor/connection">
-              <MoveButton value="환자 연결 관리 페이지" width="auto" />
-            </Link>
-          </div>
-        </div>
       </section>
-    </main>
+    </DoctorLayout>
   );
 }

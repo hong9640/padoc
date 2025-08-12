@@ -1,0 +1,308 @@
+/* 의사 Sentence 데이터테이블 페이지 스타일 */
+
+.datatableContainer {
+  background: var(--doctor-card);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
+  min-height: 80vh;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: var(--doctor-bg);
+  border-radius: 8px;
+  color: var(--doctor-primary);
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.04);
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.patientInfo {
+  text-align: center;
+  padding: 1.25rem;
+  background: var(--doctor-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.04);
+}
+
+.patientTitle {
+  color: var(--doctor-primary);
+  font-weight: 700;
+  font-size: 1.75rem;
+  margin: 0;
+  border-bottom: 2px solid var(--doctor-accent);
+  padding-bottom: 0.75rem;
+  position: relative;
+}
+
+.patientTitle::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 2px;
+  background: var(--doctor-accent);
+  border-radius: 1px;
+}
+
+.dataContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filterSection {
+  background: var(--doctor-bg);
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.04);
+}
+
+.tableSection,
+.chartSection {
+  background: var(--doctor-bg);
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.04);
+}
+
+.sectionTitle {
+  color: var(--doctor-primary);
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin: 0 0 1.25rem 0;
+  text-align: center;
+  border-bottom: 1px solid var(--doctor-accent);
+  padding-bottom: 0.5rem;
+  position: relative;
+}
+
+.sectionTitle::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 2px;
+  background: var(--doctor-accent);
+  border-radius: 1px;
+}
+
+.loadingMessage,
+.errorMessage,
+.noDataMessage,
+.selectPatientMessage {
+  text-align: center;
+  padding: 2rem;
+  border-radius: 8px;
+  background: var(--doctor-bg);
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.04);
+}
+
+.loadingMessage p {
+  color: var(--doctor-text);
+  font-size: 1.1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.errorMessage {
+  background: var(--doctor-danger);
+  color: white;
+}
+
+.errorMessage p {
+  color: white;
+  font-size: 1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.noDataMessage p,
+.selectPatientMessage p {
+  color: var(--doctor-text-light);
+  font-size: 1.1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 1024px) {
+  .datatableContainer {
+    padding: 1.25rem;
+  }
+  
+  .header {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+  }
+  
+  .title {
+    font-size: 1.75rem;
+  }
+  
+  .content {
+    gap: 1.25rem;
+  }
+  
+  .patientInfo {
+    padding: 1rem;
+  }
+  
+  .patientTitle {
+    font-size: 1.5rem;
+  }
+  
+  .dataContent {
+    gap: 1.25rem;
+  }
+  
+  .filterSection,
+  .tableSection,
+  .chartSection {
+    padding: 1.25rem;
+  }
+  
+  .sectionTitle {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .datatableContainer {
+    padding: 1rem;
+    border-radius: 8px;
+  }
+  
+  .header {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+  }
+  
+  .title {
+    font-size: 1.5rem;
+  }
+  
+  .content {
+    gap: 1rem;
+  }
+  
+  .patientInfo {
+    padding: 0.75rem;
+  }
+  
+  .patientTitle {
+    font-size: 1.3rem;
+  }
+  
+  .dataContent {
+    gap: 1rem;
+  }
+  
+  .filterSection,
+  .tableSection,
+  .chartSection {
+    padding: 1rem;
+  }
+  
+  .sectionTitle {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .loadingMessage,
+  .errorMessage,
+  .noDataMessage,
+  .selectPatientMessage {
+    padding: 1.5rem;
+  }
+  
+  .loadingMessage p,
+  .noDataMessage p,
+  .selectPatientMessage p {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .datatableContainer {
+    padding: 0.75rem;
+    border-radius: 6px;
+  }
+  
+  .header {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem;
+  }
+  
+  .title {
+    font-size: 1.3rem;
+  }
+  
+  .content {
+    gap: 0.75rem;
+  }
+  
+  .patientInfo {
+    padding: 0.5rem;
+  }
+  
+  .patientTitle {
+    font-size: 1.2rem;
+  }
+  
+  .dataContent {
+    gap: 0.75rem;
+  }
+  
+  .filterSection,
+  .tableSection,
+  .chartSection {
+    padding: 0.75rem;
+  }
+  
+  .sectionTitle {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .loadingMessage,
+  .errorMessage,
+  .noDataMessage,
+  .selectPatientMessage {
+    padding: 1rem;
+  }
+  
+  .loadingMessage p,
+  .noDataMessage p,
+  .selectPatientMessage p {
+    font-size: 0.95rem;
+  }
+}
+
+/* 접근성 개선 */
+@media (prefers-reduced-motion: reduce) {
+  .filterSection,
+  .tableSection,
+  .chartSection,
+  .datatableContainer {
+    transition: none;
+  }
+}

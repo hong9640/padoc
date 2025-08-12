@@ -89,6 +89,38 @@
   --reserved-orange: #FFA500; /* 예약 오렌지 */
   --danger-light: #FEE2E2;    /* 연한 위험 색상 */
   --danger-border: #FCA5A5;   /* 위험 테두리 색상 */
+  
+  /* Doctor 페이지 전용 색상 */
+  --doctor-primary: #1E3A8A;      /* 의사 페이지 메인 컬러 */
+  --doctor-secondary: #6B7280;    /* 의사 페이지 보조 컬러 */
+  --doctor-accent: #1976D2;       /* 의사 페이지 강조 컬러 */
+  --doctor-bg: #F8F9FA;           /* 의사 페이지 배경 */
+  --doctor-card: #FFFFFF;         /* 의사 페이지 카드 배경 */
+  --doctor-border: #E5E7EB;       /* 의사 페이지 테두리 */
+  --doctor-text: #111827;         /* 의사 페이지 텍스트 */
+  --doctor-text-light: #6B7280;   /* 의사 페이지 연한 텍스트 */
+  --doctor-success: #10B981;      /* 의사 페이지 성공 색상 */
+  --doctor-warning: #F59E0B;      /* 의사 페이지 경고 색상 */
+  --doctor-danger: #EF4444;       /* 의사 페이지 위험 색상 */
+  --doctor-info: #3B82F6;         /* 의사 페이지 정보 색상 */
+  
+  /* 차트 및 데이터 시각화 색상 */
+  --chart-primary: #3B82F6;       /* 차트 메인 색상 */
+  --chart-secondary: #10B981;     /* 차트 보조 색상 */
+  --chart-accent: #F59E0B;        /* 차트 강조 색상 */
+  --chart-danger: #EF4444;        /* 차트 위험 색상 */
+  --chart-success: #10B981;       /* 차트 성공 색상 */
+  --chart-warning: #F59E0B;       /* 차트 경고 색상 */
+  --chart-info: #06B6D4;          /* 차트 정보 색상 */
+  --chart-purple: #8B5CF6;        /* 차트 보라 색상 */
+  --chart-pink: #EC4899;          /* 차트 핑크 색상 */
+  --chart-gray: #6B7280;          /* 차트 회색 색상 */
+  
+  /* 차트 배경 및 그리드 색상 */
+  --chart-bg: #FFFFFF;            /* 차트 배경 색상 */
+  --chart-grid: #E5E7EB;          /* 차트 그리드 색상 */
+  --chart-text: #111827;          /* 차트 텍스트 색상 */
+  --chart-border: #E5E7EB;        /* 차트 테두리 색상 */
 }
 
 /* ===== 테마 시스템 ===== */
@@ -153,6 +185,38 @@
   --saturday-blue: #42A5F5;
   --trained-green: #66BB6A;
   --reserved-orange: #FFB74D;
+  
+  /* Doctor 페이지 전용 색상 - 다크 테마 */
+  --doctor-primary: #4A90E2;      /* 의사 페이지 메인 컬러 */
+  --doctor-secondary: #9CA3AF;    /* 의사 페이지 보조 컬러 */
+  --doctor-accent: #60A5FA;       /* 의사 페이지 강조 컬러 */
+  --doctor-bg: #1A1A1A;           /* 의사 페이지 배경 */
+  --doctor-card: #2A2A2A;         /* 의사 페이지 카드 배경 */
+  --doctor-border: #374151;       /* 의사 페이지 테두리 */
+  --doctor-text: #EDEDED;         /* 의사 페이지 텍스트 */
+  --doctor-text-light: #9CA3AF;   /* 의사 페이지 연한 텍스트 */
+  --doctor-success: #34D399;      /* 의사 페이지 성공 색상 */
+  --doctor-warning: #FBBF24;      /* 의사 페이지 경고 색상 */
+  --doctor-danger: #F87171;       /* 의사 페이지 위험 색상 */
+  --doctor-info: #60A5FA;         /* 의사 페이지 정보 색상 */
+  
+  /* 차트 및 데이터 시각화 색상 - 다크 테마 */
+  --chart-primary: #60A5FA;       /* 차트 메인 색상 */
+  --chart-secondary: #34D399;     /* 차트 보조 색상 */
+  --chart-accent: #FBBF24;        /* 차트 강조 색상 */
+  --chart-danger: #F87171;        /* 차트 위험 색상 */
+  --chart-success: #34D399;       /* 차트 성공 색상 */
+  --chart-warning: #FBBF24;       /* 차트 경고 색상 */
+  --chart-info: #22D3EE;          /* 차트 정보 색상 */
+  --chart-purple: #A78BFA;        /* 차트 보라 색상 */
+  --chart-pink: #F472B6;          /* 차트 핑크 색상 */
+  --chart-gray: #9CA3AF;          /* 차트 회색 색상 */
+  
+  /* 차트 배경 및 그리드 색상 - 다크 테마 */
+  --chart-bg: #2A2A2A;            /* 차트 배경 색상 */
+  --chart-grid: #374151;          /* 차트 그리드 색상 */
+  --chart-text: #EDEDED;          /* 차트 텍스트 색상 */
+  --chart-border: #374151;        /* 차트 테두리 색상 */
   
   /* 다크 테마에서의 누락된 색상들 */
   --ink: #4A90E2;
