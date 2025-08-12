@@ -4,7 +4,6 @@ import TestRecord from "@/components/molecules/testRecord"
 import Text from "@/components/atoms/text"
 import Container from "@/components/atoms/container"
 import FileUpload from "@/components/atoms/fileUpload"
-import LogoutButton from "@/components/atoms/logout"
 
 import styles from './sentenceTest.module.css';
 
@@ -13,9 +12,6 @@ export default function Page() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
 
       <header className={styles.headerBar}>
         <h1 className={styles.title}>2번 음성 테스트</h1>
