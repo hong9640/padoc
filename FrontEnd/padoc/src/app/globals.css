@@ -4,7 +4,7 @@
 @tailwind utilities;
 
 :root {
-  --bg: #eaf3ff;          /* 조금 더 부드러운 배경 */
+  --bg: #ffffff;          /* 조금 더 부드러운 배경 */
   --ink: #113172;         /* 브랜드 딥블루 */
   --ink-strong: #0b2453;
   --text: #111827;        /* 본문 */
@@ -14,6 +14,8 @@
   --accent: #1976d2;
   --accent-weak: #e8f2ff;
   --danger: #d32f2f;
+  --tulip-1: #E02A29;
+  --tulip-2: #8CC93E;
 }
 
 .connected-list, 

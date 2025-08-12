@@ -10,7 +10,7 @@ export default function TestGuideList() {
   const width = useAutoSizing();
 
   return (
-    <Container backgroundColor="beige" width="100%" borderRadius="30px" padding="20px">
+    <Container backgroundColor="var(--border)" width="100%" borderRadius="1rem" padding="20px">
       <p style={{ textAlign: "center", fontWeight: "bold", fontSize: "1.5rem" }}>테스트 전 안내사항</p>
       <div style={{ fontSize: "16px", lineHeight: "1.6", textAlign: "initial" }}>
         <ol style={{ listStyleType: "decimal", paddingLeft: "20px" }}>
@@ -40,7 +40,7 @@ export default function TestGuideList() {
         href="/test/paperweight"
         style={{ display: 'block', width: 'max-content', margin: '16px auto 0', textAlign: 'center' }}
       >
-        <MoveButton value="테스트 진행하기" width="150px" />
+        <MoveButton value="테스트 진행하기" width="15rem" height="4rem" fontSize="1.5rem" backgroundColor="#113172" color="#FFFFFF" borderRadius="0.75rem" margin="0" />
       </Link>
     </Container>
   );
