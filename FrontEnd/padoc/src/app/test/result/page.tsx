@@ -1,0 +1,131 @@
+'use client';
+
+import { useTestStore } from "@/store/testStore"
+import Link from "next/link"
+import Container from "@/components/atoms/container"
+import Text from "@/components/atoms/text"
+import MoveButton from "@/components/atoms/moveButton"
+import RadarChart from "@/components/atoms/radarChart";
+import { VoiceData } from "@/store/patientTrainingInformationStore";
+
+import styles from "./result.module.css";
+
+export default function ResultPage() {
+  const answers = useTestStore((state) => state.answers);
+  const yesCount = Object.values(answers).filter(answer => answer === 'yes').length;
+  const voice_ah = useTestStore((state) => state.voice_ah);
+  const voice_sentence = useTestStore((state) => state.voice_sentence);
+  const exceedNormalCount = useTestStore((state) => state.exceedNormalCount);
+
+
+  let status = "";
+  let resultMent = "";
+  if (yesCount > 0) {
+    status = "danger";
+  } else if (voice_sentence.ai_score > 50) {
+    status = "danger";
+  } else if (exceedNormalCount > 0) {
+    status = "danger";
+  } else {
+    status = "good";
+  }
+
+  if (status === "danger") {
+    resultMent = "저 돌팔이 의사가 사망 선고를 하네";
+  } else if (status === "good") {
+    resultMent = "나는 살아남은거야";
+  } else {
+    resultMent = "분석이 정상적으로 이루어지지 않았습니다.";
+  }
+
+  const chartData: VoiceData = {
+    ah_features: voice_ah,
+    sentence_features: null,
+    voice_id: 0,
+    patient_id: 0,
+    related_voice_info_id: null,
+    file_path: "",
+    recording_type: "",
+    created_at: "",
+  };
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.surface}>
+        {/* 헤더 */}
+        <header className={styles.headerBar}>
+          <h1 className={styles.title}>분석 결과</h1>
+        </header>
+
+        {/* 3열 카드 */}
+        <section className={styles.grid}>
+          {/* 자가 문진 */}
+          <section className={styles.card} aria-labelledby="self-check-title">
+            <h2 id="self-check-title" className={styles.sectionTitle}>
+              자가 문진 결과
+            </h2>
+            <div className={styles.pill}>
+              <span>{yesCount}/9</span>
+            </div>
+            <p className={styles.helper}>증상이 “예”인 항목 수</p>
+          </section>
+
+          {/* 1차 음성 */}
+          <section className={styles.card} aria-labelledby="voice1-title">
+            <h2 id="voice1-title" className={styles.sectionTitle}>
+              1차 음성 테스트 결과
+            </h2>
+
+            <div className={styles.chartCard}>
+              <div className={styles.chartInner}>
+                <RadarChart data1={chartData} />
+              </div>
+              <div className={styles.chartFooter}>
+                초과 갯수 : <strong>{exceedNormalCount}</strong>
+              </div>
+            </div>
+          </section>
+
+          {/* 2차 음성 */}
+          <section className={styles.card} aria-labelledby="voice2-title">
+            <h2 id="voice2-title" className={styles.sectionTitle}>
+              2차 음성 테스트 결과
+            </h2>
+            <div className={styles.pill}>
+              <span>
+                AI 분석 결과, 의심도 : {(voice_sentence?.ai_score ?? 0)}%
+              </span>
+            </div>
+            <p className={styles.helper}>의심도가 50% 초과 시 주의가 필요합니다.</p>
+          </section>
+        </section>
+
+        {/* 결과 배너 */}
+        <div
+          className={`${styles.resultBanner} ${
+            status === "danger" ? styles.bannerDanger : styles.bannerGood
+          }`}
+        >
+          <div className={styles.resultLabel}>최종 판단</div>
+          <div className={styles.resultText}>{resultMent}</div>
+        </div>
+
+        {/* 하단 액션 */}
+        <div className={styles.actions}>
+          <Link href="/">
+            <MoveButton
+              value="홈으로 돌아가기"
+              width="15rem"
+              height="4rem"
+              fontSize="1.5rem"
+              backgroundColor="var(--accent)"
+              color="var(--white)"
+              borderRadius="0.75rem"
+              margin="0"
+            />
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

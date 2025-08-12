@@ -1,0 +1,80 @@
+.react-calendar__tile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0 !important;
+  box-sizing: border-box;
+  overflow: visible;
+  font-weight: normal;
+}
+
+/* 날짜 숫자가 중앙에 있도록 */
+.react-calendar__tile abbr {
+  position: relative;
+  z-index: 2;
+}
+
+/* 사각형 예약 테두리 */
+.reserved-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  right: 4px;
+  border: 2px solid var(--reserved-orange);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 원형 훈련 배경 */
+.trained-indicator {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  background-color: var(--trained-green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 요일 색상 */
+.sunday {
+  color: var(--sunday-red);
+}
+
+.saturday {
+  color: var(--saturday-blue);
+}
+
+/* 날짜 텍스트 색상만 변경 */
+.trained-text abbr {
+  color: white !important;
+  font-weight: bold;
+  position: relative;
+  z-index: 2;
+}
+
+/* 선 연결 효과 */
+.left-line::before,
+.right-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  background-color: var(--trained-green);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.left-line::before {
+  left: 0;
+  right: 50%;
+}
+
+.right-line::after {
+  left: 50%;
+  right: 0;
+}

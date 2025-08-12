@@ -1,0 +1,242 @@
+'use client';
+
+import { useEffect, useState, useRef } from "react";
+import { useAudioConverter } from '@/hooks/useAudioConverter'; // useAudioConverter 훅 임포트
+import { useTestStore } from '@/store/testStore';
+import Container from "../atoms/container";
+import Text from "../atoms/text";
+import RecordButton from "../atoms/recordButton";
+import WaveformVisualizer from "../atoms/waveformVisualizer";
+import MoveButton from '../atoms/moveButton';
+import SubmitButton from '../atoms/submitButton';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import TestPaperweight from '../organisms/testPaperweight';
+import test from "node:test";
+
+import styles from './testRecord.module.css';
+
+
+interface TestRecordProps {
+  testtype: string;
+};
+
+export default function TestRecord({
+  testtype = "voice_ah", // 기본값을 "ah"로 설정
+}: TestRecordProps) {
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [wavAudioUrl, setWavAudioUrl] = useState<string | null>(null); // WAV 파일 URL 상태 추가
+  const [wavBlob, setWavBlob] = useState<Blob | null>(null);
+  const [decibelHistory, setDecibelHistory] = useState<number[]>([]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const router = useRouter();
+
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
+
+  const { convertToWav } = useAudioConverter(); // 훅 사용
+
+  const messages: string[] = [
+    "그리워하면 언젠가 만나게되는",
+    "사랑했나봐 잊을 수 없나봐",
+    "어쩌다 마주친 그대 모습에",
+    "눈이 부시게 아름다운 바닷가",
+    "내 맘 속에 그대가 분다.",
+  ];
+
+  const testMessages = useTestStore((state) => state.testMessages);
+  const setTestMessage = useTestStore((state) => state.setTestMessage);
+
+  const { voice_ah, setVoiceAh } = useTestStore();
+  const { voice_sentence, setVoiceSentence } = useTestStore();
+
+  useEffect(() => {
+    if (testMessages.length === 0) {
+      const random = messages[Math.floor(Math.random() * messages.length)];
+      setTestMessage([random]);
+    }
+  }, [setTestMessage, testMessages]);
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+
+      audioContextRef.current = new window.AudioContext();
+      const source = audioContextRef.current.createMediaStreamSource(stream);
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      source.connect(analyserRef.current);
+
+      mediaRecorderRef.current = new MediaRecorder(stream);
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        audioChunksRef.current.push(event.data);
+      };
+      mediaRecorderRef.current.onstop = async () => { // async로 변경
+        if (audioChunksRef.current.length === 0) return;
+        const originalAudioBlob = new Blob(audioChunksRef.current, { type: audioChunksRef.current[0].type });
+        const originalUrl = URL.createObjectURL(originalAudioBlob);
+        setAudioUrl(originalUrl);
+        audioChunksRef.current = [];
+
+        // WAV로 변환
+        try {
+          const convertedWavBlob = await convertToWav(originalAudioBlob);
+          const wavUrl = URL.createObjectURL(convertedWavBlob); // WAV 파일 URL 생성
+          setWavAudioUrl(wavUrl); // WAV 파일 URL 상태 저장
+          setWavBlob(convertedWavBlob);
+          console.log("Converted WAV Blob:", convertedWavBlob);
+
+        } catch (error) {
+          console.error("Error converting to WAV:", error);
+        }
+      };
+
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+      setAudioUrl(null);
+      setWavAudioUrl(null); // 녹음 시작 시 WAV URL 초기화
+      setWavBlob(null);
+      setDecibelHistory([]); // 녹음 시작 시 기록 초기화
+      visualize();
+
+      setTimeout(() => {
+        stopRecording();
+      }, 5000);
+    } catch (error) {
+      console.error("Error starting recording:", error);
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+    }
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close();
+    }
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+    setIsRecording(false);
+  };
+
+  const visualize = () => {
+    if (analyserRef.current) {
+      const bufferLength = analyserRef.current.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      const getDecibels = () => {
+        analyserRef.current?.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        let average = sum / bufferLength;
+        const currentDecibel = Math.max(-100, average - 120); // 데시벨 값 조정
+        setDecibelHistory(prev => [...prev, currentDecibel]);
+        animationFrameRef.current = requestAnimationFrame(getDecibels);
+      };
+      getDecibels();
+    }
+  };
+
+  let testWord = "테스트 유형이 잘못되었습니다.";
+  let nextTest = "/test/sentencetest"
+
+  const handleSubmit = async (data: any) => {
+    console.log("handleSubmit called with data:", data);
+    // You can use the 'data' received from the SubmitButton if needed
+    nextTest = testtype === 'voice_ah' ? "/test/sentencetest" : "/test/result";
+    router.push(nextTest);
+  };
+
+  if (testtype === "voice_ah") {
+    testWord = "5초간 \"아\" 발음"
+  } else if (testtype === "voice_sentence") {
+    const { testMessages } = useTestStore.getState();
+    nextTest = "/test/result"
+    if (testMessages && testMessages.length > 0) {
+      testWord = testMessages[0];
+    } else {
+      testWord = "문장 테스트 데이터가 없습니다.";
+    }
+  }
+
+  const handleApiSubmit = async () => {
+    if (!wavBlob) {
+      throw new Error("녹음된 파일이 없습니다.");
+    }
+
+    const formData = new FormData();
+    formData.append("recording_type", testtype);
+    formData.append("voice_file", wavBlob, "recording.wav");
+
+    const response = await fetch(beApiUrl, {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || "서버 응답 오류");
+    }
+
+    const data =  await response.json();
+    console.log(data)
+    if (testtype === "voice_ah") {
+      setVoiceAh(data);
+    } else if (testtype === "voice_sentence") {
+      setVoiceSentence(data);
+    }
+  };
+
+  return (
+    <Container backgroundColor="var(--beige)" borderRadius="30px" padding="20px">
+      <div className={styles.wrap}>
+        {/* 제목 */}
+        <div className={styles.header}>
+          <div className={styles.title}>
+            <Text fontSize="1.8rem">{testWord}</Text>
+          </div>
+        </div>
+
+        {/* 녹음/파형 영역 */}
+        <div className={styles.recordArea}>
+          <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>
+            <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
+          </div>
+
+          <div className={styles.waveCard}>
+            <div className={styles.waveInner}>
+              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+            </div>
+          </div>
+        </div>
+
+        {/* 녹음 완료 시 → 제출 UI 노출 */}
+        {audioUrl && (
+          <div className={styles.afterRecord}>
+            <span className={styles.badge}>녹음 완료</span>
+            <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
+          </div>
+        )}
+
+        {/* 개발자용 이동 버튼(그대로 유지) */}
+        <div className={styles.devAction}>
+          <Link href={nextTest}>
+            <MoveButton value="개발자용, 다음 테스트로" />
+          </Link>
+        </div>
+      </div>
+    </Container>
+  );
+}

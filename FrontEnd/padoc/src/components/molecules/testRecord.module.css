@@ -1,0 +1,93 @@
+/* 공통 토큰은 상위 페이지/글로벌에 이미 있음.
+   혹시 없으면 fallback 컬러가 쓰이도록 기본값도 함께 지정 */
+:where(.wrap) { color: var(--text); }
+
+/* 전체 래퍼 */
+.wrap {
+  display: grid;
+  gap: 12px;
+}
+
+/* 제목 */
+.header { display: flex; align-items: center; justify-content: center; }
+.title {
+  font-size: clamp(1.25rem, 1.6vw, 1.4rem);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+  text-align: center;
+}
+
+/* 녹음/파형 영역 */
+.recordArea {
+  display: grid;
+  grid-template-columns: 220px 1fr; /* 좌측: 컨트롤, 우측: 파형 */
+  gap: 16px;
+  align-items: stretch;
+}
+@media (max-width: 780px) {
+  .recordArea { grid-template-columns: 1fr; }
+}
+
+/* 녹음 버튼 카드 (녹음 중이면 살짝 강조) */
+.recCtrl {
+  display: grid;
+  place-items: center;
+  background: var(--accent-weak);
+  border: 1px solid var(--accent-weak);
+  border-radius: 16px;
+  padding: 16px;
+  transition: box-shadow .2s ease, border-color .2s ease, transform .12s ease;
+}
+.recCtrlRecording {
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, .12); /* 빨간 라이트 느낌 */
+  border-color: var(--danger-border);
+}
+
+/* 파형 카드 */
+.waveCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 8px 20px rgba(17,49,114,.06),
+    0 1px 2px rgba(17,49,114,.05);
+  padding: 12px;
+}
+.waveInner {
+  width: 100%;
+  height: 180px; /* 파형 높이 */
+  display: grid;
+  place-items: center;
+}
+
+/* 녹음 완료 배지 + 제출 */
+.afterRecord {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--accent-weak);
+  border: 1px solid var(--accent-weak);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .95rem;
+}
+
+/* 개발자용 이동 버튼 (살짝 약화) */
+.devAction {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  opacity: .8;
+}
