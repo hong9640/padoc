@@ -146,7 +146,7 @@ export default function ResultPage() {
               height="4rem"
               fontSize="1.5rem"
               backgroundColor="var(--ink-strong)"
-              color="var(--text)"
+              color="var(--text-on-primary)"
               borderRadius="0.75rem"
               margin="0"
             />

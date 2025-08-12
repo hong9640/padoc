@@ -60,7 +60,7 @@ export default function RadioButton({
       <style jsx>{`
         input[type="radio"]:checked + .radio-box {
           background-color: ${selectedColor};
-          color: var(--text) !important;
+          color: var(--text-on-primary) !important;
           border-color: ${selectedColor};
         }
 
