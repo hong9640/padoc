@@ -1,6 +1,6 @@
 # Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,django,venv,pycharm,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,python,django,venv,pycharm,windows
-
+app/wsl_venv
 app/extern/savemodel_101_all_Dense_32.h5
 ### Django ###
 *.log
