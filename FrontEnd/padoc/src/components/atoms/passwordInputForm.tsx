@@ -45,7 +45,7 @@ export default function PasswordInputForm({
         fontFamily,
         fontStyle,
         backgroundColor: 'white',
-        border: '1px solid #ccc',
+        border: '1px solid var(--border)',
         borderRadius: '4px',
         padding: '4px 8px'
       }}

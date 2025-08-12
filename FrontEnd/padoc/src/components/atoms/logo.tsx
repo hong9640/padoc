@@ -3,7 +3,7 @@ import Link from "next/link"
 export default function Logo() {
   return (
     <main style={{ 
-      backgroundColor:"#ffffff", 
+      backgroundColor:"var(--white)", 
       height:"clamp(50px, 8vh, 70px)", 
       width:"clamp(100px, 16vh, 140px)", 
       border:"solid black 1px", 

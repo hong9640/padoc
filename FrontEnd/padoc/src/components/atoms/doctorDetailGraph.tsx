@@ -121,7 +121,7 @@ export default function DoctorDetailGraph({ data, featureKeys }: DoctorDetailGra
       y: {
         beginAtZero: true,
         grid: {
-          color: '#eee',
+          color: 'var(--gray-light)',
         },
       },
     },

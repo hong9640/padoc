@@ -21,7 +21,7 @@ const PatientNavButton: React.FC<PatientNavButtonProps> = ({
       style={{
         width: "140px",
         padding: "8px 12px",
-        border: isActive ? "3px solid #11245c" : "2px solid gray",
+        border: isActive ? "3px solid var(--ink-strong)" : "2px solid var(--gray-dark)",
         borderRadius: "8px",
         backgroundColor: "white",
         color: "black",

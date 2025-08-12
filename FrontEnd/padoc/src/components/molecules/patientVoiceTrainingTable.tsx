@@ -148,14 +148,14 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
             <button onClick={handlePrevPage} disabled={currentPage === 0} style={{...buttonStyle, ...(currentPage === 0 && disabledButtonStyle)}}>
               ← 이전
             </button>
-            <div style={{ flex: 1, textAlign: "center", fontSize: "12px", color: "#666" }}>
+            <div style={{ flex: 1, textAlign: "center", fontSize: "12px", color: "var(--gray-dark)" }}>
               {currentPage + 1} / {totalPages} 페이지
             </div>
             <button onClick={handleNextPage} disabled={currentPage >= totalPages - 1} style={{...buttonStyle, ...(currentPage >= totalPages - 1 && disabledButtonStyle)}}>
               다음 →
             </button>
           </div>
-          <div className="table-container" style={{ overflowX: "auto", border: "1px solid #ccc", borderRadius: "4px", marginBottom: "2rem" }}>
+          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "4px", marginBottom: "2rem" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -222,24 +222,24 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
 };
 
 const thStyle: React.CSSProperties = {
-  border: "1px solid #ccc",
+  border: "1px solid var(--border)",
   padding: "8px",
-  backgroundColor: "#113172",
+  backgroundColor: "var(--primary)",
   textAlign: "center",
-  color: "white",
+  color: "var(--white)",
   whiteSpace: "nowrap",
 };
 
 const tdStyle: React.CSSProperties = {
-  border: "1px solid #ccc",
+  border: "1px solid var(--border)",
   padding: "8px",
   textAlign: "center",
 };
 
 const buttonStyle: React.CSSProperties = {
   padding: "8px 16px",
-  backgroundColor: "#113172",
-  color: "white",
+  backgroundColor: "var(--primary)",
+  color: "var(--white)",
   border: "none",
   borderRadius: "4px",
   cursor: "pointer",
@@ -248,7 +248,7 @@ const buttonStyle: React.CSSProperties = {
 };
 
 const disabledButtonStyle: React.CSSProperties = {
-  backgroundColor: "#ccc",
+  backgroundColor: "var(--gray-medium)",
   cursor: "not-allowed",
 };
 

@@ -16,7 +16,7 @@ const RemoveButton: React.FC<Props> = ({ onClick, confirmMessage }) => {
     <button
       onClick={handleClick}
       style={{
-        backgroundColor: "#ff9999",
+        backgroundColor: "var(--red-light)",
         padding: "0.5rem",
         borderRadius: "4px",
         border: "none",

@@ -48,8 +48,8 @@ export default function DateSelector({
             onClick={() => toggleDate(date)}
             style={{
               padding: '6px 12px',
-              backgroundColor: isSelected ? '#6366f1' : '#e0e7ff',
-              color: isSelected ? '#fff' : '#555',
+              backgroundColor: isSelected ? 'var(--purple-medium)' : 'var(--purple-light)',
+              color: isSelected ? 'var(--white)' : 'var(--text-light)',
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',

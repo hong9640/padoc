@@ -133,7 +133,7 @@ export default function DoctorSidebar({ onSelectPatient }: DoctorSidebarProps) {
   };
 
   return (
-    <aside style={{ width: 200, padding: 16, background: '#f0f0f0' }}>
+    <aside style={{ width: 200, padding: 16, background: 'var(--gray-bg)' }}>
       <h2>연결된 환자</h2>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={patients.map(p => p.account_id)} strategy={verticalListSortingStrategy}>

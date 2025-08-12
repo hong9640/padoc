@@ -38,44 +38,42 @@ export default function PaperweightPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.surface}>
-        {/* 헤더 */}
-        <header className={styles.headerBar}>
-          <h1 className={styles.title}>파킨슨 자가 문진</h1>
-          <p className={styles.subtitle}>아래 항목에 모두 응답하신 뒤 제출해 주세요.</p>
-        </header>
+      {/* 헤더 */}
+      <header className={styles.headerBar}>
+        <h1 className={styles.title}>파킨슨 자가 문진</h1>
+        <p className={styles.subtitle}>아래 항목에 모두 응답하신 뒤 제출해 주세요.</p>
+      </header>
 
-        {/* 문진 카드 */}
-        <section className={styles.contentCard} aria-labelledby="paperweight-title">
-          <h2 id="paperweight-title" className={styles.sectionTitle}>문진 항목</h2>
-          <div className={styles.cardBody}>
-            <TestPaperweight />
-          </div>
-        </section>
-
-        {/* 하단 액션 */}
-        <div className={styles.actions}>
-          <span className={styles.countPill}>
-            “예” 응답: <strong>{yesCount}</strong>문항
-          </span>
-
-          <button type="button" onClick={handleSubmit} className={styles.submitBtn}>
-            제출하기
-          </button>
-
-          <Link href="/">
-            <MoveButton
-              value="다음 단계로"
-              width="15rem"
-              height="4rem"
-              fontSize="1.5rem"
-              backgroundColor="var(--accent)"
-              color="var(--white)"
-              borderRadius="0.75rem"
-              margin="0"
-            />
-          </Link>
+      {/* 문진 카드 */}
+      <section className={styles.contentCard} aria-labelledby="paperweight-title">
+        <h2 id="paperweight-title" className={styles.sectionTitle}>문진 항목</h2>
+        <div className={styles.cardBody}>
+          <TestPaperweight />
         </div>
+      </section>
+
+      {/* 하단 액션 */}
+      <div className={styles.actions}>
+        <span className={styles.countPill}>
+          "예" 응답: <strong>{yesCount}</strong>문항
+        </span>
+
+        <button type="button" onClick={handleSubmit} className={styles.submitBtn}>
+          제출하기
+        </button>
+
+        <Link href="/">
+          <MoveButton
+            value="홈으로 돌아가기"
+            width="15rem"
+            height="4rem"
+            fontSize="1.5rem"
+            backgroundColor="var(--accent)"
+            color="var(--white)"
+            borderRadius="0.75rem"
+            margin="0"
+          />
+        </Link>
       </div>
     </main>
   );

@@ -28,7 +28,7 @@
 
 .statTitle {
   font-weight: 800;
-  color: #0b2453;
+  color: var(--ink-strong);
   margin: 0 0 8px 0;
   font-size: 1.05rem;
 }
@@ -45,4 +45,4 @@
 .emptyText { color: var(--sub); font-size: .92rem; }
 
 .status { padding: 1rem; color: var(--ink); }
-.statusError { padding: 1rem; color: #b91c1c; }
+.statusError { padding: 1rem; color: var(--danger); }

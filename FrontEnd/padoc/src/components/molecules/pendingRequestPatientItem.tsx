@@ -18,7 +18,7 @@ const PendingRequestPatientItem: React.FC<Props> = ({ id, patientName, onCancelR
   return (
     <div
       style={{
-        backgroundColor: "#fff3e0",
+        backgroundColor: "var(--orange-light)",
         borderRadius: "8px",
         padding: "0.5rem",
         marginBottom: "0.5rem",

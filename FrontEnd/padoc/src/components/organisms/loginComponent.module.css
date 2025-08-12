@@ -3,7 +3,7 @@
 /* 화면 전체를 감싸는 래퍼 */
 .wrapper {
   /* min-height: 100vh; */
-  background-color: #ffffff;
+  background-color: var(--white);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,7 +13,7 @@
 /* 로그인 카드 박스 */
 .card {
   width: 100%;
-  background-color: #f4f6f9;
+  background-color: var(--light-gray);
   border-radius: 1rem;     /* 16px */
   padding: 2rem;           /* 상단·좌우 32px */
   padding-bottom: 3rem;    /* 하단 여백 48px */
@@ -27,7 +27,7 @@
   font-size: 2.25rem;      /* 36px */
   font-weight: 700;
   text-align: center;
-  color: #113172;
+  color: var(--primary);
   margin-bottom: 2rem;     /* 32px */
 }
 
@@ -38,7 +38,7 @@
 
 /* 에러 메시지 */
 .error {
-  color: #d32f2f;
+  color: var(--danger);
   font-size: 1.25rem;      /* 20px */
   margin-bottom: 1.5rem;   /* 24px */
 }
@@ -62,8 +62,8 @@
   height: 5rem;            /* 80px */
   font-size: 1.5rem;       /* 24px */
   font-weight: 600;
-  background-color: #1E88E5;
-  color: #ffffff;
+  background-color: var(--accent);
+  color: var(--white);
   border: none;
   border-radius: 0.75rem;  /* 12px */
   cursor: pointer;
@@ -74,10 +74,10 @@
 }
 
 .testButton:hover {
-  background-color: #1565C0;
+  background-color: var(--ink-strong);
 }
 
 .testButton:focus {
-  outline: 4px solid #1565C0;
+  outline: 4px solid var(--ink-strong);
   outline-offset: 2px;
 }

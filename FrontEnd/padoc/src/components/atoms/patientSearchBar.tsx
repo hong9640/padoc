@@ -45,16 +45,16 @@ const inputStyle: React.CSSProperties = {
   flex: 1,
   padding: "8px 12px",
   fontSize: "16px",
-  border: "1px solid #ccc",
+  border: "1px solid var(--border)",
   borderRadius: "4px 0 0 4px",
 };
 
 const buttonStyle: React.CSSProperties = {
   padding: "8px 16px",
   fontSize: "16px",
-  border: "1px solid #113172",
-  backgroundColor: "red",
-  color: "white",
+  border: "1px solid var(--primary)",
+  backgroundColor: "var(--primary)",
+  color: "var(--white)",
   borderRadius: "0 4px 4px 0",
   cursor: "pointer",
 };

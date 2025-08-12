@@ -19,7 +19,7 @@ interface AudioWaveformPlayerProps {
 }
 
 const AudioWaveformPlayer = forwardRef<AudioWaveformPlayerHandle, AudioWaveformPlayerProps>(
-  ({ src, height = 80, waveColor = "#ccc", progressColor = "#4a90e2", onFinish }, ref) => {
+  ({ src, height = 80, waveColor = "var(--gray-medium)", progressColor = "var(--light-blue)", onFinish }, ref) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const waveSurferRef = useRef<WaveSurfer | null>(null);
 

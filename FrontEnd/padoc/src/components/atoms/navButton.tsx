@@ -20,8 +20,8 @@ const NavButton: React.FC<Props> = ({ label, isActive, onClick }) => {
         padding: "0.5rem 1rem",
         marginRight: "0.5rem",
         borderRadius: "6px",
-        backgroundColor: isActive ? "#fff" : "#ccc",
-        border: "2px solid gray",
+        backgroundColor: isActive ? "var(--white)" : "var(--gray-medium)",
+        border: "2px solid var(--gray-dark)",
         fontWeight: isActive ? "bold" : "normal",
         cursor: "pointer",
       }}

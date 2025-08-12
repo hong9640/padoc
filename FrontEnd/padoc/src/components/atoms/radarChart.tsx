@@ -134,7 +134,7 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
           },
         },
         grid: {
-          color: '#eee',
+          color: 'var(--gray-light)',
         },
       },
     },

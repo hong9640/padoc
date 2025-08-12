@@ -20,7 +20,7 @@ const ConnectedPatientItem: React.FC<Props> = ({ id, patientName, onDisconnect }
   return (
     <div
       style={{
-        backgroundColor: "#e8f5e9",
+        backgroundColor: "var(--green-light)",
         borderRadius: "8px",
         padding: "0.5rem",
         marginBottom: "0.5rem",
@@ -33,7 +33,7 @@ const ConnectedPatientItem: React.FC<Props> = ({ id, patientName, onDisconnect }
       <button
         onClick={handleClick}
         style={{
-          backgroundColor: "#ff9999",
+          backgroundColor: "var(--red-light)",
           padding: "0.5rem",
           borderRadius: "4px",
           border: "none",

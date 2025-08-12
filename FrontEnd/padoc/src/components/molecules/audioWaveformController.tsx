@@ -17,8 +17,8 @@ interface AudioWaveformControllerProps {
 const AudioWaveformController: React.FC<AudioWaveformControllerProps> = ({
   src,
   height = 80,
-  waveColor = "#ccc",
-  progressColor = "#4a90e2",
+  waveColor = "var(--gray-medium)",
+  progressColor = "var(--light-blue)",
   buttonSize = 50,
 }) => {
   const waveformRef = useRef<AudioWaveformPlayerHandle>(null);

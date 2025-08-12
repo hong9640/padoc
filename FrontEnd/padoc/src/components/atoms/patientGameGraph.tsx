@@ -75,7 +75,7 @@ export default function PatientGameGraph({ data }: PatientGameGraphProps) {
           stepSize: 20,
         },
         grid: {
-          color: "#eee",
+          color: "var(--gray-light)",
         },
       },
     },

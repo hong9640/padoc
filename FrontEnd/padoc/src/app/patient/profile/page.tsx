@@ -11,6 +11,7 @@ import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
 
 import styles from './patientProfile.module.css';
+import DoctorConnectionManager from '@/components/organisms/connectedDoctorList';
 
 // 네비게이션 탭 목록
 const patientTabs = [
@@ -186,6 +187,9 @@ export default function ProfilePage() {
               </Link>
             </div>
           )}
+        </div>
+        <div>
+          <DoctorConnectionManager />
         </div>
       </section>
     </main>

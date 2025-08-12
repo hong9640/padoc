@@ -12,7 +12,7 @@ const PlayButton: React.FC<PlayButtonProps> = ({ isPlaying, onClick, size = 50 }
         width: size,
         height: size,
         borderRadius: '50%',
-        backgroundColor: '#ddd',
+        backgroundColor: 'var(--gray-medium)',
         border: '2px solid black',
         display: 'flex',
         alignItems: 'center',

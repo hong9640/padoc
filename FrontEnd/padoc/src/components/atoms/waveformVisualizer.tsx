@@ -22,7 +22,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
     const height = canvas.height;
 
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#f0f0f0';
+    ctx.fillStyle = 'var(--gray-bg)';
     ctx.fillRect(0, 0, width, height);
 
     if (isRecording || decibelHistory.length > 0) {
@@ -33,7 +33,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
 
       ctx.beginPath();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#113172';
+      ctx.strokeStyle = 'var(--primary)';
 
       const totalDuration = 5000; // 5초 (밀리초)
       const sampleRate = 60; // 초당 60개 샘플
@@ -82,7 +82,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
       ref={canvasRef}
       width={400}
       height={100}
-      style={{ border: '1px solid #ccc', borderRadius: '8px', marginLeft: '10px' }}
+      style={{ border: '1px solid var(--border)', borderRadius: '8px', marginLeft: '10px' }}
     />
   );
 }

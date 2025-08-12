@@ -73,7 +73,7 @@ export default function LoginComponent() {
         <h2 className={styles.title}>로그인</h2>
 
         <div className={styles.field}>
-          <Label htmlFor="login_id" fontSize="1.5rem" color="#113172">
+          <Label htmlFor="login_id" fontSize="1.5rem" color="var(--primary)">
             아이디
           </Label>
           <TextInputForm
@@ -87,7 +87,7 @@ export default function LoginComponent() {
         </div>
 
         <div className={styles.field}>
-          <Label htmlFor="password" fontSize="1.5rem" color="#113172">
+          <Label htmlFor="password" fontSize="1.5rem" color="var(--primary)">
             비밀번호
           </Label>
           <PasswordInputForm
@@ -109,8 +109,8 @@ export default function LoginComponent() {
             height="4rem"
             width="100%"
             fontSize="1.25rem"
-            backgroundColor="#113172"
-            color="#fff"
+            backgroundColor="var(--primary)"
+            color="var(--white)"
             borderRadius="0.75rem"
           />
 
@@ -120,8 +120,8 @@ export default function LoginComponent() {
             height="4rem"
             width="100%"
             fontSize="1.25rem"
-            backgroundColor="#CFD8DC"
-            color="#263238"
+            backgroundColor="var(--gray-light)"
+            color="var(--text-dark)"
             borderRadius="0.75rem"
           />
           </div>

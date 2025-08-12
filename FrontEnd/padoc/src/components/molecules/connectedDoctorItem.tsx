@@ -18,7 +18,7 @@ const ConnectedDoctorItem: React.FC<Props> = ({
   return (
     <div
       style={{
-        backgroundColor: "#e6ecff",
+        backgroundColor: "var(--blue-light)",
         borderRadius: "8px",
         padding: "0.5rem",
         marginBottom: "0.5rem",

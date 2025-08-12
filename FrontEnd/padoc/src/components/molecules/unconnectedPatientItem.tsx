@@ -18,7 +18,7 @@ const UnconnectedPatientItem: React.FC<Props> = ({ id, patientName, onConnect })
   return (
     <div
       style={{
-        backgroundColor: "#e0f7fa",
+        backgroundColor: "var(--cyan-light)",
         borderRadius: "8px",
         padding: "0.5rem",
         marginBottom: "0.5rem",
