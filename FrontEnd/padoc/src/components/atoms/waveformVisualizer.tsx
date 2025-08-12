@@ -19,8 +19,22 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
+    // 캔버스 해상도 개선 (디바이스 픽셀 비율 고려)
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    
+    // 컨텍스트 스케일 조정
+    ctx.scale(dpr, dpr);
+    
+    // 안티앨리어싱 활성화
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const width = rect.width;
+    const height = rect.height;
     const colors = getThemeColors();
 
     ctx.clearRect(0, 0, width, height);
@@ -34,11 +48,14 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
       }
 
       ctx.beginPath();
-      ctx.lineWidth = 2;
+      
+      // 선 두께를 캔버스 크기에 비례하여 동적으로 조정
+      const lineWidth = Math.max(0.5, Math.min(1.5, width / 300));
+      ctx.lineWidth = lineWidth;
       ctx.strokeStyle = colors.primary; // 메인 브랜드 컬러 (--primary)
 
       const totalDuration = 5000; // 5초 (밀리초)
-      const sampleRate = 60; // 초당 60개 샘플
+      const sampleRate = 60; // 초당 60개 샘플 (원래대로 복원)
       const timePerSample = 1000 / sampleRate; // 각 샘플 간의 시간 간격 (밀리초)
       
       // 현재 시간 기준으로 파형 위치 계산
@@ -84,7 +101,14 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
   return (
     <canvas
       ref={canvasRef}
-      style={{ border: `1px solid ${colors.border}`, borderRadius: '8px', marginLeft: '10px', width: '100%', height: '100px' }}
+      style={{ 
+        border: `1px solid ${colors.border}`, 
+        borderRadius: '8px', 
+        marginLeft: '10px', 
+        width: '100%', 
+        height: '100px',
+        display: 'block' // 인라인 요소로 인한 여백 제거
+      }}
     />
   );
 }

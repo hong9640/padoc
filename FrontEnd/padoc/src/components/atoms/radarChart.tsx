@@ -22,9 +22,24 @@ ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, 
 interface RadarChartProps {
   data1: VoiceData;
   data2?: VoiceData;
+  backgroundColor?: string;
+  width?: string;
+  height?: string;
+  showLegend?: boolean;
+  showLabels?: boolean;
+  showNormalRangeInfo?: boolean;
 }
 
-export default function RadarChart({ data1, data2 }: RadarChartProps) {
+export default function RadarChart({ 
+  data1, 
+  data2, 
+  backgroundColor = '#FFFFFF',
+  width = '100%',
+  height = 'auto',
+  showLegend = true,
+  showLabels = true,
+  showNormalRangeInfo = false
+}: RadarChartProps) {
   const labels = ['Jitter', 'Shimmer', 'NHR', 'F0', 'Max F0', 'Min F0'];
   const colors = getThemeColors();
 
@@ -137,24 +152,34 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
           display: false,
         },
         pointLabels: {
+          display: showLabels,
           font: {
             size: 14,
+            color: '#333333', // 어두운 회색으로 변경하여 하얀 배경에서 잘 보이도록
           },
         },
         grid: {
-          color: colors.grayLight, // 연한 회색
+          color: '#E5E7EB', // 연한 회색으로 변경
         },
+        backgroundColor: backgroundColor, // 배경색 설정
       },
     },
     plugins: {
       legend: {
+        display: showLegend,
         position: 'right' as const,
         labels: {
           usePointStyle: true,
           pointStyle: 'circle',
+          color: '#333333', // 어두운 회색으로 변경
         },
       },
       tooltip: {
+        backgroundColor: '#FFFFFF',
+        titleColor: '#333333',
+        bodyColor: '#333333',
+        borderColor: '#E5E7EB',
+        borderWidth: 1,
         callbacks: {
           label: function (context: any) {
             const index = context.dataIndex;
@@ -194,11 +219,32 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
       },
     },
     responsive: true,
+    maintainAspectRatio: false,
   };
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div style={{ 
+      width: width, 
+      height: height,
+      backgroundColor: backgroundColor,
+      borderRadius: '8px',
+      padding: '16px'
+    }}>
       <Radar data={chartData} options={options} />
+      {showNormalRangeInfo && (
+        <div style={{
+          marginTop: '12px',
+          padding: '8px 12px',
+          backgroundColor: '#E8F5E9',
+          border: '1px solid #4CAF50',
+          borderRadius: '6px',
+          fontSize: '0.9rem',
+          color: '#2E7D32',
+          textAlign: 'center'
+        }}>
+          초록색 영역: 정상 범위
+        </div>
+      )}
     </div>
   );
 }

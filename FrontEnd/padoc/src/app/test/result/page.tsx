@@ -17,9 +17,9 @@ export default function ResultPage() {
   const voice_sentence = useTestStore((state) => state.voice_sentence);
   const exceedNormalCount = useTestStore((state) => state.exceedNormalCount);
 
-
   let status = "";
   let resultMent = "";
+  
   if (yesCount > 0) {
     status = "danger";
   } else if (voice_sentence.ai_score > 50) {
@@ -31,9 +31,9 @@ export default function ResultPage() {
   }
 
   if (status === "danger") {
-    resultMent = "저 돌팔이 의사가 사망 선고를 하네";
+    resultMent = "파킨슨과 같은 뇌 질환이 의심됩니다. 병원에 방문해 보시는 것을 추천드립니다.";
   } else if (status === "good") {
-    resultMent = "나는 살아남은거야";
+    resultMent = "특이사항이 발견되지 않았습니다.";
   } else {
     resultMent = "분석이 정상적으로 이루어지지 않았습니다.";
   }
@@ -67,7 +67,13 @@ export default function ResultPage() {
             <div className={styles.pill}>
               <span>{yesCount}/9</span>
             </div>
-            <p className={styles.helper}>증상이 “예”인 항목 수</p>
+            <p className={styles.helper}>
+              {yesCount === 0 
+                ? "모든 증상이 정상입니다." 
+                : yesCount <= 3 
+                ? "일부 증상이 발견되었습니다." 
+                : "여러 증상이 발견되었습니다."}
+            </p>
           </section>
 
           {/* 1차 음성 */}
@@ -78,10 +84,18 @@ export default function ResultPage() {
 
             <div className={styles.chartCard}>
               <div className={styles.chartInner}>
-                <RadarChart data1={chartData} />
+                <RadarChart 
+                  data1={chartData} 
+                  backgroundColor="#FFFFFF"
+                  width="100%"
+                  height="280px"
+                  showLegend={false}
+                  showLabels={false}
+                  showNormalRangeInfo={true}
+                />
               </div>
               <div className={styles.chartFooter}>
-                초과 갯수 : <strong>{exceedNormalCount}</strong>
+                초과 항목: <strong>{exceedNormalCount}개</strong>
               </div>
             </div>
           </section>
@@ -93,10 +107,16 @@ export default function ResultPage() {
             </h2>
             <div className={styles.pill}>
               <span>
-                AI 분석 결과, 의심도 : {(voice_sentence?.ai_score ?? 0)}%
+                AI 분석 결과: <strong>{(voice_sentence?.ai_score ?? 0)}%</strong>
               </span>
             </div>
-            <p className={styles.helper}>의심도가 50% 초과 시 주의가 필요합니다.</p>
+            <p className={styles.helper}>
+              {(voice_sentence?.ai_score ?? 0) <= 30 
+                ? "정상 범위입니다." 
+                : (voice_sentence?.ai_score ?? 0) <= 50 
+                ? "경미한 이상이 의심됩니다." 
+                : "뚜렷한 이상이 의심됩니다."}
+            </p>
           </section>
         </section>
 
@@ -106,7 +126,9 @@ export default function ResultPage() {
             status === "danger" ? styles.bannerDanger : styles.bannerGood
           }`}
         >
-          <div className={styles.resultLabel}>최종 판단</div>
+          <div className={styles.resultLabel}>
+            최종 판단 결과
+          </div>
           <div className={styles.resultText}>{resultMent}</div>
         </div>
 
@@ -118,7 +140,7 @@ export default function ResultPage() {
               width="15rem"
               height="4rem"
               fontSize="1.5rem"
-              backgroundColor="var(--accent)"
+              backgroundColor="var(--ink-strong)"
               color="var(--white)"
               borderRadius="0.75rem"
               margin="0"
