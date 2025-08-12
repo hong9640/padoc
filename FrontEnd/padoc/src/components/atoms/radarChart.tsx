@@ -14,6 +14,7 @@ import React, { use } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useTestStore } from '@/store/testStore';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
+import { getThemeColors } from '@/utils/theme';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
@@ -25,6 +26,7 @@ interface RadarChartProps {
 
 export default function RadarChart({ data1, data2 }: RadarChartProps) {
   const labels = ['Jitter', 'Shimmer', 'NHR', 'F0', 'Max F0', 'Min F0'];
+  const colors = getThemeColors();
 
   // ✅ 정상 범위 값
   const normalRange = useTestStore((state) => state.normalRange);
@@ -71,9 +73,11 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
       data: normalizeVoiceData({
         ah_features: normalRange,
       } as VoiceData),
-      backgroundColor: 'var(--success)', // 연두색
-      borderColor: 'var(--success)',
+      backgroundColor: `${colors.success}4D`, // 연두색 (--success) with 30% opacity
+      borderColor: colors.success, // 연두색 (--success)
       borderWidth: 0,
+      pointBackgroundColor: colors.success,
+      pointBorderColor: colors.success,
     });
   }
 
@@ -89,9 +93,11 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
   datasets.push({
     label: data1Label,
     data: normalizeVoiceData(data1),
-    backgroundColor: 'var(--accent)', // 파랑
-    borderColor: 'var(--accent)',
+    backgroundColor: `${colors.accent}4D`, // 파랑 (--accent) with 30% opacity
+    borderColor: colors.accent, // 파랑 (--accent)
     borderWidth: 3,
+    pointBackgroundColor: colors.accent,
+    pointBorderColor: colors.accent,
   });
 
   // ✅ 두 번째 측정값 (비교)
@@ -107,9 +113,11 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
     datasets.unshift({
       label: data2Label,
       data: normalizeVoiceData(data2),
-      backgroundColor: 'var(--warning)', // 빨강
-      borderColor: 'var(--warning)',
+      backgroundColor: `${colors.warning}4D`, // 빨강 (--warning) with 30% opacity
+      borderColor: colors.warning, // 빨강 (--warning)
       borderWidth: 3,
+      pointBackgroundColor: colors.warning,
+      pointBorderColor: colors.warning,
     });
   }
 
@@ -134,7 +142,7 @@ export default function RadarChart({ data1, data2 }: RadarChartProps) {
           },
         },
         grid: {
-          color: 'var(--gray-light)',
+          color: colors.grayLight, // 연한 회색
         },
       },
     },

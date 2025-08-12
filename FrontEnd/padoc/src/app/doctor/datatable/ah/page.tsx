@@ -181,18 +181,6 @@ export default function DoctorAhDatatablePage() {
 
       <NavBar tabs={doctorTabs} />
 
-      <SubmitButton
-        value='환자 연결 신청'
-        onClick={handleRequestConnection}
-        height='40px'
-        width='100%'
-        backgroundColor='var(--brand-blue)'
-        color='white'
-        fontSize='1rem'
-        borderRadius='8px'
-        border='none'
-      />
-
       <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
         <DoctorSidebar onSelectPatient={handleSelectPatient} />
 

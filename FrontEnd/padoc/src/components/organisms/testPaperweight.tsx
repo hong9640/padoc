@@ -21,7 +21,7 @@ export default function TestPaperweight() {
 
   return (
     <main>
-      <Container backgroundColor="var(--beige)" borderRadius="30px" width='100%' padding="20px">
+      <Container backgroundColor="var(--gray-light)" borderRadius="20px" width='100%' padding="20px">
         <div className={styles.title}>
           <Text textAlign="center" fontSize='1.7rem'>
             자가 문진
@@ -33,8 +33,8 @@ export default function TestPaperweight() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: "10px" }}>
               <span>1. 입술, 턱, 손, 팔 또는 다리가 가만히 있을 때 떨립니까?</span>
               <div style={{ display: 'flex' }}>
-                <RadioButton labelColor='var(--radio-yes-text)' selectedColor='var(--radio-yes)' id="q1_yes" name="q1" label="예" value="yes" onChange={handleRadioChange} checked={answers.q1 === 'yes'} />
-                <RadioButton labelColor='var(--radio-no-text)' selectedColor='var(--radio-no)' id="q1_no" name="q1" label="아니오" value="no" onChange={handleRadioChange} checked={answers.q1 === 'no'} />
+                <RadioButton id="q1_yes" name="q1" label="예" value="yes" onChange={handleRadioChange} checked={answers.q1 === 'yes'} />
+                <RadioButton id="q1_no" name="q1" label="아니오" value="no" onChange={handleRadioChange} checked={answers.q1 === 'no'} />
               </div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: "10px" }}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { getThemeColors } from '@/utils/theme';
 
 interface WaveformVisualizerProps {
   isRecording: boolean;
@@ -20,9 +21,10 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
 
     const width = canvas.width;
     const height = canvas.height;
+    const colors = getThemeColors();
 
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = 'var(--gray-bg)';
+    ctx.fillStyle = colors.grayBg; // 회색 배경 (--gray-bg)
     ctx.fillRect(0, 0, width, height);
 
     if (isRecording || decibelHistory.length > 0) {
@@ -33,7 +35,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
 
       ctx.beginPath();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'var(--primary)';
+      ctx.strokeStyle = colors.primary; // 메인 브랜드 컬러 (--primary)
 
       const totalDuration = 5000; // 5초 (밀리초)
       const sampleRate = 60; // 초당 60개 샘플
@@ -77,12 +79,14 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
 
   }, [isRecording, decibelHistory]);
 
+  const colors = getThemeColors();
+  
   return (
     <canvas
       ref={canvasRef}
       width={400}
       height={100}
-      style={{ border: '1px solid var(--border)', borderRadius: '8px', marginLeft: '10px' }}
+      style={{ border: `1px solid ${colors.border}`, borderRadius: '8px', marginLeft: '10px' }}
     />
   );
 }

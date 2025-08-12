@@ -13,6 +13,7 @@ import {
   Legend,
 } from 'chart.js';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
+import { getThemeColors } from '@/utils/theme';
 
 ChartJS.register(
   CategoryScale,
@@ -29,6 +30,8 @@ interface SentenceDataChartProps {
 }
 
 export default function SentenceDataChart({ data }: SentenceDataChartProps) {
+  const colors = getThemeColors();
+  
   if (!data) {
     return (
       <div className="text-center py-8 text-gray-500">
@@ -61,15 +64,15 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
       {
         label: 'Energy',
         data: dataPoints.map(point => point.energy || point.energe),
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+        borderColor: colors.accent, // 파랑색 (--accent)
+        backgroundColor: `${colors.accent}80`, // 파랑색 with 50% opacity
         yAxisID: 'y',
       },
       {
         label: 'Frequency',
         data: dataPoints.map(point => point.frequency),
-        borderColor: 'rgb(255, 99, 132)',
-        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+        borderColor: colors.warning, // 빨강색 (--warning)
+        backgroundColor: `${colors.warning}80`, // 빨강색 with 50% opacity
         yAxisID: 'y1',
       }
     ]
@@ -126,7 +129,7 @@ export default function SentenceDataChart({ data }: SentenceDataChartProps) {
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-8">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">Energy & Frequency 그래프</h3>
+      <h3 className="text-lg font-semibold mb-4" style={{ color: colors.primary }}>Energy & Frequency 그래프</h3>
       <Line data={chartData} options={options} />
     </div>
   );

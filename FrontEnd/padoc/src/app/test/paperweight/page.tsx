@@ -47,9 +47,7 @@ export default function PaperweightPage() {
       {/* 문진 카드 */}
       <section className={styles.contentCard} aria-labelledby="paperweight-title">
         <h2 id="paperweight-title" className={styles.sectionTitle}>문진 항목</h2>
-        <div className={styles.cardBody}>
-          <TestPaperweight />
-        </div>
+        <TestPaperweight />
       </section>
 
       {/* 하단 액션 */}
