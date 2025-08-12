@@ -23,38 +23,28 @@
 /* 녹음/파형 영역 */
 .recordArea {
   display: grid;
-  grid-template-columns: 220px 1fr; /* 좌측: 컨트롤, 우측: 파형 */
   gap: 16px;
   align-items: stretch;
-}
-@media (max-width: 780px) {
-  .recordArea { grid-template-columns: 1fr; }
 }
 
 /* 녹음 버튼 카드 (녹음 중이면 살짝 강조) */
 .recCtrl {
   display: grid;
   place-items: center;
-  background: var(--accent-weak);
-  border: 1px solid var(--accent-weak);
   border-radius: 16px;
   padding: 16px;
   transition: box-shadow .2s ease, border-color .2s ease, transform .12s ease;
 }
 .recCtrlRecording {
-  box-shadow: 0 0 0 4px rgba(220, 38, 38, .12); /* 빨간 라이트 느낌 */
-  border-color: var(--danger-border);
+  box-shadow: 0 0 0 ;
 }
 
 /* 파형 카드 */
 .waveCard {
   background: var(--card);
-  border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow:
-    0 8px 20px rgba(17,49,114,.06),
-    0 1px 2px rgba(17,49,114,.05);
   padding: 12px;
+  width: auto;
 }
 .waveInner {
   width: 100%;
@@ -82,12 +72,4 @@
   color: var(--ink);
   font-weight: 700;
   font-size: .95rem;
-}
-
-/* 개발자용 이동 버튼 (살짝 약화) */
-.devAction {
-  margin-top: 8px;
-  display: flex;
-  justify-content: center;
-  opacity: .8;
 }

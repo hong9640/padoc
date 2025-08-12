@@ -36,7 +36,7 @@ export default function TestRecord({
   const animationFrameRef = useRef<number | null>(null);
   const router = useRouter();
 
-  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL + "/screening";
 
   const { convertToWav } = useAudioConverter(); // 훅 사용
 
@@ -187,7 +187,7 @@ export default function TestRecord({
       throw new Error(errorText || "서버 응답 오류");
     }
 
-    const data =  await response.json();
+    const data = await response.json();
     console.log(data)
     if (testtype === "voice_ah") {
       setVoiceAh(data);
@@ -197,43 +197,33 @@ export default function TestRecord({
   };
 
   return (
-    <Container backgroundColor="var(--beige)" borderRadius="30px" padding="20px">
-      <div className={styles.wrap}>
-        {/* 제목 */}
-        <div className={styles.header}>
-          <div className={styles.title}>
-            <Text fontSize="1.8rem">{testWord}</Text>
-          </div>
-        </div>
-
-        {/* 녹음/파형 영역 */}
-        <div className={styles.recordArea}>
-          <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>
-            <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
-          </div>
-
-          <div className={styles.waveCard}>
-            <div className={styles.waveInner}>
-              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
-            </div>
-          </div>
-        </div>
-
-        {/* 녹음 완료 시 → 제출 UI 노출 */}
-        {audioUrl && (
-          <div className={styles.afterRecord}>
-            <span className={styles.badge}>녹음 완료</span>
-            <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
-          </div>
-        )}
-
-        {/* 개발자용 이동 버튼(그대로 유지) */}
-        <div className={styles.devAction}>
-          <Link href={nextTest}>
-            <MoveButton value="개발자용, 다음 테스트로" />
-          </Link>
+    <div>
+      {/* 제목 */}
+      <div className={styles.header}>
+        <div className={styles.title}>
+          <Text fontSize="1.8rem">{testWord}</Text>
         </div>
       </div>
-    </Container>
+
+      {/* 녹음/파형 영역 */}
+      <div className={styles.recordArea}>
+        <div className={styles.waveCard}>
+          <div className={styles.waveInner}>
+            <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+          </div>
+        </div>
+      </div>
+
+      {/* 녹음 완료 시 → 제출 UI 노출 */}
+      {audioUrl && (
+        <div className={styles.afterRecord}>
+          <span className={styles.badge}>녹음 완료</span>
+          <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
+        </div>
+      )}
+      <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>
+        <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
+      </div>
+    </div>
   );
 }

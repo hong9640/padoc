@@ -155,15 +155,6 @@ export default function FileUpload({ apiUrl, recording_type, onSubmitStart, onSu
         )}
       </div>
 
-      {/* 변환된 WAV 파일 다운로드 링크 (테스트용) */}
-      {wavFileUrl && (
-        <div className="text-center">
-          <a href={wavFileUrl} download={fileName ? fileName.replace(/\.[^/.]+$/, ".wav") : "converted_audio.wav"} className="text-blue-500 hover:underline">
-            변환된 WAV 파일 다운로드
-          </a>
-        </div>
-      )}
-
       {/* 제출 버튼 */}
       <button
         onClick={handleSubmit}

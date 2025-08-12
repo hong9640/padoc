@@ -29,28 +29,25 @@ export default function Page() {
           aria-labelledby="record-title"
         >
           <h2 id="record-title" className={styles.sectionTitle}>녹음하기</h2>
-          <div className={styles.cardBody}>
             {/* ✅ 파형 넘침 방지용 래퍼 */}
             <div className={styles.waveClamp}>
               <TestRecord testtype="voice_ah" />
             </div>
-          </div>
         </section>
 
-        <aside className={styles.rightCol}>
           <div className={styles.sideCard}>
             <h3 className={styles.sideTitle}>파일로 제출하기</h3>
             <p className={styles.sideHelp}>녹음이 어렵다면, 저장된 음성 파일을 업로드하세요.</p>
-            <div className={styles.uploadBox}>
               <FileUpload apiUrl={beApiUrl} recording_type="voice_ah" />
-            </div>
             <div className={styles.tip}>
               • 권장 형식: WAV/MP3<br />
               • 길이: 3–10초
             </div>
           </div>
 
-          <div className={styles.navBox}>
+          
+      </section>
+      <div className={styles.navBox}>
             <Link href={'/'}>
               <MoveButton 
                 value="홈으로 돌아가기" 
@@ -64,8 +61,6 @@ export default function Page() {
               />
             </Link>
           </div>
-        </aside>
-      </section>
     </main>
   );
 }

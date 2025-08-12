@@ -25,7 +25,7 @@ export default function RecordButton({ isRecording, onClick }: RecordButtonProps
         boxShadow: isRecording ? '0 0 20px rgba(220, 38, 38, 0.5)' : '0 4px 8px rgba(0, 0, 0, 0.2)',
       }}
     >
-      {isRecording ? '■' : '●'}
+      {isRecording ? '녹음 종료' : '녹음 시작'}
     </button>
   );
 }

@@ -84,9 +84,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
   return (
     <canvas
       ref={canvasRef}
-      width={400}
-      height={100}
-      style={{ border: `1px solid ${colors.border}`, borderRadius: '8px', marginLeft: '10px' }}
+      style={{ border: `1px solid ${colors.border}`, borderRadius: '8px', marginLeft: '10px', width: '100%', height: '100px' }}
     />
   );
 }

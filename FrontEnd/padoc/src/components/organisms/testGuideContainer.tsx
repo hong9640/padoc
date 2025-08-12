@@ -18,13 +18,13 @@ export default function TestGuideList() {
             <li>
               테스트는 다음과 같은 과정으로 진행됩니다.
               <ol type="a" style={{ listStyleType: "lower-alpha", paddingLeft: "20px", display: "flex", flexDirection: "row", gap: "10px" }}>
-                <Container backgroundColor="var(--white)" width="100%" borderRadius="10px" padding="10px">
+                <Container backgroundColor="var(--white)" width="auto" borderRadius="10px" padding="10px">
                   <Text textAlign="center">자가 문진</Text>
                 </Container>
-                <Container backgroundColor="var(--white)" width="100%" borderRadius="10px" padding="10px">
+                <Container backgroundColor="var(--white)" width="auto" borderRadius="10px" padding="10px">
                   <Text textAlign="center">모음 5초간 발성</Text>
                 </Container>
-                <Container backgroundColor="var(--white)" width="100%" borderRadius="10px" padding="10px">
+                <Container backgroundColor="var(--white)" width="auto" borderRadius="10px" padding="10px">
                   <Text textAlign="center">정해진 문장 발성</Text>
                 </Container>
               </ol>
