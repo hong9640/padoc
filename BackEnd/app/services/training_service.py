@@ -123,7 +123,7 @@ async def create_voice_record(
     await db.refresh(new_record)
 
     if related_voice_record_id is not None:
-        statement = select(VoiceRecord, VoiceRecord.id == related_voice_record_id)
+        statement = select(VoiceRecord).where(VoiceRecord.id == related_voice_record_id)
         related_record = await db.execute(statement)
         related_record = related_record.scalars().first()
 
