@@ -12,7 +12,9 @@ interface MoveButtonProps {
   borderRadius?: string;
   border?: string;
   margin?: string;
+  className?: string;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
 export default function MoveButton({
@@ -26,11 +28,15 @@ export default function MoveButton({
   borderRadius = '6px',
   border = 'none',
   margin,
+  className='',
   onClick,
+  disabled = false,
 }: MoveButtonProps) {
   const router = useRouter();
 
   const handleClick = () => {
+    if (disabled) return;
+    
     if (onClick) {
       onClick();
     } else {
@@ -41,20 +47,23 @@ export default function MoveButton({
   return (
     <button
       onClick={handleClick}
+      className={className}
+      disabled={disabled}
       style={{
         minHeight: height,
         width,
-        backgroundColor,
-        color,
+        backgroundColor: disabled ? '#cccccc' : backgroundColor,
+        color: disabled ? '#666666' : color,
         fontSize,
         borderRadius,
         border,
-        cursor: 'pointer',
+        cursor: disabled ? 'not-allowed' : 'pointer',
         padding: '0.5rem',
         whiteSpace: 'normal',      // 줄바꿈 허용
         wordBreak: 'break-word',   // 단어 단위 줄바꿈
         textAlign: 'center',
         margin,
+        opacity: disabled ? 0.6 : 1,
       }}
     >
       {value}

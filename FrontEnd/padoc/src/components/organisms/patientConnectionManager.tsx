@@ -1,71 +1,204 @@
-// ✅ 역할:
-// 검색창과 각 환자 상태에 따른 리스트 3개 그룹 구성
-// 상태 변화 처리 (검색/요청/취소/해제) 모두 담당
+// components/molecules/PatientConnectionManager.tsx
+'use client';
 
-// ✅ 내부 상태 관리:
-// unconnectedPatients – 검색 결과로 나온 환자들
-// pendingPatients – 요청 보낸 환자
-// connectedPatients – 실제로 연결된 환자
+import React, { useEffect, useState } from 'react';
+import UnconnectedPatientItem from '@/components/molecules/unconnectedPatientItem';
+import PendingRequestPatientItem from '@/components/molecules/pendingRequestPatientItem';
+import ConnectedPatientItem from '@/components/molecules/connectedPatientItem';
+import PatientSearchBar from '@/components/atoms/patientSearchBar';
+import useUserStore from '@/store/userStore';
 
-// ✅ 포함 컴포넌트:
-// PatientSearchBar (Atom)
-// UnconnectedPatientItem / PendingRequestPatientItem / ConnectedPatientItem (Molecules)
+type ConnectionStatus = 'unconnected' | 'pending' | 'approved' | 'rejected' | 'disconnected';
 
+interface Connection {
+  /** 서버가 발급한 고유 connection_id */
+  id: number;
+  doctor_id: number;
+  doctor_name: string;
+  patient_id: number;
+  patient_name: string;
+  connection_status: ConnectionStatus;
+}
 
-// ✅ PatientConnectionManager.tsx (Organism)
-"use client";
+export default function PatientConnectionManager() {
+  const [connections, setConnections] = useState<Connection[]>([]);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const { userData } = useUserStore();
+  const beApiUrl     = process.env.NEXT_PUBLIC_BE_API_URL!;
 
-import React, { useState } from "react";
-import UnconnectedPatientItem from "@/components/molecules/unconnectedPatientItem";
-import PendingRequestPatientItem from "@/components/molecules/pendingRequestPatientItem";
-import ConnectedPatientItem from "@/components/molecules/connectedPatientItem";
-import PatientSearchBar from "@/components/atoms/patientSearchBar";
+  const user       = userData as any;
+  const doctorId   = user?.account_id as number;
+  const doctorName = user?.full_name  as string;
 
-const PatientConnectionManager = () => {
-  const [unconnectedPatients, setUnconnectedPatients] = useState<string[]>([]);
-  const [pendingPatients, setPendingPatients] = useState<string[]>(["박환자"]);
-  const [connectedPatients, setConnectedPatients] = useState<string[]>(["조환자"]);
+  // localStorage에서 토큰 가져오기
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      setAccessToken(token);
+    }
+  }, []);
 
-  const handleSearch = (query: string) => {
-    const mockPatients = ["김환자", "이환자"];
-    setUnconnectedPatients(mockPatients.filter((name) => name.includes(query)));
-  };
+  // 1) approved + pending + rejected + disconnected 모두 가져오기
+  async function fetchConnections() {
+    if (!accessToken) return;
 
-  const handleConnect = (name: string) => {
-    setUnconnectedPatients((prev) => prev.filter((n) => n !== name));
-    setPendingPatients((prev) => [...prev, name]);
-  };
+    try {
+      // approved/rejected/disconnected 가져오기
+      const approvedRes = await fetch(
+        `${beApiUrl}/users/connections`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (!approvedRes.ok) throw new Error(`GET /users/connections failed: ${approvedRes.status}`);
+      const approvedJson = await approvedRes.json();
+      const approvedList: Connection[] = Array.isArray(approvedJson.connections)
+        ? approvedJson.connections as Connection[]
+        : [];
 
-  const handleCancelRequest = (name: string) => {
-    setPendingPatients((prev) => prev.filter((n) => n !== name));
-    setUnconnectedPatients((prev) => [...prev, name]);
-  };
+      // pending(요청 중) 가져오기
+      const pendingRes = await fetch(
+        `${beApiUrl}/users/connections/requests`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (!pendingRes.ok) throw new Error(`GET /users/connections/requests failed: ${pendingRes.status}`);
+      const pendingJson = await pendingRes.json();
+      const pendingList: Connection[] = Array.isArray(pendingJson.requests)
+        ? (pendingJson.requests as Connection[]).map(r => ({
+            ...r,
+            connection_status: 'pending'
+          }))
+        : [];
 
-  const handleDisconnect = (name: string) => {
-    setConnectedPatients((prev) => prev.filter((n) => n !== name));
-    setUnconnectedPatients((prev) => [...prev, name]);
-  };
+      // 합쳐서 상태 업데이트
+      setConnections([
+        ...approvedList,
+        ...pendingList
+      ]);
+    } catch (e) {
+      console.error('연결 목록 조회 실패', e);
+    }
+  }
+
+  // 2) 검색: unconnected 후보만 임시 추가
+  async function handleSearch(q: string) {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(
+        `${beApiUrl}/users/search?q=${encodeURIComponent(q)}`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (!res.ok) throw new Error(`GET /users/search failed: ${res.status}`);
+      const json = await res.json();
+      const users: { account_id: number; full_name: string }[] =
+        Array.isArray(json.users) ? json.users : [];
+
+      const existingIds = new Set(connections.map(c => c.patient_id));
+      const newOnes = users
+        .filter(u => !existingIds.has(u.account_id))
+        .map(u => ({
+          id: -1,
+          doctor_id: doctorId,
+          doctor_name: doctorName,
+          patient_id: u.account_id,
+          patient_name: u.full_name,
+          connection_status: 'unconnected' as const,
+        }));
+      setConnections(prev => [...prev, ...newOnes]);
+    } catch (e) {
+      console.error('환자 검색 실패', e);
+    }
+  }
+
+  // 3) 연결 요청
+  async function handleConnect(patient_id: number) {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(
+        `${beApiUrl}/users/connections/requests`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ patient_id }),
+        }
+      );
+      if (res.status === 409) {
+        alert('이미 연결 요청이 등록되어 있습니다.');
+      }
+    } catch (e) {
+      console.error('연결 요청 실패', e);
+    } finally {
+      await fetchConnections();
+    }
+  }
+
+  // 4) 요청 취소 / 연결 해제
+  async function handleDisconnect(connection_id: number) {
+    if (!accessToken || connection_id <= 0) return;
+    try {
+      const res = await fetch(
+        `${beApiUrl}/users/connections/${connection_id}`,
+        { method: 'DELETE', headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (!res.ok) {
+        alert('삭제에 실패했습니다.');
+        return;
+      }
+    } catch (e) {
+      console.error('연결 해제 실패', e);
+      alert('연결 해제에 실패했습니다. 다시 시도해 주세요.');
+    } finally {
+      await fetchConnections();
+    }
+  }
+
+  useEffect(() => {
+    fetchConnections();
+  }, [accessToken]); // accessToken이 변경될 때마다 다시 호출
+
+  // 5) 상태별 분류
+  const unconnected = connections.filter(c =>
+    c.connection_status === 'unconnected' ||
+    c.connection_status === 'rejected' ||
+    c.connection_status === 'disconnected'
+  );
+  const pending  = connections.filter(c => c.connection_status === 'pending');
+  const approved = connections.filter(c => c.connection_status === 'approved');
 
   return (
-    <div style={{ padding: "1rem" }}>
+    <div style={{ padding: '1rem' }}>
       <PatientSearchBar onSearch={handleSearch} />
 
       <h3>🔍 연결되지 않은 환자</h3>
-      {unconnectedPatients.map((name) => (
-        <UnconnectedPatientItem key={name} patientName={name} onConnect={() => handleConnect(name)} />
+      {unconnected.map(c => (
+        <UnconnectedPatientItem
+          key={c.patient_id}
+          id={c.patient_id}
+          patientName={c.patient_name}
+          onConnect={() => handleConnect(c.patient_id)}
+        />
       ))}
 
       <h3>📨 요청 중인 환자</h3>
-      {pendingPatients.map((name) => (
-        <PendingRequestPatientItem key={name} patientName={name} onCancelRequest={() => handleCancelRequest(name)} />
+      {pending.map(c => (
+        <PendingRequestPatientItem
+          key={c.id}
+          id={c.id}
+          patientName={c.patient_name}
+          onCancelRequest={() => handleDisconnect(c.id)}
+        />
       ))}
 
       <h3>✅ 연결된 환자</h3>
-      {connectedPatients.map((name) => (
-        <ConnectedPatientItem key={name} patientName={name} onDisconnect={() => handleDisconnect(name)} />
+      {approved.map(c => (
+        <ConnectedPatientItem
+          key={c.id}
+          id={c.id}
+          patientName={c.patient_name}
+          onDisconnect={() => handleDisconnect(c.id)}
+        />
       ))}
     </div>
   );
-};
-
-export default PatientConnectionManager;
+}

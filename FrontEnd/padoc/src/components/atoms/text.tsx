@@ -17,7 +17,7 @@ export default function Text({
   fontSize = '1rem',
   fontFamily = 'Arial',
   fontStyle = 'normal',
-  children = 'text area'
+  children = 'text area',
 }: TextProps) {
   return (
     <span

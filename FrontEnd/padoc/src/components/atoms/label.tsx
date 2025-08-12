@@ -10,6 +10,7 @@ export interface LabelProps {
   fontFamily?: string;
   fontStyle?: React.CSSProperties['fontStyle'];
   children?: React.ReactNode;
+  className?: string;
 }
 
 export default function Label({
@@ -21,11 +22,13 @@ export default function Label({
   fontSize = '1rem',
   fontFamily = 'Arial',
   fontStyle = 'normal',
-  children = 'Label'
+  children = 'Label',
+  className = ''
 }: LabelProps) {
   return (
     <label
       htmlFor={htmlFor}
+      className={className}
       style={{
         display: 'inline-block',
         height,

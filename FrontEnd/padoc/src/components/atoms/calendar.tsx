@@ -2,28 +2,39 @@ import React from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './custom-calendar.css';
+import { format } from 'date-fns';
 
 interface MyCalendarProps {
   trainedDates: Date[];
   reservedDates: Date[];
   onToggleReserve: (date: Date) => void;
+  activeStartDate: Date; // 현재 뷰의 시작 날짜 (월 제어용)
+  onActiveStartDateChange: ({ activeStartDate }: { activeStartDate: Date | null }) => void; // 월 변경 핸들러
 }
 
-export default function MyCalendar({ trainedDates, reservedDates, onToggleReserve }: MyCalendarProps) {
+export default function MyCalendar({
+  trainedDates,
+  reservedDates,
+  onToggleReserve,
+  activeStartDate,
+  onActiveStartDateChange
+}: MyCalendarProps) {
   const isSameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
   return (
     <Calendar
       calendarType="gregory"
-      formatDay={(locale, date) => date.getDate().toString()} // 👈 날짜 숫자만 표시
+      formatDay={(locale, date) => date.getDate().toString()}
+      activeStartDate={activeStartDate} // 외부에서 월 제어
+      onActiveStartDateChange={onActiveStartDateChange} // 월 변경 시 상위 컴포넌트에 알림
       tileClassName={({ date }) => {
         const isSunday = date.getDay() === 0;
         const isSaturday = date.getDay() === 6;
 
-        const getDayKey = (d: Date) => d.toISOString().split('T')[0];
-        const trainedDateSet = new Set(trainedDates.map((d) => getDayKey(d)));
+        const formatKey = (d: Date) => format(d, 'yyyy-MM-dd');
+        const trainedDateSet = new Set(trainedDates.map((d) => formatKey(d)));
 
-        const todayKey = getDayKey(date);
+        const todayKey = formatKey(date);
         const isTrained = trainedDateSet.has(todayKey);
 
         let isTrainedPrev = false;
@@ -35,8 +46,8 @@ export default function MyCalendar({ trainedDates, reservedDates, onToggleReserv
           const next = new Date(date);
           next.setDate(next.getDate() + 1);
 
-          isTrainedPrev = trainedDateSet.has(getDayKey(prev));
-          isTrainedNext = trainedDateSet.has(getDayKey(next));
+          isTrainedPrev = trainedDateSet.has(formatKey(prev));
+          isTrainedNext = trainedDateSet.has(formatKey(next));
         }
 
         return [
@@ -50,8 +61,12 @@ export default function MyCalendar({ trainedDates, reservedDates, onToggleReserv
           .join(' ');
       }}
       tileContent={({ date }) => {
-        const isTrained = trainedDates.some((d) => isSameDay(d, date));
-        const isReserved = reservedDates.some((d) => isSameDay(d, date));
+        const dateKey = format(date, 'yyyy-MM-dd');
+        const trainedSet = new Set(trainedDates.map((d) => format(d, 'yyyy-MM-dd')));
+        const reservedSet = new Set(reservedDates.map((d) => format(d, 'yyyy-MM-dd')));
+
+        const isTrained = trainedSet.has(dateKey);
+        const isReserved = reservedSet.has(dateKey);
 
         return (
           <>
@@ -64,6 +79,5 @@ export default function MyCalendar({ trainedDates, reservedDates, onToggleReserv
         onToggleReserve(date);
       }}
     />
-
   );
 }

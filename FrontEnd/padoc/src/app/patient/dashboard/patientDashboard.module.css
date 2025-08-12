@@ -1,0 +1,139 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 56px 1rem 3rem;   /* ⬅️ 상단 여백 확보(버튼 높이+여백) */
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 1rem;
+  position: relative;        /* ⬅️ 전역 버튼의 기준 */
+}
+
+/* 타이틀 중앙 */
+.headerBar {
+  max-width: 1200px;
+  margin: 0 auto 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+/* navRow는 TSX 인라인 grid가 배치 담당. 기본 여백만 */
+.navRow { }
+.navWrap { }
+.navActions { }
+
+/* 본문 그리드 */
+.grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 28px;
+}
+@media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+/* 카드 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 8px 20px rgba(17,49,114,.06),
+    0 1px 2px rgba(17,49,114,.05);
+  padding: 20px 20px 16px;
+}
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.sectionTitle {
+  color: var(--ink-strong);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+  margin: 0;
+}
+.cardBody {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+/* 범례 */
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #374151;
+  font-size: .95rem;
+  padding: 4px 10px;
+  border: 1px solid #e8eef7;
+  border-radius: 999px;
+  background: #f8fbff;
+}
+.legendItem::before {
+  content: "";
+  width: 10px; height: 10px; border-radius: 999px;
+  display: inline-block;
+}
+.legendTrained::before  { background: #4caf50; } /* 훈련 */
+.legendReserved::before { background: #f59e0b; } /* 예약 */
+
+
+/* 그래프 카드 영역: 버튼 자리를 위해 상단 여유 확보 */
+.graphSlot {
+  position: relative;
+  padding-top: 56px;          /* ⬅️ 버튼 높이 + 여백만큼 공간 확보 (원하면 48~72px로 조절) */
+}
+
+/* 버튼: 카드 '밖'의 우측 상단, 적당한 간격 */
+.logoutFloat {
+  position: absolute;
+  top: 12px;                  /* ⬅️ 상단 여백 (모서리에 안 붙게) */
+  right: 0;                   /* 컬럼 오른쪽 정렬 */
+  display: flex;
+  align-items: center;
+  z-index: 5;
+}
+
+/* 모바일에서는 간격 살짝 줄이기 */
+@media (max-width: 980px) {
+  .graphSlot { padding-top: 48px; }
+  .logoutFloat { top: 8px; }
+}
+
+/* ✅ surface 내부 우측 상단 플로팅 로그아웃 */
+.globalLogout {
+  position: absolute;
+  top: 12px;                 /* 프레임 상단에서 적당한 간격 */
+  right: 16px;               /* 프레임 우측에서 적당한 간격 */
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+
+/* 모바일에서는 간격 살짝 줄이기 */
+@media (max-width: 980px) {
+  .page { padding-top: 48px; }
+  .globalLogout { top: 8px; right: 12px; }
+}
+
+.calendarCard { /* 확장용 */ }
+.graphCard { /* 확장용 */ }
