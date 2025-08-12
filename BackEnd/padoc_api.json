@@ -15,7 +15,7 @@
       "description": "test server"
     },
     {
-      "url": "http://i13a106.p.ssafy.io/api",
+      "url": "https://i13a106.p.ssafy.io/api",
       "description": "docker env test"
     }
   ],
