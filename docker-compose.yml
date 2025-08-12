@@ -54,9 +54,9 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - /home/ubuntu/PaDocService/docs:/app/padoc_api.json
+      - /home/ubuntu/PaDocService/docs/padoc_api.json:/usr/share/nginx/html/padoc_api.json
     environment:
-      - SWAGGER_URL=/app/padoc_api.json
+      - URL=padoc_api.json
     networks:
       - padoc-network
     restart: unless-stopped
