@@ -15,6 +15,7 @@ services:
     container_name: nginx-proxy
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf
     networks:
@@ -88,6 +89,7 @@ services:
     container_name: registry-ui
     ports:
       - "7070:80"
+      - "443:443"
     environment:
       - SINGLE_REGISTRY=true
       - REGISTRY_TITLE="My Private Registry"
