@@ -1,6 +1,7 @@
 # app/main.py
 # app 폴더의 메인 실행 파일
 
+import os
 import uvicorn
 from datetime import datetime
 from fastapi import FastAPI, Request, status
@@ -180,4 +181,4 @@ def read_root():
 
 # 이 파일을 직접 실행할 때를 위한 코드
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=os.getenv("APP_PORT"), reload=True)
