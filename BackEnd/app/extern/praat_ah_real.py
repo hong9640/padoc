@@ -31,7 +31,7 @@ def extract_features(voice_data: bytes):
         shimmer_dda = parselmouth.praat.call([snd, point_process], "Get shimmer (dda)", 0, 0, 0.0001, 0.02, 1.3, 1.6)
 
         harmonicity = parselmouth.praat.call(snd, "To Harmonicity (cc)", 0.01, 75, 0.1, 1.0)
-        hnr = parselmouth.praat.call(harmonicity, "Get value at time", (harmonicity.xmin + harmonicity.xmax) / 2, "Linear")
+        hnr = parselmouth.praat.call(harmonicity, "Get mean", 0, 0)
         nhr = 10 ** (-hnr / 10) if hnr and hnr > 0 else 0
         f0 = parselmouth.praat.call(pitch, "Get mean", 0, 0, "Hertz")
         max_f0 = parselmouth.praat.call(pitch, "Get maximum", 0, 0, "Hertz", "Parabolic")
