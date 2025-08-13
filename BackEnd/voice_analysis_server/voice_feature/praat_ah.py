@@ -63,12 +63,16 @@ async def extract_ah_features(voice_data: bytes) -> AhFeatures:
         hnr = parselmouth.praat.call(harmonicity, "Get mean", 0, 0)
         nhr = 10 ** (-hnr / 10) if hnr > 0 else 0.0
 
+        f0 = parselmouth.praat.call(pitch, "Get mean", 0, 0, "Hertz")
+        max_f0 = parselmouth.praat.call(pitch, "Get maximum", 0, 0, "Hertz", "Parabolic")
+        min_f0 = parselmouth.praat.call(pitch, "Get minimum", 0, 0, "Hertz", "Parabolic")
+
         other_features = {
             "hnr": hnr,
             "nhr": nhr,
-            "f0": pitch.get_mean(unit="Hertz"),
-            "max_f0": pitch.get_maximum(unit="Hertz", interpolation="Parabolic"),
-            "min_f0": pitch.get_minimum(unit="Hertz", interpolation="Parabolic"),
+            "f0": f0,
+            "max_f0": max_f0,
+            "min_f0": min_f0,
         }
 
         # 3. 추출된 특성들을 AhFeatures 모델 구조에 맞게 재구성하여 반환
