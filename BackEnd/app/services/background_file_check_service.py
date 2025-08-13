@@ -2,6 +2,7 @@ import asyncio
 import tempfile
 import os
 import botocore
+import httpx
 from app import db, storage
 from app.models import Account, AhFeatures, SentenceFeatures
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
@@ -68,9 +69,9 @@ from fastapi import BackgroundTasks, Depends
 
 import time
 import threading
-import app.extern.praat_service as praat_service
 from app.extern import praat_ah_real, praat_sentence_real
 
+MODEL_SERVER_URL = os.getenv("MODEL_SERVER_URL", "http://127.0.0.1:8001/")
 
 async def process_voice_features(
     db: AsyncSession,
@@ -99,37 +100,38 @@ async def process_voice_features(
         response = s3_client.get_object(Bucket=S3_BUCKET_NAME, Key=s3_key)
         voice_data = response["Body"].read()
 
-        # 3. 음성 타입에 따라 특징 추출
-        if record.type == RecordingTypeEnum.voice_ah:
-            # 'ah' 특징 추출 (nested schema)
-            flat_features_dict = praat_ah_real.extract_features(voice_data)
-            
-            if flat_features_dict is None:
-                raise ValueError("특징 추출 함수(praat_ah_real)가 실패하여 None을 반환했습니다.")
+        files = {'voice_file': (voice_data.filename, voice_data, voice_data.content_type)}
 
-            # 특징 테이블에 저장
-            new_ah_features = AhFeatures(
-                record_id=record.id,
-                **flat_features_dict
-            )
-            db.add(new_ah_features)
-        elif record.type == RecordingTypeEnum.voice_sentence:
-            # 문장 특징 추출
-            features_dict = praat_sentence_real.extract_sentence_features_with_cpp_csid(voice_data)
 
-            if features_dict is None:
-                raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")
-            
-            sentence_features_data = features_dict["sentence_features"]
-            # 4. 특징 테이블에 저장
-            new_sentence_features = SentenceFeatures(
-                record_id=record.id,
-                **sentence_features_data
-            )
-            db.add(new_sentence_features)
-        else:
-            # 지원하지 않는 타입이면 실패 처리
-            raise ValueError(f"Unsupported recording type: {record.type}")
+        async with httpx.AsyncClient() as client:
+            # 3. 음성 타입에 따라 특징 추출
+            if record.type == RecordingTypeEnum.voice_ah:
+                # 'ah' 특징 추출 (nested schema)
+                features_dict = await client.post(MODEL_SERVER_URL+"/ah-features", files=files, timeout=30.0)
+
+                # 특징 테이블에 저장
+                new_ah_features = AhFeatures(
+                    record_id=record.id,
+                    **features_dict
+                )
+                db.add(new_ah_features)
+            elif record.type == RecordingTypeEnum.voice_sentence:
+                # 문장 특징 추출
+                features_dict = await client.post(MODEL_SERVER_URL+"/sentence-features", files=files, timeout=30.0)
+
+                if features_dict is None:
+                    raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")
+                
+                sentence_features_data = features_dict["sentence_features"]
+                # 4. 특징 테이블에 저장
+                new_sentence_features = SentenceFeatures(
+                    record_id=record.id,
+                    **sentence_features_data
+                )
+                db.add(new_sentence_features)
+            else:
+                # 지원하지 않는 타입이면 실패 처리
+                raise ValueError(f"Unsupported recording type: {record.type}")
 
         # 변경사항 커밋
         await db.commit()
