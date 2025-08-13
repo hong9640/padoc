@@ -176,12 +176,13 @@ export default function TestRecord({
 
   const handleApiSubmit = async () => {
     if (!wavBlob) {
-      throw new Error("녹음된 파일이 없습니다.");
+      alert('녹음된 파일이 없습니다.');
+      throw new Error('녹음된 파일이 없습니다.');
     }
 
     const formData = new FormData();
-    formData.append("recording_type", testtype);
     formData.append("voice_file", wavBlob, "recording.wav");
+    formData.append("recording_type", testtype);
 
     const response = await fetch(beApiUrl, {
       method: "POST",
@@ -190,16 +191,21 @@ export default function TestRecord({
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(errorText || "서버 응답 오류");
+      const errorMessage = `제출 실패: ${errorText || "서버 응답 오류"}`;
+      alert(errorMessage);
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
-    console.log(data)
     if (testtype === "voice_ah") {
       setVoiceAh(data);
     } else if (testtype === "voice_sentence") {
       setVoiceSentence(data);
     }
+
+    // 제출 성공 시 알림 표시
+    alert('녹음 파일 제출 성공!');
+    return data; // 성공 시 데이터 반환
   };
 
   return (
@@ -226,7 +232,12 @@ export default function TestRecord({
       {audioUrl && (
         <div className={styles.afterRecord}>
           <span className={styles.badge}>녹음 완료</span>
-          <SubmitButton value="제출하기" width="6rem" onSuccess={handleSubmit} onClick={handleApiSubmit} />
+          <SubmitButton 
+            value="제출하기" 
+            width="6rem" 
+            onSuccess={handleSubmit} 
+            onClick={handleApiSubmit} 
+          />
         </div>
       )}
       <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>

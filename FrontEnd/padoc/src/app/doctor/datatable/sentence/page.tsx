@@ -27,7 +27,7 @@ export default function DoctorSentenceDatatablePage() {
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
-  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
+  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData, getAvailableDates } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
@@ -79,13 +79,13 @@ export default function DoctorSentenceDatatablePage() {
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('토큰이 없음 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
 
       if (role !== 'doctor') {
         console.log('의사가 아님 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
     }
@@ -105,16 +105,17 @@ export default function DoctorSentenceDatatablePage() {
   }, [sentenceData]);
 
   const availableDates = useMemo(() => {
-    const dates = sortedData.map(item => {
+    const dates = sentenceData.map(item => {
       try {
-        return format(parseISO(item.created_at), 'yyyy-MM-dd');
+        return item.created_at.split('T')[0]; // YYYY-MM-DD 형식으로 날짜 추출
       } catch (error) {
         console.error('날짜 파싱 오류:', item.created_at, error);
         return null;
       }
     }).filter(Boolean) as string[];
-    return [...new Set(dates)];
-  }, [sortedData]);
+    const result = [...new Set(dates)].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+    return result;
+  }, [sentenceData]);
 
   const filteredDataByDates = useMemo(() => {
     if (selectedDates.length === 0) return sortedData;
@@ -240,7 +241,7 @@ export default function DoctorSentenceDatatablePage() {
                           <h3 className={styles.sectionTitle}>분석 차트</h3>
                           <div className={styles.chartSection}>
                             <div className={styles.chartContainer}>
-                              <SentenceDataChart data={selectedDataForChart} />
+                              <SentenceDataChart data={selectedDataForChart} allData={sentenceData} />
                             </div>
                           </div>
                         </div>

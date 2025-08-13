@@ -1,14 +1,26 @@
 // src/app/page.tsx
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import LoginComponent from '@/components/organisms/loginComponent';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
 import useAuthStore from '@/store/authStore';
+import { useSearchParams } from 'next/navigation';
 
 export default function Home() {
   const { isAuthenticated, role, isInitialized } = useAuthStore();
+  const searchParams = useSearchParams();
+
+  // URL 파라미터에서 토큰 만료 메시지 확인
+  useEffect(() => {
+    const tokenExpired = searchParams.get('tokenExpired');
+    if (tokenExpired === 'true') {
+      alert('토큰이 만료되었습니다. 다시 로그인해주세요.');
+      // URL에서 파라미터 제거
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [searchParams]);
 
   const getDashboardUrl = () => {
     if (!role) {

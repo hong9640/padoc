@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { VoiceData } from "@/store/patientTrainingInformationStore";
+import usePatientTrainingStore from "@/store/patientTrainingInformationStore";
 import MetricTrendChart from "./MetricTrendChart";
 
 interface PatientSentenceTrainingTableProps {
@@ -12,12 +13,20 @@ interface PatientSentenceTrainingTableProps {
   resetExpandedMetric?: boolean;
 }
 
-const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ data, onSelectRow, resetExpandedMetric }) => {
+const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ 
+  data, 
+  onSelectRow, 
+  resetExpandedMetric
+}) => {
   const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const router = useRouter();
   const pageSize = 7;
+  
+  // store에서 선택된 날짜 가져오기
+  const selectedDates = usePatientTrainingStore(state => state.selectedDates);
+
 
   // localStorage에서 토큰 가져오기
   useEffect(() => {
@@ -35,7 +44,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
   }, [resetExpandedMetric]);
 
   const allSentenceData = useMemo(() => data
-    .filter(d => d.recording_type === 'voice_sentence')
+    .filter(d => d.sentence_features !== null)
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()), [data]);
 
   const totalItems = allSentenceData.length;
@@ -89,6 +98,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
         alert('로그인이 필요합니다.');
         return;
       }
+      
       try {
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
         const response = await fetch(`${beApiUrl}/training/basic/download/${recordId}`, {
@@ -116,14 +126,20 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
   const metrics = useMemo(() => [
     {
       label: "그래프",
-      getValue: (v: VoiceData | null) => v ? <button onClick={() => onSelectRow(v)} style={{ cursor: 'pointer' }}>📈</button> : "-",
+      getValue: (v: VoiceData | null) => {
+        if (!v) return "-";
+        return <button onClick={() => onSelectRow(v)} style={{ cursor: 'pointer' }}>📈</button>;
+      },
       getRawValue: null,
     },
     {
-          label: "음성파일 다운로드",
-          getValue: (v: VoiceData | null) => v ? <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
-          getRawValue: null,
-        },
+      label: "음성파일 다운로드",
+      getValue: (v: VoiceData | null) => {
+        if (!v) return "-";
+        return <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button>;
+      },
+      getRawValue: null,
+    },
     { label: "CPP", getValue: (v: VoiceData | null) => v?.sentence_features?.cpp?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.cpp },
     { label: "CSID", getValue: (v: VoiceData | null) => v?.sentence_features?.csid?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.csid },
   ], [router, onSelectRow, handlePlay]);
@@ -168,7 +184,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th style={thStyle}>지표 / 날짜</th>
+                  <th style={thStyle}>날짜</th>
                   {uniqueDates.map((date) => (
                     <th key={date} style={thStyle} colSpan={voiceMap[date]?.length || 1}>
                       {format(parseISO(date), 'MM/dd')}
@@ -179,10 +195,10 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
                   <th style={thStyle}>시간</th>
                   {uniqueDates.map((date) => 
                     voiceMap[date]?.map((voice, index) => (
-                      <th key={`${date}-${index}`} style={thStyle}>
+                      <th key={`${date}-${voice.voice_id}-${index}`} style={thStyle}>
                         {format(parseISO(voice.created_at), 'HH:mm')}
                       </th>
-                    )) || <th style={thStyle}>-</th>
+                    )) || <th key={`${date}-no-data`} style={thStyle}>-</th>
                   )}
                 </tr>
               </thead>
@@ -198,10 +214,10 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
                       </td>
                       {uniqueDates.map((date) => 
                         voiceMap[date]?.map((voice, index) => (
-                          <td key={`${date}-${index}`} style={tdStyle}>
+                          <td key={`${date}-${voice.voice_id}-${index}-${metric.label}`} style={tdStyle}>
                             {metric.getValue(voice)}
                           </td>
-                        )) || <td style={tdStyle}>-</td>
+                        )) || <td key={`${date}-no-data-${metric.label}`} style={tdStyle}>-</td>
                       )}
                     </tr>
                     {expandedMetric === metric.label && chartData && (

@@ -33,12 +33,12 @@ export default function DashboardPage() {
 
     // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {
-      router.push('/');
+      router.push('/?tokenExpired=true');
       return;
     }
     
     if (role !== 'patient') {
-      router.push('/');
+      router.push('/?tokenExpired=true');
       return;
     }
     
@@ -56,12 +56,12 @@ export default function DashboardPage() {
         try {
           const { data, error } = await authenticatedGet('/users/profile');
           if (error) {
-            router.push('/');
+            router.push('/?tokenExpired=true');
             return;
           }
           setUser(data);
         } catch (error) {
-          router.push('/');
+          router.push('/?tokenExpired=true');
         }
       }
     };

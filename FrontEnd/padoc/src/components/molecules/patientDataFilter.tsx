@@ -3,6 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import DateRangeSelector from '@/components/atoms/dateRangeSelector';
 import DateSelector from '@/components/atoms/dateSelector';
+import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
 
 interface PatientDataFilterProps {
   availableDates: string[];
@@ -24,6 +25,14 @@ export default function PatientDataFilter({
   title = "데이터 필터"
 }: PatientDataFilterProps) {
   const [showDateRangeSelector, setShowDateRangeSelector] = useState(false);
+  const setSelectedDates = usePatientTrainingStore(state => state.setSelectedDates);
+
+  // 날짜 선택 핸들러 - store와 부모 컴포넌트 모두에 전달
+  const handleDateSelection = useCallback((dates: string[]) => {
+    console.log('patientDataFilter handleDateSelection called with:', dates); // 디버깅용 로그
+    setSelectedDates(dates); // store에 선택된 날짜 설정
+    onDateSelection(dates); // 부모 컴포넌트에도 전달
+  }, [setSelectedDates, onDateSelection]);
 
   return (
     <div className="mb-6 p-4 rounded-lg" style={{
@@ -105,7 +114,7 @@ export default function PatientDataFilter({
         <DateSelector
           availableDates={availableDates}
           selectedDates={selectedDates}
-          onChange={onDateSelection}
+          onChange={handleDateSelection}
         />
       </div>
 

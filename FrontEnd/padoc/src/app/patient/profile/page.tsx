@@ -46,13 +46,13 @@ export default function ProfilePage() {
     // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {
       console.log('인증되지 않음 - 홈으로 리다이렉션');
-      router.push('/');
+      router.push('/?tokenExpired=true');
       return;
     }
     
     if (role !== 'patient') {
       console.log('환자가 아님 - 홈으로 리다이렉션');
-      router.push('/');
+      router.push('/?tokenExpired=true');
       return;
     }
 
@@ -70,13 +70,13 @@ export default function ProfilePage() {
         try {
           const { data, error } = await authenticatedGet('/users/profile');
           if (error) {
-            router.push('/');
+            router.push('/?tokenExpired=true');
             return;
           }
           setUser(data);
         } catch (error) {
           console.error('사용자 정보 가져오기 실패:', error);
-          router.push('/');
+          router.push('/?tokenExpired=true');
         }
       }
     };

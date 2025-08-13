@@ -37,7 +37,7 @@ export const apiCall = async <T = any>(
 
       if (typeof detail === 'string' && detail.includes('Signature has expired')) {
         authStore.clearAuth();
-        window.location.href = '/';
+        window.location.href = '/?tokenExpired=true';
         throw new Error('SESSION_EXPIRED');
       }
     }

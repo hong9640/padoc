@@ -7,14 +7,21 @@ interface DateSelectorProps {
   availableDates: string[];
   selectedDates: string[];
   onChange: (dates: string[]) => void;
+  disabledDates?: string[]; // 비활성화할 날짜들
 }
 
 export default function DateSelector({
   availableDates,
   selectedDates,
   onChange,
+  disabledDates = [],
 }: DateSelectorProps) {
   const toggleDate = (date: string) => {
+    // 비활성화된 날짜는 선택할 수 없음
+    if (disabledDates.includes(date)) {
+      return;
+    }
+    
     const updated = selectedDates.includes(date)
       ? selectedDates.filter((d) => d !== date)
       : [...selectedDates, date];
@@ -42,18 +49,21 @@ export default function DateSelector({
           day: '2-digit',
         }).replace(/\./g, '/').replace(/\s+/g, '').replace(/\/$/, '');
 
+        const isDisabled = disabledDates.includes(date);
+        
         return (
           <button
             key={date}
             onClick={() => toggleDate(date)}
+            disabled={isDisabled}
             style={{
               padding: '6px 12px',
               backgroundColor: isSelected ? 'var(--purple-medium)' : 'var(--purple-light)',
               color: isSelected ? 'var(--text-on-primary)' : 'var(--text)',
               border: 'none',
               borderRadius: '6px',
-              cursor: 'pointer',
-              opacity: 1,
+              cursor: isDisabled ? 'not-allowed' : 'pointer',
+              opacity: isDisabled ? 0.5 : 1,
             }}
           >
             {label}

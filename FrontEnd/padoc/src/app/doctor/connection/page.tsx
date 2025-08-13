@@ -1,11 +1,11 @@
 // app/doctor/connection/page.tsx
 'use client';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import UnconnectedPatientItem from "@/components/molecules/unconnectedPatientItem";
 import PendingRequestPatientItem from "@/components/molecules/pendingRequestPatientItem";
 import ConnectedPatientItem from "@/components/molecules/connectedPatientItem";
-import PatientSearchBar from "@/components/atoms/patientSearchBar";
+import PatientSearchBar, { PatientSearchBarRef } from "@/components/atoms/patientSearchBar";
 import useUserStore from "@/store/userStore";
 import DoctorLayout from "@/components/templates/doctorLayout";
 
@@ -28,6 +28,8 @@ interface Connection {
 const PatientConnectionManager: React.FC = () => {
   const [connections, setConnections] = useState<Connection[]>([]);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [lastSearchQuery, setLastSearchQuery] = useState<string>("");
+  const searchBarRef = useRef<PatientSearchBarRef>(null);
   const { userData } = useUserStore();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const router = useRouter();
@@ -47,13 +49,13 @@ const PatientConnectionManager: React.FC = () => {
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('토큰이 없음 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
       
       if (role !== 'doctor') {
         console.log('의사가 아님 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
     }
@@ -89,6 +91,10 @@ const PatientConnectionManager: React.FC = () => {
   // 이름 검색
   const handleSearch = async (query: string) => {
     if (!accessToken) return;
+    
+    // 검색어 저장
+    setLastSearchQuery(query);
+    
     try {
       const res = await fetch(
         `${beApiUrl}/users/search?q=${encodeURIComponent(query)}`,
@@ -161,6 +167,14 @@ const PatientConnectionManager: React.FC = () => {
   );
 } finally {
   await fetchConnections();  // 서버와 최종 동기화
+  
+  // 연결 요청 후 마지막 검색어로 다시 검색 실행
+  if (lastSearchQuery && searchBarRef.current) {
+    // 약간의 지연을 두어 서버 상태 업데이트를 기다림
+    setTimeout(() => {
+      searchBarRef.current?.triggerSearch();
+    }, 500);
+  }
 }
 
   };
@@ -193,7 +207,7 @@ const PatientConnectionManager: React.FC = () => {
         </header>
         
         <div className={styles.searchSection}>
-          <PatientSearchBar onSearch={handleSearch} />
+          <PatientSearchBar ref={searchBarRef} onSearch={handleSearch} />
         </div>
 
         <div className={styles.connectionSections}>

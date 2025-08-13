@@ -1,11 +1,11 @@
 // components/molecules/PatientConnectionManager.tsx
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import UnconnectedPatientItem from '@/components/molecules/unconnectedPatientItem';
 import PendingRequestPatientItem from '@/components/molecules/pendingRequestPatientItem';
 import ConnectedPatientItem from '@/components/molecules/connectedPatientItem';
-import PatientSearchBar from '@/components/atoms/patientSearchBar';
+import PatientSearchBar, { PatientSearchBarRef } from '@/components/atoms/patientSearchBar';
 import useUserStore from '@/store/userStore';
 
 type ConnectionStatus = 'unconnected' | 'pending' | 'approved' | 'rejected' | 'disconnected';
@@ -23,6 +23,8 @@ interface Connection {
 export default function PatientConnectionManager() {
   const [connections, setConnections] = useState<Connection[]>([]);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [lastSearchQuery, setLastSearchQuery] = useState<string>("");
+  const searchBarRef = useRef<PatientSearchBarRef>(null);
   const { userData } = useUserStore();
   const beApiUrl     = process.env.NEXT_PUBLIC_BE_API_URL!;
 
@@ -81,6 +83,10 @@ export default function PatientConnectionManager() {
   // 2) 검색: unconnected 후보만 임시 추가
   async function handleSearch(q: string) {
     if (!accessToken) return;
+    
+    // 검색어 저장
+    setLastSearchQuery(q);
+    
     try {
       const res = await fetch(
         `${beApiUrl}/users/search?q=${encodeURIComponent(q)}`,
@@ -130,6 +136,14 @@ export default function PatientConnectionManager() {
       console.error('연결 요청 실패', e);
     } finally {
       await fetchConnections();
+      
+      // 연결 요청 후 마지막 검색어로 다시 검색 실행
+      if (lastSearchQuery && searchBarRef.current) {
+        // 약간의 지연을 두어 서버 상태 업데이트를 기다림
+        setTimeout(() => {
+          searchBarRef.current?.triggerSearch();
+        }, 500);
+      }
     }
   }
 
@@ -168,7 +182,7 @@ export default function PatientConnectionManager() {
 
   return (
     <div style={{ padding: '1rem' }}>
-      <PatientSearchBar onSearch={handleSearch} />
+      <PatientSearchBar ref={searchBarRef} onSearch={handleSearch} />
 
       <h3>🔍 연결되지 않은 환자</h3>
       {unconnected.map(c => (

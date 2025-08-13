@@ -11,6 +11,10 @@ interface PatientVoiceComparisonChartProps {
 
 export default function PatientVoiceComparisonChart({ data }: PatientVoiceComparisonChartProps) {
   const voiceAhData = useMemo(() => data.filter(d => d.recording_type === 'voice_ah'), [data]);
+  
+  // 디버깅용 로그
+  console.log('PatientVoiceComparisonChart - total data length:', data.length);
+  console.log('PatientVoiceComparisonChart - voice_ah data length:', voiceAhData.length);
 
   const [selectedData1Index, setSelectedData1Index] = useState<number>(0);
   const [selectedData2Index, setSelectedData2Index] = useState<number>(-1);

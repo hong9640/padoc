@@ -32,7 +32,10 @@ const ConnectionRequestItem: React.FC<Props> = ({
     >
       <span>{doctorName}</span>
       <div style={{ display: "flex", alignItems: "center" }}>
-        <AcceptButton onClick={onAccept} />
+        <AcceptButton 
+          onClick={onAccept} 
+          confirmMessage={`${doctorName}님의 연결 요청을 수락하시겠습니까?`}
+        />
         <RejectButton onClick={onReject} />
       </div>
     </div>

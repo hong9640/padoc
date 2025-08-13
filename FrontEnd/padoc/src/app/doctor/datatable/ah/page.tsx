@@ -27,7 +27,7 @@ export default function DoctorAhDatatablePage() {
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
-  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
+  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData, getAvailableDates, originalVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
@@ -76,13 +76,13 @@ export default function DoctorAhDatatablePage() {
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('❌ 토큰이 없음 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
 
       if (role !== 'doctor') {
         console.log('❌ 의사가 아님 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
     }
@@ -95,6 +95,11 @@ export default function DoctorAhDatatablePage() {
   }, [selectedPatient, selectedDateRange, accessToken]); // fetchVoiceData 의존성 제거
 
   const ahData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_ah'), [voiceData]);
+  
+  // 모든 voice_ah 데이터 (필터링되지 않은 원본 데이터)
+  const allAhData = useMemo(() => {
+    return originalVoiceData.filter(d => d.recording_type === 'voice_ah');
+  }, [originalVoiceData]);
 
   const sortedData = useMemo(() => {
     return ahData
@@ -102,16 +107,20 @@ export default function DoctorAhDatatablePage() {
   }, [ahData]);
 
   const availableDates = useMemo(() => {
-    const dates = sortedData.map(item => {
+    // ahData에서만 날짜를 추출
+    console.log('ahData:', ahData); // 디버깅용 로그
+    const dates = ahData.map(item => {
       try {
-        return format(parseISO(item.created_at), 'yyyy-MM-dd');
+        return item.created_at.split('T')[0]; // YYYY-MM-DD 형식으로 날짜 추출
       } catch (error) {
         console.error('날짜 파싱 오류:', item.created_at, error);
         return null;
       }
     }).filter(Boolean) as string[];
-    return [...new Set(dates)];
-  }, [sortedData]);
+    const result = [...new Set(dates)].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+    console.log('availableDates for ah:', result); // 디버깅용 로그
+    return result;
+  }, [ahData]);
 
   const filteredDataByDates = useMemo(() => {
     if (selectedDates.length === 0) return sortedData;
@@ -240,7 +249,7 @@ export default function DoctorAhDatatablePage() {
                           <h3 className={styles.sectionTitle}>비교 분석 차트</h3>
                           <div className={styles.chartSection}>
                             <div className={styles.chartContainer}>
-                              <PatientVoiceComparisonChart data={displayData} />
+                              <PatientVoiceComparisonChart data={allAhData} />
                             </div>
                           </div>
                         </div>

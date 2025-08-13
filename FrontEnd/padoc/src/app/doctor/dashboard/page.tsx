@@ -46,12 +46,12 @@ export default function DoctorDashboardPage() {
 
     // 인증되지 않았거나 의사가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {
-      router.push('/');
+      router.push('/?tokenExpired=true');
       return;
     }
 
     if (role !== 'doctor') {
-      router.push('/');
+      router.push('/?tokenExpired=true');
       return;
     }
 
@@ -232,7 +232,7 @@ export default function DoctorDashboardPage() {
             {/* 문장 발성 차트 섹션 */}
             <div className={styles.sectionContainer}>
               <h3 className={styles.sectionTitle}>문장 발성 분석 차트</h3>
-              <SentenceDataChart data={selectedSentenceDataForChart} />
+              <SentenceDataChart data={selectedSentenceDataForChart} allData={voiceData} />
             </div>
           </div>
         )}

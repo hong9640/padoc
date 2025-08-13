@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { VoiceData } from "@/store/patientTrainingInformationStore";
+import usePatientTrainingStore from "@/store/patientTrainingInformationStore";
 import MetricTrendChart from "./MetricTrendChart";
 
 interface PatientVoiceTrainingTableProps {
@@ -11,12 +12,19 @@ interface PatientVoiceTrainingTableProps {
   resetExpandedMetric?: boolean;
 }
 
-const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ data, resetExpandedMetric }) => {
+const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ 
+  data, 
+  resetExpandedMetric
+}) => {
   const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const router = useRouter();
   const pageSize = 7;
+  
+  // store에서 선택된 날짜 가져오기
+  const selectedDates = usePatientTrainingStore(state => state.selectedDates);
+
 
   // localStorage에서 토큰 가져오기
   useEffect(() => {
@@ -34,7 +42,7 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   }, [resetExpandedMetric]);
 
   const allAhData = useMemo(() => data
-    .filter(d => d.recording_type === 'voice_ah')
+    .filter(d => d.ah_features !== null)
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()), [data]);
 
   const totalItems = allAhData.length;
@@ -88,6 +96,13 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       alert('로그인이 필요합니다.');
       return;
     }
+    
+    // 평균 데이터인 경우 재생 불가
+    if (recordId === -1) {
+      alert('평균 데이터는 재생할 수 없습니다.');
+      return;
+    }
+    
     try {
       const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
       const response = await fetch(`${beApiUrl}/training/basic/download/${recordId}`, {
@@ -115,7 +130,10 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
   const metrics = useMemo(() => [
     {
       label: "음성파일 다운로드",
-      getValue: (v: VoiceData | null) => v ? <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
+      getValue: (v: VoiceData | null) => {
+        if (!v) return "-";
+        return <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button>;
+      },
       getRawValue: null,
     },
     { label: "Jitter", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.local },
@@ -187,17 +205,23 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
                   {uniqueDates.map((date) => (
                     <th key={date} style={thStyle} colSpan={voiceMap[date]?.length || 1}>
                       {format(parseISO(date), 'MM/dd')}
+                      {selectedDates.includes(date) && (
+                        <div style={{ fontSize: '10px', color: 'var(--doctor-accent)' }}>상세</div>
+                      )}
                     </th>
                   ))}
                 </tr>
                 <tr>
                   <th style={thStyle}>시간</th>
                   {uniqueDates.map((date) => 
-                    voiceMap[date]?.map((voice, index) => (
-                      <th key={`${date}-${index}`} style={thStyle}>
-                        {format(parseISO(voice.created_at), 'HH:mm')}
-                      </th>
-                    )) || <th style={thStyle}>-</th>
+                    selectedDates.includes(date) ? 
+                      voiceMap[date]?.map((voice, index) => (
+                        <th key={`${date}-${voice.voice_id}-${index}`} style={thStyle}>
+                          {format(parseISO(voice.created_at), 'HH:mm')}
+                        </th>
+                      )) || <th key={`${date}-no-data`} style={thStyle}>-</th>
+                    : 
+                      <th key={`${date}-average`} style={thStyle}>평균값</th>
                   )}
                 </tr>
               </thead>
@@ -212,11 +236,14 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
                         {metric.label} {metric.getRawValue && (expandedMetric === metric.label ? '▲' : '▼')}
                       </td>
                       {uniqueDates.map((date) => 
-                        voiceMap[date]?.map((voice, index) => (
-                          <td key={`${date}-${index}`} style={tdStyle}>
-                            {metric.getValue(voice)}
-                          </td>
-                        )) || <td style={tdStyle}>-</td>
+                        selectedDates.includes(date) ? 
+                          voiceMap[date]?.map((voice, index) => (
+                            <td key={`${date}-${voice.voice_id}-${index}`} style={tdStyle}>
+                              {metric.getValue(voice)}
+                            </td>
+                          )) || <td key={`${date}-no-data`} style={tdStyle}>-</td>
+                        : 
+                          <td key={`${date}-average`} style={tdStyle}>-</td>
                       )}
                     </tr>
                     {expandedMetric === metric.label && chartData && (

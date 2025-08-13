@@ -49,13 +49,13 @@ export default function Page() {
       // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('토큰이 없음 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
       
       if (role !== 'patient') {
         console.log('환자가 아님 - 홈으로 리다이렉션');
-        router.push('/');
+        router.push('/?tokenExpired=true');
         return;
       }
     }
