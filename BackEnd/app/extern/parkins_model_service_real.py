@@ -31,7 +31,7 @@ def preprocess_wav_for_prediction(voice_data):
     """
     try:
         # 1. 음성 파일 로드 (샘플링 레이트 48000Hz로 고정)
-        # original_sr = librosa.get_samplerate(voice_data)
+        original_sr = librosa.get_samplerate(voice_data)
         original_sr = 48000
         signal, sr = librosa.load(voice_data, sr=original_sr)
 

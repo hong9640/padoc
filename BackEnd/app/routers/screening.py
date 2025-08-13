@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, UploadFile, File, Form
 from app.models.enums import RecordingTypeEnum
-from app.services.screening_service import process_voice_for_screening
+from voice_analysis_server.service.voice_data_proc_service import process_voice_for_screening
 from app.schemas.screening import ScreeningResponse
 from app.schemas.base import ErrorResponse
 from app.exceptions import BackEndInternalError
