@@ -1,10 +1,8 @@
 # 1. Builder Stage: 의존성을 설치하고 빌드하는 단계
 FROM python:3.11-slim as builder
 
-# 시스템 패키지 업데이트 및 praat에 필요한 라이브러리 설치
-# parselmouth가 내부적으로 praat을 사용하므로 관련 의존성을 설치합니다.
+# 시스템 패키지 업데이트 (libsndfile1 제거)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -23,9 +21,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 2. Final Stage: 실제 애플리케이션을 실행하는 단계
 FROM python:3.11-slim
-
-# Builder 스테이지에서 설치한 praat 의존성 라이브러리를 복사합니다.
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libsndfile.so.1 /usr/lib/x86_64-linux-gnu/libsndfile.so.1
 
 # 보안을 위해 non-root 유저 생성
 RUN addgroup --system app && adduser --system --group app
