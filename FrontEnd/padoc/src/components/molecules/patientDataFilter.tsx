@@ -27,7 +27,7 @@ export default function PatientDataFilter({
 
   return (
     <div className="mb-6 p-4 rounded-lg" style={{
-      backgroundColor: 'var(--doctor-bg)',
+      backgroundColor: 'var(--doctor-card)',
       color: 'var(--doctor-text)',
       border: '1px solid var(--doctor-border)',
       borderRadius: '12px'
@@ -88,7 +88,6 @@ export default function PatientDataFilter({
           padding: '16px',
           backgroundColor: 'var(--doctor-card)',
           borderRadius: '8px',
-          border: '1px solid var(--doctor-border)'
         }}>
           <DateRangeSelector
             onChange={onDateRangeChange}
@@ -101,7 +100,6 @@ export default function PatientDataFilter({
         padding: '16px',
         backgroundColor: 'var(--doctor-card)',
         borderRadius: '8px',
-        border: '1px solid var(--doctor-border)'
       }}>
         <h4 className="text-sm font-medium mb-2" style={{ color: 'var(--doctor-text)' }}>개별 날짜 선택:</h4>
         <DateSelector

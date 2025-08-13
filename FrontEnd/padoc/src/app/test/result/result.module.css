@@ -117,15 +117,12 @@
 .chartCard {
   background: var(--card);
   color: var(--ink-strong);
-  border: 1px solid var(--border);
-  border-radius: 12px;
   padding: 16px;
   min-height: 320px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   /* 넘침 방지 */
   overflow: hidden;
   min-width: 0;

@@ -42,8 +42,6 @@ const PatientConnectionManager: React.FC = () => {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
       
-      console.log('의사 연결 페이지 로드:', { token: !!token, role });
-      
       setAccessToken(token);
       
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션

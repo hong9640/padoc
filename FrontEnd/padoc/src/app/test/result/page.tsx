@@ -16,6 +16,7 @@ export default function ResultPage() {
   const voice_ah = useTestStore((state) => state.voice_ah);
   const voice_sentence = useTestStore((state) => state.voice_sentence);
   const exceedNormalCount = useTestStore((state) => state.exceedNormalCount);
+  const rangeST = useTestStore((state) => state.rangeST);
 
   let status = "";
   let resultMent = "";
@@ -38,8 +39,13 @@ export default function ResultPage() {
     resultMent = "분석이 정상적으로 이루어지지 않았습니다.";
   }
 
+  // RangeST를 사용하여 차트 데이터 구성
   const chartData: VoiceData = {
-    ah_features: voice_ah,
+    ah_features: {
+      ...voice_ah,
+      // F0 대신 RangeST 값을 사용, min_f0와 max_f0는 유지
+      f0: rangeST,
+    },
     sentence_features: null,
     voice_id: 0,
     patient_id: 0,
@@ -48,7 +54,7 @@ export default function ResultPage() {
     recording_type: "",
     created_at: "",
   };
-
+  
   return (
     <main className={styles.page}>
       <div className={styles.surface}>

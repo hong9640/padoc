@@ -1,7 +1,7 @@
 // app/doctor/datatable/sentence/page.tsx
 'use client';
 
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import useUserStore from '@/store/userStore';
@@ -31,17 +31,48 @@ export default function DoctorSentenceDatatablePage() {
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
+  // 사이드바 상태 추적을 위한 ref
+  const prevSidebarStates = useRef<{ isLeftSidebarOpen: boolean; isRightSidebarOpen: boolean } | null>(null);
+  
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [selectedDataForChart, setSelectedDataForChart] = useState<VoiceData | null>(null);
+
+  // 테이블 토글 상태 초기화를 위한 상태
+  const [resetTableToggles, setResetTableToggles] = useState(false);
+  const currentSidebarStatesRef = useRef<{ isLeftSidebarOpen: boolean; isRightSidebarOpen: boolean } | null>(null);
+
+  // 사이드바 토글 시 테이블 토글 상태 초기화
+  const handleSidebarToggle = useCallback(() => {
+    setSelectedDataForChart(null);
+    setResetTableToggles(true);
+    // 다음 렌더링에서 resetTableToggles를 false로 되돌림
+    setTimeout(() => setResetTableToggles(false), 0);
+  }, []);
+
+  // 사이드바 상태 변경 감지 및 토글 초기화
+  useEffect(() => {
+    if (currentSidebarStatesRef.current && prevSidebarStates.current) {
+      const { isLeftSidebarOpen: prevLeft, isRightSidebarOpen: prevRight } = prevSidebarStates.current;
+      const { isLeftSidebarOpen: currentLeft, isRightSidebarOpen: currentRight } = currentSidebarStatesRef.current;
+      
+      // 사이드바 상태가 변경되었으면 토글 상태 초기화
+      if (prevLeft !== currentLeft || prevRight !== currentRight) {
+        setSelectedDataForChart(null);
+        setResetTableToggles(true);
+        setTimeout(() => setResetTableToggles(false), 0);
+      }
+    }
+    if (currentSidebarStatesRef.current) {
+      prevSidebarStates.current = currentSidebarStatesRef.current;
+    }
+  });
 
   // localStorage에서 토큰 가져오기
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
-
-      console.log('의사 문장 발성 페이지 로드:', { token: !!token, role });
 
       setAccessToken(token);
 
@@ -148,73 +179,84 @@ export default function DoctorSentenceDatatablePage() {
   };
 
   return (
-    <DoctorLayout onSelectPatient={handleSelectPatient}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>
-          {userData?.full_name ?? '의사'}님, 안녕하세요!
-        </h1>
-      </header>
-      <div className={styles.datatableContainer}>
-        <section className={styles.content}>
-          {selectedPatient ? (
-            <>
-              <div className={styles.patientInfo}>
-                <h2 className={styles.patientTitle}>
-                  {selectedPatient.full_name}님의 문장 발성 훈련 데이터
-                </h2>
-              </div>
+    <DoctorLayout onSelectPatient={handleSelectPatient} onSidebarToggle={handleSidebarToggle}>
+      {({ isLeftSidebarOpen, isRightSidebarOpen }) => {
+        // 사이드바 상태를 ref로 설정 (useEffect에서 처리)
+        currentSidebarStatesRef.current = { isLeftSidebarOpen, isRightSidebarOpen };
+        
+        return (
+          <>
+            <header className={styles.header}>
+              <h1 className={styles.title}>
+                {userData?.full_name ?? '의사'}님, 안녕하세요!
+              </h1>
+            </header>
+            <div className={styles.patientDataSection}>
+              {selectedPatient ? (
+                <div className={styles.patientData}>
+                  <h2 className={styles.patientTitle}>
+                    {selectedPatient.full_name}님의 문장 발성 훈련 데이터
+                  </h2>
 
-              {loading && (
-                <div className={styles.loadingMessage}>
-                  <p>로딩 중…</p>
+                  {loading && (
+                    <div className={styles.loadingMessage}>
+                      <p>로딩 중…</p>
+                    </div>
+                  )}
+
+                  {error && (
+                    <div className={styles.errorMessage}>
+                      <p>{error}</p>
+                    </div>
+                  )}
+
+                  {!loading && !error && (
+                    fetchedNoDataForPatient[selectedPatient.account_id] || sentenceData.length === 0 ? (
+                      <div className={styles.noDataMessage}>
+                        <p>훈련 정보가 없습니다.</p>
+                      </div>
+                    ) : (
+                      <div className={styles.dataContent}>
+                        <div className={styles.sectionContainer}>
+                          <PatientDataFilter
+                            availableDates={availableDates}
+                            selectedDateRange={selectedDateRange}
+                            selectedDates={selectedDates}
+                            onDateRangeChange={handleDateRangeChange}
+                            onDateSelection={handleDateSelection}
+                            onResetFilters={resetFilters}
+                            title="문장 발성 데이터 필터"
+                          />
+                        </div>
+
+                        <div className={styles.sectionContainer}>
+                          <h3 className={styles.sectionTitle}>훈련 데이터 테이블</h3>
+                          <div className={styles.tableContainer}>
+                            <PatientSentenceTrainingTable data={displayData} onSelectRow={handleSelectRowForChart} resetExpandedMetric={resetTableToggles} />
+                          </div>
+                        </div>
+
+                        <div className={styles.sectionContainer}>
+                          <h3 className={styles.sectionTitle}>분석 차트</h3>
+                          <div className={styles.chartSection}>
+                            <div className={styles.chartContainer}>
+                              <SentenceDataChart data={selectedDataForChart} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <div className={styles.selectPatientMessage}>
+                  <p>환자를 선택해주세요.</p>
                 </div>
               )}
-
-              {error && (
-                <div className={styles.errorMessage}>
-                  <p>{error}</p>
-                </div>
-              )}
-
-              {!loading && !error && (
-                fetchedNoDataForPatient[selectedPatient.account_id] || sentenceData.length === 0 ? (
-                  <div className={styles.noDataMessage}>
-                    <p>훈련 정보가 없습니다.</p>
-                  </div>
-                ) : (
-                  <div className={styles.dataContent}>
-                    <div className={styles.filterSection}>
-                      <PatientDataFilter
-                        availableDates={availableDates}
-                        selectedDateRange={selectedDateRange}
-                        selectedDates={selectedDates}
-                        onDateRangeChange={handleDateRangeChange}
-                        onDateSelection={handleDateSelection}
-                        onResetFilters={resetFilters}
-                        title="문장 발성 데이터 필터"
-                      />
-                    </div>
-
-                    <div className={styles.tableSection}>
-                      <h3 className={styles.sectionTitle}>훈련 데이터 테이블</h3>
-                      <PatientSentenceTrainingTable data={displayData} onSelectRow={handleSelectRowForChart} />
-                    </div>
-
-                    <div className={styles.chartSection}>
-                      <h3 className={styles.sectionTitle}>분석 차트</h3>
-                      <SentenceDataChart data={selectedDataForChart} />
-                    </div>
-                  </div>
-                )
-              )}
-            </>
-          ) : (
-            <div className={styles.selectPatientMessage}>
-              <p>환자를 선택해주세요.</p>
             </div>
-          )}
-        </section>
-      </div>
+            </>
+          );
+        }}
     </DoctorLayout>
   );
 }

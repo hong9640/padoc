@@ -1,81 +1,77 @@
-.page {
-  box-sizing: border-box;
-  min-height: 100vh;
-  padding: 24px 16px;
+/* 의사 프로필 페이지 스타일 */
+
+/* 헤더 스타일 */
+.header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
   background: var(--doctor-bg);
-}
-
-.centerFill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  color: var(--doctor-text);
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-.globalLogout {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 40;
-}
-
-.headerBar {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 24px;
-  padding: 16px;
-  background: var(--doctor-card);
-  border-radius: 12px;
+  border-radius: 8px;
+  color: var(--doctor-primary);
 }
 
 .title {
   margin: 0;
   font-size: 2rem;
-  font-weight: 800;
-  color: var(--doctor-primary);
-  text-align: center;
+  font-weight: 700;
 }
 
-.navRow {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  margin: 12px auto 16px;
-  max-width: 1200px;
+/* 환자 데이터 섹션 */
+.patientDataSection {
+  background: var(--doctor-card);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
+  border: 1px solid var(--doctor-border);
+  min-height: 80vh;
 }
 
-.navWrap {
-  grid-column: 2 / 3;
+/* 환자 데이터 컨테이너 */
+.patientData {
+  background: var(--doctor-card);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* 데이터 콘텐츠 */
+.dataContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* 섹션 컨테이너 */
+.sectionContainer {
   background: var(--doctor-card);
   border-radius: 12px;
-  padding: 8px 12px;
-}
-
-.content {
-  max-width: 1000px;
-  margin: 0 auto;
-  display: grid;
-  gap: 24px;
-}
-
-.profileCard {
-  background: var(--doctor-card);
-  border-radius: 12px;
-  padding: 24px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .sectionTitle {
-  margin: 0 0 20px 0;
-  font-size: 1.5rem;
-  font-weight: 700;
   color: var(--doctor-primary);
-  border-bottom: 2px solid var(--doctor-accent);
-  padding-bottom: 8px;
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin: 0 0 1.25rem 0;
+  text-align: center;
+  padding-bottom: 0.75rem;
+  position: relative;
 }
 
+.sectionTitle::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  background: var(--doctor-accent);
+  border-radius: 2px;
+}
+
+/* 프로필 정보 */
 .profileInfo {
   display: grid;
   grid-template-columns: 1fr;
@@ -118,40 +114,106 @@
   justify-content: flex-end;
 }
 
-.errorMessage {
-  color: white;
-  background: linear-gradient(135deg, var(--doctor-danger) 0%, #DC2626 100%);
-  padding: 16px 20px;
-  border-radius: 8px;
+/* 메시지 스타일 */
+.loadingMessage,
+.errorMessage,
+.noDataMessage,
+.selectPatientMessage {
+  text-align: center;
+  padding: 2rem;
+  border-radius: 12px;
+  background: var(--doctor-bg);
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.05);
+}
+
+.loadingMessage p {
+  color: var(--doctor-text);
+  font-size: 1.1rem;
+  margin: 0;
   font-weight: 500;
 }
 
+.errorMessage {
+  background: var(--doctor-danger);
+  color: white;
+}
+
+.errorMessage p {
+  color: white;
+  font-size: 1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.noDataMessage p,
+.selectPatientMessage p {
+  color: var(--doctor-text-light);
+  font-size: 1.1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* 로딩 컨테이너 */
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: var(--doctor-bg);
+}
+
+.loadingContent {
+  text-align: center;
+  padding: 3rem;
+  background: var(--doctor-card);
+  border: 1px solid var(--doctor-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(30, 58, 138, 0.1);
+}
+
+.loadingText {
+  color: var(--doctor-primary);
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0;
+}
+
 /* 반응형 디자인 */
-@media (max-width: 768px) {
-  .page {
-    padding: 16px 12px;
+@media (max-width: 1200px) {
+  .patientDataSection {
+    padding: 1.5rem;
   }
   
-  .headerBar {
-    margin-bottom: 20px;
-    padding: 12px;
+  .sectionContainer {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .patientDataSection {
+    padding: 1.5rem;
+  }
+  
+  .header {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
   }
   
   .title {
     font-size: 1.75rem;
   }
   
-  .content {
-    gap: 20px;
+  .dataContent {
+    gap: 1.5rem;
   }
   
-  .profileCard {
-    padding: 20px;
+  .sectionContainer {
+    padding: 1.25rem;
   }
   
   .sectionTitle {
     font-size: 1.3rem;
-    margin-bottom: 16px;
+    margin-bottom: 1rem;
   }
   
   .infoRow {
@@ -174,31 +236,31 @@
   }
 }
 
-@media (max-width: 480px) {
-  .page {
-    padding: 12px 8px;
+@media (max-width: 768px) {
+  .patientDataSection {
+    padding: 1rem;
   }
   
-  .headerBar {
-    margin-bottom: 16px;
-    padding: 10px;
+  .header {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
   }
   
   .title {
     font-size: 1.5rem;
   }
   
-  .content {
-    gap: 16px;
+  .dataContent {
+    gap: 1.25rem;
   }
   
-  .profileCard {
-    padding: 16px;
+  .sectionContainer {
+    padding: 1rem;
   }
   
   .sectionTitle {
     font-size: 1.2rem;
-    margin-bottom: 14px;
+    margin-bottom: 0.75rem;
   }
   
   .infoRow {
@@ -223,5 +285,81 @@
   
   .actionButtons > * {
     width: 100%;
+  }
+  
+  .loadingMessage,
+  .errorMessage,
+  .noDataMessage,
+  .selectPatientMessage {
+    padding: 1.5rem;
+  }
+  
+  .loadingMessage p,
+  .noDataMessage p,
+  .selectPatientMessage p {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .patientDataSection {
+    padding: 0.75rem;
+  }
+  
+  .header {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+  }
+  
+  .title {
+    font-size: 1.3rem;
+  }
+  
+  .dataContent {
+    gap: 1rem;
+  }
+  
+  .sectionContainer {
+    padding: 0.75rem;
+  }
+  
+  .sectionTitle {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .infoRow {
+    grid-template-columns: 80px 1fr;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  
+  .label {
+    font-size: 0.8rem;
+  }
+  
+  .value {
+    font-size: 0.85rem;
+  }
+  
+  .loadingMessage,
+  .errorMessage,
+  .noDataMessage,
+  .selectPatientMessage {
+    padding: 1rem;
+  }
+  
+  .loadingMessage p,
+  .noDataMessage p,
+  .selectPatientMessage p {
+    font-size: 0.95rem;
+  }
+}
+
+/* 접근성 개선 */
+@media (prefers-reduced-motion: reduce) {
+  .sectionContainer,
+  .patientDataSection {
+    transition: none;
   }
 }

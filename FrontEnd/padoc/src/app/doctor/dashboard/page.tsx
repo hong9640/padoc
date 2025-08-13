@@ -2,7 +2,7 @@
 // 이 컴포넌트는 의사 대시보드 페이지를 렌더링합니다.
 'use client';
 
-import React, { useEffect, useMemo, useCallback, useState } from 'react';
+import React, { useEffect, useMemo, useCallback, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
@@ -15,6 +15,7 @@ import usePatientTrainingStore, { VoiceData } from '@/store/patientTrainingInfor
 import useSelectedPatientStore from '@/store/selectedPatientStore';
 import DoctorLayout from '@/components/templates/doctorLayout';
 import styles from './doctorDashboard.module.css';
+import { useWindowWidth } from '@/hooks/useWindowWidth';
 
 export default function DoctorDashboardPage() {
   const router = useRouter();
@@ -24,6 +25,18 @@ export default function DoctorDashboardPage() {
   const { accessToken, role, isAuthenticated, isInitialized } = useAuthStore();
   const [isLoading, setIsLoading] = useState(true);
   const [selectedSentenceDataForChart, setSelectedSentenceDataForChart] = useState<VoiceData | null>(null);
+  const windowWidth = useWindowWidth();
+  // 사이드바 상태 추적을 위한 ref
+  const prevSidebarStates = useRef<{ isLeftSidebarOpen: boolean; isRightSidebarOpen: boolean } | null>(null);
+
+  useEffect(() => {
+    if (windowWidth && windowWidth < 1024) {
+      const confirm = window.confirm('화면 크기가 1024px 이하입니다. 화면이 정상적으로 보이지 않을 수 있습니다. 계속 하시겠습니까?');
+      if (!confirm) {
+        router.push('/');
+      }
+    }
+  }, [windowWidth, router]);
 
   // 인증 상태 확인 - 초기화 완료 후에만 실행
   useEffect(() => {
@@ -36,7 +49,7 @@ export default function DoctorDashboardPage() {
       router.push('/');
       return;
     }
-    
+
     if (role !== 'doctor') {
       router.push('/');
       return;
@@ -64,6 +77,36 @@ export default function DoctorDashboardPage() {
   const handleSelectSentenceRowForChart = useCallback((rowData: VoiceData) => {
     setSelectedSentenceDataForChart(rowData);
   }, []);
+
+  // 테이블 토글 상태 초기화를 위한 상태
+  const [resetTableToggles, setResetTableToggles] = useState(false);
+  const currentSidebarStatesRef = useRef<{ isLeftSidebarOpen: boolean; isRightSidebarOpen: boolean } | null>(null);
+
+  // 사이드바 토글 시 테이블 토글 상태 초기화
+  const handleSidebarToggle = useCallback(() => {
+    setSelectedSentenceDataForChart(null);
+    setResetTableToggles(true);
+    // 다음 렌더링에서 resetTableToggles를 false로 되돌림
+    setTimeout(() => setResetTableToggles(false), 0);
+  }, []);
+
+  // 사이드바 상태 변경 감지 및 토글 초기화
+  useEffect(() => {
+    if (currentSidebarStatesRef.current && prevSidebarStates.current) {
+      const { isLeftSidebarOpen: prevLeft, isRightSidebarOpen: prevRight } = prevSidebarStates.current;
+      const { isLeftSidebarOpen: currentLeft, isRightSidebarOpen: currentRight } = currentSidebarStatesRef.current;
+      
+      // 사이드바 상태가 변경되었으면 토글 상태 초기화
+      if (prevLeft !== currentLeft || prevRight !== currentRight) {
+        setSelectedSentenceDataForChart(null);
+        setResetTableToggles(true);
+        setTimeout(() => setResetTableToggles(false), 0);
+      }
+    }
+    if (currentSidebarStatesRef.current) {
+      prevSidebarStates.current = currentSidebarStatesRef.current;
+    }
+  });
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -98,9 +141,9 @@ export default function DoctorDashboardPage() {
 
   const sentenceData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_sentence'), [voiceData]);
 
-  const renderPatientData = () => {
+  const renderPatientData = (isLeftSidebarOpen: boolean, isRightSidebarOpen: boolean) => {
     if (!selectedPatient) return null;
-    
+
     if (fetchedNoDataForPatient[selectedPatient.account_id]) {
       return (
         <div className={styles.noDataMessage}>
@@ -108,7 +151,7 @@ export default function DoctorDashboardPage() {
         </div>
       );
     }
-    
+
     if (voiceData.length === 0) {
       return (
         <div className={styles.noDataMessage}>
@@ -116,61 +159,76 @@ export default function DoctorDashboardPage() {
         </div>
       );
     }
-    
+
+    // 사이드바가 둘 다 접혀있을 때 가로 배치를 위한 클래스
+    const isBothSidebarsClosed = !isLeftSidebarOpen && !isRightSidebarOpen;
+    const mptSectionClass = isBothSidebarsClosed ? `${styles.mptSection} ${styles.mptSectionHorizontal}` : styles.mptSection;
+
     return (
       <div className={styles.dataContent}>
-        {/* AH 발성 데이터 섹션 */}
-        <div className={styles.sectionContainer}>
-          <h3 className={styles.sectionTitle}>MPT 훈련 데이터</h3>
-          <div className={styles.tableContainer}>
-            <PatientVoiceTrainingTable data={voiceData} />
-          </div>
-        </div>
-        
-        {/* AH 발성 차트 섹션 */}
-        {latestAhData.latestAh ? (
+        {/* MPT 데이터와 차트를 나란히 배치하는 섹션 */}
+        <div className={mptSectionClass}>
+          {/* AH 발성 데이터 섹션 */}
           <div className={styles.sectionContainer}>
-            <h3 className={styles.sectionTitle}>MPT 분석 차트</h3>
-            <div className={styles.chartSection}>
-              <div className={styles.comparisonPanel}>
-                <h4 className={styles.comparisonTitle}>차트 설명</h4>
-                <div className={styles.comparisonContent}>
-                  <p><strong>파란색</strong>: {latestAhData.latestAh.created_at}</p>
-                  {latestAhData.secondLatestAh ? (
-                    <p><strong>빨간색</strong>: {latestAhData.secondLatestAh.created_at}</p>
-                  ) : (
-                    <p><strong>연두색 영역</strong>: 정상 범위</p>
-                  )}
-                </div>
-              </div>
-              
-              <div className={styles.chartContainer}>
-                <RadarChart
-                  data1={latestAhData.latestAh}
-                  data2={latestAhData.secondLatestAh || undefined}
-                  width="100%"
-                  height="550px"
-                />
-              </div>
+            <h3 className={styles.sectionTitle}>MPT 훈련 데이터</h3>
+            <div className={styles.tableContainer}>
+              <PatientVoiceTrainingTable data={voiceData} resetExpandedMetric={resetTableToggles} />
             </div>
           </div>
-        ) : (
-          <div className={styles.noChartMessage}>
-            <p>최근의 /아/ 발성 데이터가 없습니다.</p>
-          </div>
-        )}
+
+          {/* AH 발성 차트 섹션 */}
+          {latestAhData.latestAh ? (
+            <div className={styles.sectionContainer}>
+              <h3 className={styles.sectionTitle}>MPT 분석 차트</h3>
+              <div className={styles.chartSection}>
+                <div className="mt-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--green-light)', border: '1px solid var(--doctor-success)' }}>
+                  <div className="text-sm" style={{ color: 'var(--doctor-text)' }}>
+                    <p>• 상세한 범위 지정은 데이터 탭에서 가능합니다.</p>
+                    <p>• <strong>파란색</strong>: {latestAhData.latestAh.created_at}</p>
+                    {latestAhData.secondLatestAh ? (
+                      <p>• <strong>빨간색</strong>: {latestAhData.secondLatestAh.created_at}</p>
+                    ) : (
+                      <div>
+                        <p>• <strong>연두색 영역</strong>: 정상 범위</p>
+                        <p>• 정상 범위와 비교하여 현재 상태를 확인할 수 있습니다.</p>
+                      </div>
+                    )}
+
+                  </div>
+                </div>
+
+                <div className={styles.chartContainer}>
+                  <RadarChart
+                    data1={latestAhData.latestAh}
+                    data2={latestAhData.secondLatestAh || undefined}
+                    width="100%"
+                    height="550px"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className={styles.noChartMessage}>
+              <p>최근의 MPT 훈련 데이터가 없습니다.</p>
+            </div>
+          )}
+        </div>
 
         {/* 문장 발성 데이터 섹션 */}
         {sentenceData.length > 0 && (
-          <div className={styles.sectionContainer}>
-            <h3 className={styles.sectionTitle}>문장 발성 훈련 데이터</h3>
-            <div className={styles.tableContainer}>
-              <PatientSentenceTrainingTable 
-                data={voiceData} 
-                onSelectRow={handleSelectSentenceRowForChart} 
-              />
+          <div className={isBothSidebarsClosed ? `${styles.sentenceSection} ${styles.sentenceSectionHorizontal}` : styles.sentenceSection}>
+            {/* 문장 발성 데이터 테이블 */}
+            <div className={styles.sectionContainer}>
+              <h3 className={styles.sectionTitle}>문장 발성 훈련 데이터</h3>
+              <div className={styles.tableContainer}>
+                <PatientSentenceTrainingTable
+                  data={voiceData}
+                  onSelectRow={handleSelectSentenceRowForChart}
+                  resetExpandedMetric={resetTableToggles}
+                />
+              </div>
             </div>
-            
+
             {/* 문장 발성 차트 섹션 */}
             <div className={styles.sectionContainer}>
               <h3 className={styles.sectionTitle}>문장 발성 분석 차트</h3>
@@ -194,40 +252,49 @@ export default function DoctorDashboardPage() {
   }
 
   return (
-    <DoctorLayout onSelectPatient={handleSelectPatient}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>
-          {userData?.full_name ?? '의사'}님, 안녕하세요!
-        </h1>
-      </header>
-      {/* 환자 데이터 섹션 */}
-      <div className={styles.patientDataSection}>
-        {selectedPatient ? (
-          <div className={styles.patientData}>
-            <h2 className={styles.patientTitle}>
-              {selectedPatient.full_name}님의 훈련 데이터
-            </h2>
-            
-            {loading && (
-              <div className={styles.loadingMessage}>
-                <p>데이터를 불러오는 중...</p>
+    <DoctorLayout onSelectPatient={handleSelectPatient} onSidebarToggle={handleSidebarToggle}>
+      {({ isLeftSidebarOpen, isRightSidebarOpen }) => {
+        // 사이드바 상태를 ref로 설정 (useEffect에서 처리)
+        currentSidebarStatesRef.current = { isLeftSidebarOpen, isRightSidebarOpen };
+        
+        return (
+        <>
+          <header className={styles.header}>
+            <h1 className={styles.title}>
+              {userData?.full_name ?? '의사'}님, 안녕하세요!
+            </h1>
+          </header>
+          {/* 환자 데이터 섹션 */}
+          <div className={styles.patientDataSection}>
+            {selectedPatient ? (
+              <div className={styles.patientData}>
+                <h2 className={styles.patientTitle}>
+                  {selectedPatient.full_name}님의 훈련 데이터
+                </h2>
+
+                {loading && (
+                  <div className={styles.loadingMessage}>
+                    <p>데이터를 불러오는 중...</p>
+                  </div>
+                )}
+
+                {error && (
+                  <div className={styles.errorMessage}>
+                    <p>{error}</p>
+                  </div>
+                )}
+
+                {!loading && !error && renderPatientData(isLeftSidebarOpen, isRightSidebarOpen)}
+              </div>
+            ) : (
+              <div className={styles.selectPatientMessage}>
+                <p>환자를 선택해주세요.</p>
               </div>
             )}
-            
-            {error && (
-              <div className={styles.errorMessage}>
-                <p>{error}</p>
-              </div>
-            )}
-            
-            {!loading && !error && renderPatientData()}
           </div>
-        ) : (
-          <div className={styles.selectPatientMessage}>
-            <p>환자를 선택해주세요.</p>
-          </div>
-        )}
-      </div>
+        </>
+      );
+      }}
     </DoctorLayout>
   );
 }

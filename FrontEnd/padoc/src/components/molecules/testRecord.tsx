@@ -226,7 +226,7 @@ export default function TestRecord({
       {audioUrl && (
         <div className={styles.afterRecord}>
           <span className={styles.badge}>녹음 완료</span>
-          <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
+          <SubmitButton value="제출하기" width="6rem" onSuccess={handleSubmit} onClick={handleApiSubmit} />
         </div>
       )}
       <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>

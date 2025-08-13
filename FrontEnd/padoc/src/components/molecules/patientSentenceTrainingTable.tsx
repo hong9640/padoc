@@ -9,9 +9,10 @@ import MetricTrendChart from "./MetricTrendChart";
 interface PatientSentenceTrainingTableProps {
   data: VoiceData[];
   onSelectRow: (rowData: VoiceData) => void;
+  resetExpandedMetric?: boolean;
 }
 
-const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ data, onSelectRow }) => {
+const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ data, onSelectRow, resetExpandedMetric }) => {
   const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -25,6 +26,13 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
       setAccessToken(token);
     }
   }, []);
+
+  // resetExpandedMetric이 true일 때 expandedMetric 상태 초기화
+  useEffect(() => {
+    if (resetExpandedMetric) {
+      setExpandedMetric(null);
+    }
+  }, [resetExpandedMetric]);
 
   const allSentenceData = useMemo(() => data
     .filter(d => d.recording_type === 'voice_sentence')

@@ -8,9 +8,10 @@ import MetricTrendChart from "./MetricTrendChart";
 
 interface PatientVoiceTrainingTableProps {
   data: VoiceData[];
+  resetExpandedMetric?: boolean;
 }
 
-const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ data }) => {
+const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ data, resetExpandedMetric }) => {
   const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -24,6 +25,13 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
       setAccessToken(token);
     }
   }, []);
+
+  // resetExpandedMetric이 true일 때 expandedMetric 상태 초기화
+  useEffect(() => {
+    if (resetExpandedMetric) {
+      setExpandedMetric(null);
+    }
+  }, [resetExpandedMetric]);
 
   const allAhData = useMemo(() => data
     .filter(d => d.recording_type === 'voice_ah')
@@ -117,6 +125,22 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({ d
     { label: "F0", getValue: (v: VoiceData | null) => v?.ah_features?.f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.f0 },
     { label: "Max F0", getValue: (v: VoiceData | null) => v?.ah_features?.max_f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.max_f0 },
     { label: "Min F0", getValue: (v: VoiceData | null) => v?.ah_features?.min_f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.min_f0 },
+    { 
+      label: "RangeST", 
+      getValue: (v: VoiceData | null) => {
+        if (!v?.ah_features?.max_f0 || !v?.ah_features?.min_f0) return "-";
+        const rangeST = v.ah_features.max_f0 > 0 && v.ah_features.min_f0 > 0 
+          ? 12 * Math.log2(v.ah_features.max_f0 / v.ah_features.min_f0)
+          : 10;
+        return rangeST.toFixed(2);
+      }, 
+      getRawValue: (v: VoiceData | null) => {
+        if (!v?.ah_features?.max_f0 || !v?.ah_features?.min_f0) return null;
+        return v.ah_features.max_f0 > 0 && v.ah_features.min_f0 > 0 
+          ? 12 * Math.log2(v.ah_features.max_f0 / v.ah_features.min_f0)
+          : 10;
+      }
+    },
   ], [router, handlePlay]);
 
   const handleMetricClick = (label: string) => {

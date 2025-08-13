@@ -1,22 +1,13 @@
 /* 의사 AH 데이터테이블 페이지 스타일 */
 
-.datatableContainer {
-  background: var(--doctor-card);
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
-  border: 1px solid var(--doctor-border);
-}
-
+/* 헤더 스타일 */
 .header {
   text-align: center;
-  margin-bottom: 2rem;
-  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
   background: var(--doctor-bg);
-  border-radius: 12px;
+  border-radius: 8px;
   color: var(--doctor-primary);
-  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.06);
-  border-left: 4px solid var(--doctor-accent);
 }
 
 .title {
@@ -25,85 +16,47 @@
   font-weight: 700;
 }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+/* 환자 데이터 섹션 */
+.patientDataSection {
+  background: var(--doctor-card);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
+  border: 1px solid var(--doctor-border);
+  min-height: 80vh;
 }
 
-.patientInfo {
-  text-align: center;
-  padding: 1.5rem;
-  background: var(--doctor-bg);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.05);
+/* 환자 데이터 컨테이너 */
+.patientData {
+  background: var(--doctor-card);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
 }
 
 .patientTitle {
   color: var(--doctor-primary);
   font-weight: 700;
   font-size: 1.75rem;
-  margin: 0;
+  margin: 0 0 1.5rem 0;
+  text-align: center;
   border-bottom: 3px solid var(--doctor-accent);
   padding-bottom: 0.75rem;
-  position: relative;
 }
 
-.patientTitle::after {
-  content: '';
-  position: absolute;
-  bottom: -3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 80px;
-  height: 3px;
-  background: var(--doctor-accent);
-  border-radius: 2px;
-}
-
+/* 데이터 콘텐츠 */
 .dataContent {
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
 
-.filterSection {
-  background: var(--doctor-bg);
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.05);
-}
-
-.tableSection {
-  background: var(--doctor-bg);
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.05);
-}
-
-.chartSection {
-  background: var(--doctor-bg);
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  align-items: center;
-}
-
-.chartContainer {
+/* 섹션 컨테이너 */
+.sectionContainer {
   background: var(--doctor-card);
   border-radius: 12px;
-  padding: 2rem;
-  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.06);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 700px;
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .sectionTitle {
@@ -112,7 +65,6 @@
   font-size: 1.4rem;
   margin: 0 0 1.25rem 0;
   text-align: center;
-  border-bottom: 2px solid var(--doctor-accent);
   padding-bottom: 0.75rem;
   position: relative;
 }
@@ -129,9 +81,40 @@
   border-radius: 2px;
 }
 
+/* 테이블 컨테이너 */
+.tableContainer {
+  background: var(--doctor-card);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+/* 차트 섹션 */
+.chartSection {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+}
+
+/* 차트 컨테이너 */
+.chartContainer {
+  background: var(--doctor-card);
+  border-radius: 12px;
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 600px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* 메시지 스타일 */
 .loadingMessage,
 .errorMessage,
 .noDataMessage,
+.noChartMessage,
 .selectPatientMessage {
   text-align: center;
   padding: 2rem;
@@ -160,6 +143,7 @@
 }
 
 .noDataMessage p,
+.noChartMessage p,
 .selectPatientMessage p {
   color: var(--doctor-text-light);
   font-size: 1.1rem;
@@ -168,8 +152,23 @@
 }
 
 /* 반응형 디자인 */
+@media (max-width: 1200px) {
+  .patientDataSection {
+    padding: 1.5rem;
+  }
+  
+  .sectionContainer {
+    padding: 1.25rem;
+  }
+  
+  .chartContainer {
+    min-height: 500px;
+    max-width: 700px;
+  }
+}
+
 @media (max-width: 1024px) {
-  .datatableContainer {
+  .patientDataSection {
     padding: 1.5rem;
   }
   
@@ -182,46 +181,32 @@
     font-size: 1.75rem;
   }
   
-  .content {
+  .dataContent {
     gap: 1.5rem;
-  }
-  
-  .patientInfo {
-    padding: 1.25rem;
   }
   
   .patientTitle {
     font-size: 1.5rem;
   }
   
-  .dataContent {
-    gap: 1.5rem;
-  }
-  
-  .filterSection,
-  .tableSection {
-    padding: 1.25rem;
-  }
-  
-  .chartSection {
+  .sectionContainer {
     padding: 1.25rem;
   }
   
   .chartContainer {
-    min-height: 600px;
-    max-width: 900px;
+    min-height: 500px;
+    max-width: 700px;
   }
   
   .sectionTitle {
     font-size: 1.3rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
   }
 }
 
 @media (max-width: 768px) {
-  .datatableContainer {
+  .patientDataSection {
     padding: 1rem;
-    border-radius: 12px;
   }
   
   .header {
@@ -233,40 +218,27 @@
     font-size: 1.5rem;
   }
   
-  .content {
+  .dataContent {
     gap: 1.25rem;
-  }
-  
-  .patientInfo {
-    padding: 1rem;
   }
   
   .patientTitle {
     font-size: 1.3rem;
   }
   
-  .dataContent {
-    gap: 1.25rem;
-  }
-  
-  .filterSection,
-  .tableSection {
-    padding: 1rem;
-  }
-  
-  .chartSection {
+  .sectionContainer {
     padding: 1rem;
   }
   
   .chartContainer {
-    min-height: 550px;
+    min-height: 450px;
     padding: 1.5rem;
-    max-width: 800px;
+    max-width: 600px;
   }
   
   .sectionTitle {
     font-size: 1.2rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
   }
   
   .loadingMessage,
@@ -284,9 +256,8 @@
 }
 
 @media (max-width: 480px) {
-  .datatableContainer {
+  .patientDataSection {
     padding: 0.75rem;
-    border-radius: 8px;
   }
   
   .header {
@@ -298,40 +269,27 @@
     font-size: 1.3rem;
   }
   
-  .content {
+  .dataContent {
     gap: 1rem;
-  }
-  
-  .patientInfo {
-    padding: 0.75rem;
   }
   
   .patientTitle {
     font-size: 1.2rem;
   }
   
-  .dataContent {
-    gap: 1rem;
-  }
-  
-  .filterSection,
-  .tableSection {
-    padding: 0.75rem;
-  }
-  
-  .chartSection {
+  .sectionContainer {
     padding: 0.75rem;
   }
   
   .chartContainer {
-    min-height: 500px;
+    min-height: 400px;
     padding: 1rem;
-    max-width: 700px;
+    max-width: 500px;
   }
   
   .sectionTitle {
     font-size: 1.1rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
   
   .loadingMessage,
@@ -350,11 +308,9 @@
 
 /* 접근성 개선 */
 @media (prefers-reduced-motion: reduce) {
-  .filterSection,
-  .tableSection,
-  .chartSection,
+  .sectionContainer,
   .chartContainer,
-  .datatableContainer {
+  .patientDataSection {
     transition: none;
   }
 }

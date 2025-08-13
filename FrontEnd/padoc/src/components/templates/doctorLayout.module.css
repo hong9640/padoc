@@ -168,6 +168,8 @@
 /* 양쪽 사이드바가 모두 접혀있을 때 */
 .mainContentExpanded.mainContentRightClosed {
   width: calc(100% - 120px - 4rem); /* 전체 너비에서 양쪽 사이드바(60px * 2)와 마진(2rem * 2) 제외 */
+  margin-left: 2rem;
+  margin-right: 2rem;
 }
 
 /* 환자 선택 섹션 (우측 사이드바) */

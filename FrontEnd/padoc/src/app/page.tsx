@@ -55,11 +55,11 @@ export default function Home() {
         파킨슨병 진단 권유 및 음성 트레이닝 서비스, 파닥입니다.
       </h2>
       
-      <Link href="/test" style={{ textDecoration: 'none' }}>
+      <Link href="/test" style={{ textDecoration: 'none', width: '100%', maxWidth: '35rem' }}>
         <MoveButton
           value="파킨슨 테스트"
-          width="20rem"
-          height="5rem"
+          width="100%"
+          height="7vh"
           fontSize="2rem"
           backgroundColor="var(--primary)"
           color="var(--background)"

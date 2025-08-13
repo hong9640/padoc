@@ -6,7 +6,6 @@ export default function CheckSending({
   sendingStatus
 }:CheckSendingProps) {
   let message:string = "UNKNOWN"
-  let message:string = "UNKNOWN"
   let color:string = "var(--text)"
   if (sendingStatus === "sending") {
     message = "sending something..."

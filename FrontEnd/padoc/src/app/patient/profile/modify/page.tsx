@@ -44,8 +44,6 @@ export default function Page() {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
       
-      console.log('환자 프로필 수정 페이지 로드:', { token: !!token, role });
-      
       setAccessToken(token);
       
       // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션

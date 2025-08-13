@@ -44,6 +44,7 @@ export interface VoiceData {
     };
   } | null;
   created_at: string;
+  rangeST?: number; // rangeST 필드 추가
 }
 
 interface PatientTrainingStore {

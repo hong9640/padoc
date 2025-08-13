@@ -42,8 +42,6 @@ export default function Page() {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
 
-      console.log('의사 프로필 수정 페이지 로드:', { token: !!token, role });
-
       setAccessToken(token);
 
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
@@ -147,17 +145,17 @@ export default function Page() {
             <h3 className={styles.fieldGroupTitle}>필수 정보</h3>
             <div className={styles.fieldContainer}>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">아이디</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">아이디</Label>
                 <input
                   type="text"
                   value={loginId}
                   disabled
                   className={styles.inputField}
-                  style={{ backgroundColor: '#f8f9fa', color: '#6c757d' }}
+                  style={{ backgroundColor: 'var(--card)', color: 'var(--doctor-text)', border: '1px solid var(--border)' }}
                 />
               </div>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">이름</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">이름</Label>
                                  <TextInputForm 
                    value={fullName} 
                    onChange={(e) => setFullName(e.target.value)}
@@ -173,7 +171,7 @@ export default function Page() {
             <h3 className={styles.fieldGroupTitle}>선택 정보</h3>
             <div className={styles.fieldContainer}>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">이메일</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">이메일</Label>
                                  <TextInputForm 
                    value={email || ''} 
                    onChange={(e) => setEmail(e.target.value)}
@@ -182,7 +180,7 @@ export default function Page() {
                  />
               </div>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">전화번호</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">전화번호</Label>
                                  <TextInputForm 
                    value={phone || ''} 
                    onChange={(e) => setPhone(e.target.value)}
@@ -191,7 +189,7 @@ export default function Page() {
                  />
               </div>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">주소</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">주소</Label>
                                  <TextInputForm 
                    value={address || ''} 
                    onChange={(e) => setAddress(e.target.value)}
@@ -200,7 +198,7 @@ export default function Page() {
                  />
               </div>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">성별</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">성별</Label>
                 <select
                   value={gender || ''}
                   onChange={(e) => setGender(e.target.value as 'male' | 'female')}
@@ -212,7 +210,7 @@ export default function Page() {
                 </select>
               </div>
               <div className={styles.field}>
-                <Label color="white" fontSize="1rem">나이</Label>
+                <Label color="var(--doctor-text)" fontSize="1rem">나이</Label>
                 <TextInputForm
                   value={age === null ? '' : String(age)}
                   placeholder="숫자만 입력해주세요"

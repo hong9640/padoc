@@ -42,8 +42,6 @@ export default function ProfilePage() {
     if (!isInitialized) {
       return; // 아직 초기화되지 않았으면 대기
     }
-
-    console.log('환자 프로필 페이지 로드:', { isAuthenticated, role });
     
     // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {

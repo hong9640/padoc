@@ -75,7 +75,7 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
   return (
     <div className="w-full max-w-4xl mx-auto p-4">
       {/* 데이터 선택 컨트롤 */}
-      <div className="mb-6 p-4" style={{ backgroundColor: 'var(--doctor-bg)', borderRadius: '12px', border: '1px solid var(--doctor-border)' }}>
+      <div className="mb-6 p-4" style={{ backgroundColor: 'var(--doctor-card)', borderRadius: '12px', border: '1px solid var(--doctor-border)' }}>
         <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--doctor-primary)' }}>비교 데이터 선택</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -209,7 +209,7 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
       )}
 
       {/* 차트 렌더링 */}
-      <div className="flex justify-center">
+      <div className="flex justify-center mt-6">
         <div className="w-full" style={{ padding: '1rem', backgroundColor: 'var(--doctor-card)', borderRadius: '12px', border: '1px solid var(--doctor-border)' }}>
           <RadarChart 
             data1={selectedData1} 

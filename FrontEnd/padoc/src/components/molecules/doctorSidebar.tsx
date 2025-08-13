@@ -172,6 +172,13 @@ export default function DoctorSidebar({ onSelectPatient, isSidebarOpen = true }:
             marginTop: '1rem',
             borderTop: '1px solid #e9ecef'
           }}>
+            <p style={{
+              color: 'var(--doctor-text)',
+              opacity: 0.5,
+              fontSize: '0.8rem',
+              marginBottom: '0.5rem',
+              textAlign: 'center'
+            }}>드래그 앤 드롭으로 환자 순서를 변경</p>
             <SubmitButton
               value='환자 연결 관리'
               onClick={handleRequestConnection}

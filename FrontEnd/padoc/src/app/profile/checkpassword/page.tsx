@@ -59,7 +59,6 @@ export default function Page() {
       "password": pwd,
     };
     try {
-      console.log(payload)
       const response = await fetch(beApiUrl + '/auth/verify-password', {
         method: 'POST',
         headers: {
@@ -102,12 +101,13 @@ export default function Page() {
         <section className={styles.card}>
           <div className={styles.panel}>
             <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">비밀번호</Label>
+              <Label color="var(--doctor-primary)" fontSize="1.5rem" htmlFor="passwordcheck">비밀번호</Label>
                              <PasswordInputForm
                  placeholder="비밀번호를 입력하세요"
                  onChange={(e) => setPwd(e.target.value)}
                  height="3.25rem"
                  fontSize="1.25rem"
+                 id="passwordcheck"
                />
             </div>
 

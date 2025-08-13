@@ -45,7 +45,6 @@ export default function LoginComponent() {
       const userData = await userRes.json();
       setUser(userData);
       
-      console.log('로그인 성공:', { role, account_id, userData });
       alert('로그인 성공!');
 
       // 잠시 대기 후 리다이렉션 (토큰 저장 완료 보장)

@@ -8,7 +8,11 @@ const themes: { value: Theme; label: string; }[] = [
   { value: 'dark', label: '다크' },
 ];
 
-export default function ThemeSelector() {
+interface ThemeSelectorProps {
+  compact?: boolean;
+}
+
+export default function ThemeSelector({ compact = false }: ThemeSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { theme, setTheme } = useThemeStore();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -38,16 +42,17 @@ export default function ThemeSelector() {
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '8px',
-          padding: '8px 12px',
+          gap: compact ? '4px' : '8px',
+          padding: compact ? '6px 8px' : '8px 12px',
           backgroundColor: 'var(--card)',
           border: '1px solid var(--border)',
           borderRadius: '8px',
           color: 'var(--text)',
           cursor: 'pointer',
-          fontSize: '14px',
+          fontSize: compact ? '12px' : '14px',
           fontWeight: 500,
           transition: 'all 0.2s ease',
+          minWidth: compact ? '80px' : 'auto',
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = 'var(--bg-light)';
@@ -58,7 +63,7 @@ export default function ThemeSelector() {
       >
         <span>{currentTheme.label}</span>
         <span style={{ 
-          fontSize: '12px', 
+          fontSize: compact ? '10px' : '12px', 
           transition: 'transform 0.2s ease',
           transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)'
         }}>
@@ -77,7 +82,7 @@ export default function ThemeSelector() {
           borderRadius: '8px',
           boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
           zIndex: 1000,
-          minWidth: '120px',
+          minWidth: compact ? '100px' : '120px',
         }}>
           {themes.map((themeOption) => (
             <button
@@ -86,14 +91,14 @@ export default function ThemeSelector() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
+                gap: compact ? '4px' : '8px',
                 width: '100%',
-                padding: '10px 12px',
+                padding: compact ? '8px 10px' : '10px 12px',
                 backgroundColor: theme === themeOption.value ? 'var(--accent-weak)' : 'transparent',
                 border: 'none',
                 color: theme === themeOption.value ? 'var(--accent)' : 'var(--text)',
                 cursor: 'pointer',
-                fontSize: '14px',
+                fontSize: compact ? '12px' : '14px',
                 textAlign: 'left',
                 transition: 'all 0.2s ease',
               }}
@@ -110,7 +115,7 @@ export default function ThemeSelector() {
             >
               <span>{themeOption.label}</span>
               {theme === themeOption.value && (
-                <span style={{ marginLeft: 'auto', fontSize: '12px' }}>✓</span>
+                <span style={{ marginLeft: 'auto', fontSize: compact ? '10px' : '12px' }}>✓</span>
               )}
             </button>
           ))}
