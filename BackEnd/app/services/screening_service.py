@@ -64,24 +64,18 @@ async def process_voice_for_screening(
         raise BadRequestError("음성 파일이 비어있습니다.")
 
     if voice_type == RecordingTypeEnum.voice_ah:
-        temp_file_handle, temp_file_path = tempfile.mkstemp(suffix=".wav")
-        try:
-            with os.fdopen(temp_file_handle, 'wb') as temp_file:
-                temp_file.write(voice_data)
+        # 1. Praat 분석을 통해 평평한 딕셔너리를 받습니다.
+        # praat.extract_features는 bytes 타입의 음성 데이터를 직접 처리합니다.
+        flat_analysis_result = await run_in_threadpool(praat.extract_features, voice_data)
+        
+        if flat_analysis_result is None:
+            raise BackEndInternalError("음성 파일 분석에 실패했습니다.")
 
-            # 1. Praat 분석을 통해 평평한 딕셔너리를 받습니다.
-            flat_analysis_result = await run_in_threadpool(praat.extract_features, temp_file_path)
-            
-            if flat_analysis_result is None:
-                raise BackEndInternalError("음성 파일 분석에 실패했습니다.")
+        # 2. 평평한 결과를 스키마에 맞는 계층 구조로 변환합니다.
+        nested_analysis_result = _transform_praat_result(flat_analysis_result)
 
-            # 2. 평평한 결과를 스키마에 맞는 계층 구조로 변환합니다.
-            nested_analysis_result = _transform_praat_result(flat_analysis_result)
-
-            # 3. 변환된 딕셔너리로 Pydantic 모델을 검증합니다.
-            return AhScreeningResult.model_validate(nested_analysis_result)
-        finally:
-            os.remove(temp_file_path)
+        # 3. 변환된 딕셔너리로 Pydantic 모델을 검증합니다.
+        return AhScreeningResult.model_validate(nested_analysis_result)
 
     elif voice_type == RecordingTypeEnum.voice_sentence:
         # 문장 소리는 동기 함수이므로, 임시 파일에 저장하고 스레드 풀에서 실행
