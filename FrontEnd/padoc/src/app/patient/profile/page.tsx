@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+import PatientLayout from '@/components/templates/patientLayout';
+
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
 import { authenticatedGet } from '@/utils/api';
@@ -12,12 +12,6 @@ import Link from 'next/link';
 
 import styles from './patientProfile.module.css';
 import DoctorConnectionManager from '@/components/organisms/connectedDoctorList';
-
-// 네비게이션 탭 목록
-const patientTabs = [
-  { label: '대시보드', path: '/patient/dashboard' },
-  { label: '개인정보', path: '/patient/profile' },
-];
 
 // userData 객체의 타입 정의 (userStore와 일관성 유지)
 interface UserData {
@@ -42,8 +36,6 @@ export default function ProfilePage() {
     if (!isInitialized) {
       return; // 아직 초기화되지 않았으면 대기
     }
-
-    console.log('환자 프로필 페이지 로드:', { isAuthenticated, role });
     
     // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {
@@ -91,11 +83,15 @@ export default function ProfilePage() {
   // 초기화 중이거나 로딩 중이면 로딩 표시
   if (!isInitialized || isLoading) {
     return (
-      <main className={styles.page}>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-          <p>로딩 중...</p>
-        </div>
-      </main>
+      <PatientLayout>
+        <main className={styles.page}>
+          <div className={styles.loadingContainer}>
+            <div className={styles.loadingContent}>
+              <h3 className={styles.loadingText}>로딩 중...</h3>
+            </div>
+          </div>
+        </main>
+      </PatientLayout>
     );
   }
 
@@ -122,76 +118,53 @@ export default function ProfilePage() {
   ];
 
   return (
-    <main className={styles.page}>
-      {/* ✅ surface(흰 프레임) 안 우측 상단 전역 플로팅 */}
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
-
-      {/* 헤더(가운데) */}
-      <header
-        className={styles.headerBar}
-        style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}
-      >
-        <h1 className={styles.title} style={{ margin: 0, textAlign: 'center' }}>
-          {userData ? `${userData.full_name}님` : '사용자'}의 프로필
-        </h1>
-      </header>
-
-      {/* 탭 중앙 (↙︎ 여기서는 로그아웃 제거) */}
-      <div
-        className={styles.navRow}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr auto 1fr',
-          alignItems: 'center',
-          marginBottom: 12,
-          maxWidth: 1200,
-          marginInline: 'auto',
-        }}
-      >
-        <div></div> {/* 왼쪽 여백 */}
-        <nav aria-label="페이지 탭" className={styles.navWrap}>
-          <NavBar tabs={patientTabs} />
-        </nav>
-        <div></div> {/* 오른쪽 여백 */}
-      </div>
-
-      {/* 본문 */}
-      <section className={styles.content}>
-        <div className={styles.profileCard}>
-          <h2 className={styles.sectionTitle}>사용자 정보</h2>
-          {userData ? (
-            <div className={styles.profileInfo}>
-              {fieldOrder.map((field) => {
-                const value = userData[field];
-                const label = labelMap[field] || field;
-                return (
-                  <div key={field} className={styles.infoRow}>
-                    <span className={styles.label}>{label}</span>
-                    <span className={styles.value}>
-                      {value !== null ? String(value) : '입력 정보 없음'}
-                    </span>
+    <PatientLayout>
+      <main className={styles.page}>
+        {/* 환자 데이터 섹션 */}
+        <div className={styles.patientDataSection}>
+          <div className={styles.patientData}>
+            <div className={styles.dataContent}>
+              {/* 사용자 정보 섹션 */}
+              <div className={styles.sectionContainer}>
+                <h2 className={styles.sectionTitle}>사용자 정보</h2>
+                {userData ? (
+                  <div className={styles.profileInfo}>
+                    {fieldOrder.map((field) => {
+                      const value = userData[field];
+                      const label = labelMap[field] || field;
+                      return (
+                        <div key={field} className={styles.infoRow}>
+                          <span className={styles.label}>{label}</span>
+                          <span className={styles.value}>
+                            {value !== null ? String(value) : '입력 정보 없음'}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                ) : (
+                  <div className={styles.errorMessage}>
+                    <p>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
+                  </div>
+                )}
+                
+                {userData && (
+                  <div className={styles.actionButtons}>
+                    <Link href="/profile/checkpassword">
+                      <MoveButton value="회원 정보 수정" width="auto" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* 의사 연결 관리 섹션 */}
+              <div className={styles.sectionContainer}>
+                <DoctorConnectionManager />
+              </div>
             </div>
-          ) : (
-            <p className={styles.errorMessage}>사용자 정보를 불러올 수 없습니다. 다시 로그인해주세요.</p>
-          )}
-          
-          {userData && (
-            <div className={styles.actionButtons}>
-              <Link href="/profile/checkpassword">
-                <MoveButton value="회원 정보 수정" width="auto" />
-              </Link>
-            </div>
-          )}
+          </div>
         </div>
-        <div>
-          <DoctorConnectionManager />
-        </div>
-      </section>
-    </main>
+      </main>
+    </PatientLayout>
   );
 }

@@ -6,7 +6,7 @@ import useUserStore from "@/store/userStore"
 import SubmitButton from "@/components/atoms/submitButton"
 import MoveButton from "@/components/atoms/moveButton"
 import Link from "next/link"
-import LogoutButton from "@/components/atoms/logout"
+
 import Label from '@/components/atoms/label';
 import TextInputForm from '@/components/atoms/textInputForm';
 
@@ -43,8 +43,6 @@ export default function Page() {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
-      
-      console.log('환자 프로필 수정 페이지 로드:', { token: !!token, role });
       
       setAccessToken(token);
       
@@ -137,83 +135,118 @@ export default function Page() {
 
   return (
     <main className={styles.page}>
-      {/* ✅ surface(흰 테두리) 내부 우측 상단 고정 */}
-      <div className={styles.globalLogout}>
-        <LogoutButton />
-      </div>
+      {/* 메인 콘텐츠 */}
+      <div className={styles.contentContainer}>
+        <div className={styles.profileCard}>
+          <h2 className={styles.cardTitle}>프로필 정보 수정</h2>
 
-      {/* 타이틀 */}
-      <header className={styles.headerBar}>
-        <h1 className={styles.title}>환자계정 프로필 수정 페이지</h1>
-      </header>
-
-      {/* 메인 카드 */}
-      <section className={styles.formWrap}>
-        <div className={styles.card}>
-          {/* 기본 정보 */}
-          <h2 className={styles.sectionTitle} >기본 정보</h2>
-          <div className={styles.panel}>
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">ID</Label>
-              <span className={styles.readonly}>{loginId}</span>
-            </div>
-
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">이름</Label>
-              <TextInputForm value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            </div>
-          </div>
-
-          {/* 선택 정보 */}
-          <h2 className={styles.sectionTitle}>선택 정보</h2>
-          <div className={styles.panel}>
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">이메일</Label>
-              <TextInputForm value={email ? email : ''} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">전화번호</Label>
-              <TextInputForm value={phone ? phone : ''} onChange={(e) => setPhone(e.target.value)} />
-            </div>
-
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">주소</Label>
-              <TextInputForm value={address ? address : ''} onChange={(e) => setAddress(e.target.value)} />
-            </div>
-
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">성별</Label>
-              <select
-                value={gender || ''}
-                onChange={(e) => setGender(e.target.value as 'male' | 'female')}
-                className={styles.select}
-              >
-                <option value="male" >남성</option>
-                <option value="female">여성</option>
-              </select>
-            </div>
-
-            <div className={styles.field}>
-              <Label color="white" fontSize="1.5rem">나이</Label>
-              <TextInputForm
-                value={age === null ? '' : String(age)}
-                placeholder="숫자만 입력해주세요"
-                onChange={handleAgeChange}
-              />
-              {ageError && <p className={styles.errorMsg}>{ageError}</p>}
+          {/* 필수 정보 섹션 */}
+          <div className={styles.fieldGroup}>
+            <h3 className={styles.fieldGroupTitle}>필수 정보</h3>
+            <div className={styles.fieldContainer}>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">아이디</Label>
+                <input
+                  type="text"
+                  value={loginId}
+                  disabled
+                  className={styles.inputField}
+                  style={{ backgroundColor: 'var(--card)', color: 'var(--doctor-text)', border: '1px solid var(--border)' }}
+                />
+              </div>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">이름</Label>
+                <TextInputForm 
+                  value={fullName} 
+                  onChange={(e) => setFullName(e.target.value)}
+                  height="3.25rem"
+                  fontSize="1rem"
+                />
+              </div>
             </div>
           </div>
 
-          {/* 액션 */}
-          <div className={styles.actions}>
-            <SubmitButton value="프로필 수정" width="140px" height="48px" onClick={handleSubmit} fontSize="1.5rem" />
+          {/* 선택 정보 섹션 */}
+          <div className={styles.fieldGroup}>
+            <h3 className={styles.fieldGroupTitle}>선택 정보</h3>
+            <div className={styles.fieldContainer}>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">이메일</Label>
+                <TextInputForm 
+                  value={email || ''} 
+                  onChange={(e) => setEmail(e.target.value)}
+                  height="3.25rem"
+                  fontSize="1rem"
+                />
+              </div>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">전화번호</Label>
+                <TextInputForm 
+                  value={phone || ''} 
+                  onChange={(e) => setPhone(e.target.value)}
+                  height="3.25rem"
+                  fontSize="1rem"
+                />
+              </div>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">주소</Label>
+                <TextInputForm 
+                  value={address || ''} 
+                  onChange={(e) => setAddress(e.target.value)}
+                  height="3.25rem"
+                  fontSize="1rem"
+                />
+              </div>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">성별</Label>
+                <select
+                  value={gender || ''}
+                  onChange={(e) => setGender(e.target.value as 'male' | 'female')}
+                  className={styles.selectField}
+                >
+                  <option value="">선택해주세요</option>
+                  <option value="male">남성</option>
+                  <option value="female">여성</option>
+                </select>
+              </div>
+              <div className={styles.field}>
+                <Label color="var(--doctor-text)" fontSize="1rem">나이</Label>
+                <TextInputForm
+                  value={age === null ? '' : String(age)}
+                  placeholder="숫자만 입력해주세요"
+                  onChange={handleAgeChange}
+                  height="3.25rem"
+                  fontSize="1rem"
+                />
+                {ageError && (
+                  <p className={styles.errorMessage}>
+                    {ageError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 버튼 섹션 */}
+          <div className={styles.buttonContainer}>
+            <SubmitButton
+              value="프로필 수정"
+              width="180px"
+              height="48px"
+              fontSize="1.25rem"
+              onClick={handleSubmit}
+            />
             <Link href="/patient/profile" style={{ textDecoration: 'none' }}>
-              <MoveButton value="이전 페이지로 이동" width="auto" height="48px" fontSize="1.5rem" />
+              <MoveButton
+                value="이전 페이지로 이동"
+                width="auto"
+                height="48px"
+                fontSize="1.1rem"
+              />
             </Link>
           </div>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

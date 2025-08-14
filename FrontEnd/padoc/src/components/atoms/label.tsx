@@ -17,7 +17,7 @@ export default function Label({
   htmlFor,
   height = 'auto',
   width = '100%',
-  color = 'black',
+  color = 'var(--text)',
   textAlign = 'start',
   fontSize = '1rem',
   fontFamily = 'Arial',

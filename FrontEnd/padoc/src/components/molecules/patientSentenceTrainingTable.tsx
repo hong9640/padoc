@@ -4,19 +4,29 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { VoiceData } from "@/store/patientTrainingInformationStore";
+import usePatientTrainingStore from "@/store/patientTrainingInformationStore";
 import MetricTrendChart from "./MetricTrendChart";
 
 interface PatientSentenceTrainingTableProps {
   data: VoiceData[];
   onSelectRow: (rowData: VoiceData) => void;
+  resetExpandedMetric?: boolean;
 }
 
-const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ data, onSelectRow }) => {
+const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ 
+  data, 
+  onSelectRow, 
+  resetExpandedMetric
+}) => {
   const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const router = useRouter();
   const pageSize = 7;
+  
+  // store에서 선택된 날짜 가져오기
+  const selectedDates = usePatientTrainingStore(state => state.selectedDates);
+
 
   // localStorage에서 토큰 가져오기
   useEffect(() => {
@@ -26,8 +36,15 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
     }
   }, []);
 
+  // resetExpandedMetric이 true일 때 expandedMetric 상태 초기화
+  useEffect(() => {
+    if (resetExpandedMetric) {
+      setExpandedMetric(null);
+    }
+  }, [resetExpandedMetric]);
+
   const allSentenceData = useMemo(() => data
-    .filter(d => d.recording_type === 'voice_sentence')
+    .filter(d => d.sentence_features !== null)
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()), [data]);
 
   const totalItems = allSentenceData.length;
@@ -81,6 +98,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
         alert('로그인이 필요합니다.');
         return;
       }
+      
       try {
         const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL;
         const response = await fetch(`${beApiUrl}/training/basic/download/${recordId}`, {
@@ -108,14 +126,20 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
   const metrics = useMemo(() => [
     {
       label: "그래프",
-      getValue: (v: VoiceData | null) => v ? <button onClick={() => onSelectRow(v)} style={{ cursor: 'pointer' }}>📈</button> : "-",
+      getValue: (v: VoiceData | null) => {
+        if (!v) return "-";
+        return <button onClick={() => onSelectRow(v)} style={{ cursor: 'pointer' }}>📈</button>;
+      },
       getRawValue: null,
     },
     {
-          label: "음성파일 다운로드",
-          getValue: (v: VoiceData | null) => v ? <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button> : "-",
-          getRawValue: null,
-        },
+      label: "음성파일 다운로드",
+      getValue: (v: VoiceData | null) => {
+        if (!v) return "-";
+        return <button onClick={() => handlePlay(v.voice_id)} style={{ cursor: 'pointer' }}>▶️</button>;
+      },
+      getRawValue: null,
+    },
     { label: "CPP", getValue: (v: VoiceData | null) => v?.sentence_features?.cpp?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.cpp },
     { label: "CSID", getValue: (v: VoiceData | null) => v?.sentence_features?.csid?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.sentence_features?.csid },
   ], [router, onSelectRow, handlePlay]);
@@ -156,11 +180,11 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
               다음 →
             </button>
           </div>
-          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "4px", marginBottom: "2rem" }}>
+          <div className="table-container" style={{ overflowX: "auto", border: "1px solid var(--doctor-border)", borderRadius: "8px", marginBottom: "2rem", boxShadow: "0 4px 12px rgba(30, 58, 138, 0.08)" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th style={thStyle}>지표 / 날짜</th>
+                  <th style={thStyle}>날짜</th>
                   {uniqueDates.map((date) => (
                     <th key={date} style={thStyle} colSpan={voiceMap[date]?.length || 1}>
                       {format(parseISO(date), 'MM/dd')}
@@ -171,10 +195,10 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
                   <th style={thStyle}>시간</th>
                   {uniqueDates.map((date) => 
                     voiceMap[date]?.map((voice, index) => (
-                      <th key={`${date}-${index}`} style={thStyle}>
+                      <th key={`${date}-${voice.voice_id}-${index}`} style={thStyle}>
                         {format(parseISO(voice.created_at), 'HH:mm')}
                       </th>
-                    )) || <th style={thStyle}>-</th>
+                    )) || <th key={`${date}-no-data`} style={thStyle}>-</th>
                   )}
                 </tr>
               </thead>
@@ -183,22 +207,22 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
                   <React.Fragment key={metric.label}>
                     <tr>
                       <td 
-                        style={{...tdStyle, ...(metric.getRawValue && {cursor: 'pointer', fontWeight: 'bold'})}}
+                        style={{...tdStyle, ...(metric.getRawValue && {cursor: 'pointer', fontWeight: 'bold', color: 'var(--doctor-primary)'})}}
                         onClick={() => handleMetricClick(metric.label)}
                       >
                         {metric.label} {metric.getRawValue && (expandedMetric === metric.label ? '▲' : '▼')}
                       </td>
                       {uniqueDates.map((date) => 
                         voiceMap[date]?.map((voice, index) => (
-                          <td key={`${date}-${index}`} style={tdStyle}>
+                          <td key={`${date}-${voice.voice_id}-${index}-${metric.label}`} style={tdStyle}>
                             {metric.getValue(voice)}
                           </td>
-                        )) || <td style={tdStyle}>-</td>
+                        )) || <td key={`${date}-no-data-${metric.label}`} style={tdStyle}>-</td>
                       )}
                     </tr>
                     {expandedMetric === metric.label && chartData && (
                       <tr>
-                        <td colSpan={sentenceData.length + 1} style={{ padding: '16px' }}>
+                        <td colSpan={sentenceData.length + 1} style={{ padding: '20px', backgroundColor: 'var(--doctor-bg)' }}>
                           <MetricTrendChart 
                             metricLabel={expandedMetric}
                             chartLabels={chartData.chartLabels}
@@ -214,7 +238,7 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
           </div>
         </>
       ) : (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8" style={{ color: 'var(--doctor-text-light)', fontSize: '1.1rem', fontStyle: 'italic' }}>
           문장 훈련 데이터가 없습니다.
         </div>
       )}
@@ -223,34 +247,41 @@ const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> 
 };
 
 const thStyle: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  padding: "8px",
-  backgroundColor: "var(--primary)",
+  border: "1px solid var(--doctor-border)",
+  padding: "12px",
+  backgroundColor: "var(--doctor-primary)",
   textAlign: "center",
-  color: "var(--white)",
+  color: "white",
   whiteSpace: "nowrap",
+  fontWeight: "600",
+  fontSize: "0.9rem",
 };
 
 const tdStyle: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  padding: "8px",
+  border: "1px solid var(--doctor-border)",
+  padding: "10px",
   textAlign: "center",
+  backgroundColor: "var(--doctor-card)",
+  color: "var(--doctor-text)",
+  fontSize: "0.9rem",
 };
 
 const buttonStyle: React.CSSProperties = {
   padding: "8px 16px",
-  backgroundColor: "var(--primary)",
-  color: "var(--white)",
+  backgroundColor: "var(--doctor-accent)",
+  color: "white",
   border: "none",
-  borderRadius: "4px",
+  borderRadius: "8px",
   cursor: "pointer",
   fontSize: "14px",
-  fontWeight: "bold",
+  fontWeight: "600",
+  transition: "all 0.3s ease",
 };
 
 const disabledButtonStyle: React.CSSProperties = {
-  backgroundColor: "var(--gray-medium)",
+  backgroundColor: "var(--doctor-secondary)",
   cursor: "not-allowed",
+  opacity: 0.6,
 };
 
 export default PatientSentenceTrainingTable;

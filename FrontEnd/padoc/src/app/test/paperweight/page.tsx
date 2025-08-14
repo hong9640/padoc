@@ -6,6 +6,7 @@ import TestPaperweight from "@/components/organisms/testPaperweight";
 import MoveButton from "@/components/atoms/moveButton";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
+import Text from "@/components/atoms/text";
 
 import styles from './paperweight.module.css';
 
@@ -46,33 +47,35 @@ export default function PaperweightPage() {
 
       {/* 문진 카드 */}
       <section className={styles.contentCard} aria-labelledby="paperweight-title">
-        <h2 id="paperweight-title" className={styles.sectionTitle}>문진 항목</h2>
+        <div className={styles.title}>
+          <Text textAlign="center" fontSize='1.7rem'>
+            자가 문진
+          </Text>
+        </div>
         <TestPaperweight />
+        {/* 하단 액션 */}
+        <div className={styles.countPill}>
+          "예" 응답: <strong>{yesCount}</strong>문항
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <button type="button" onClick={handleSubmit} className={styles.submitBtn}>
+            제출하기
+          </button>
+        </div>
       </section>
 
-      {/* 하단 액션 */}
-      <div className={styles.actions}>
-        <span className={styles.countPill}>
-          "예" 응답: <strong>{yesCount}</strong>문항
-        </span>
-
-        <button type="button" onClick={handleSubmit} className={styles.submitBtn}>
-          제출하기
-        </button>
-
-        <Link href="/">
-          <MoveButton
-            value="홈으로 돌아가기"
-            width="15rem"
-            height="4rem"
-            fontSize="1.5rem"
-            backgroundColor="var(--accent)"
-            color="var(--white)"
-            borderRadius="0.75rem"
-            margin="0"
-          />
-        </Link>
-      </div>
+      <Link href="/">
+        <MoveButton
+          value="홈으로 돌아가기"
+          width="15rem"
+          height="4rem"
+          fontSize="1.5rem"
+          backgroundColor="var(--ink-strong)"
+                      color="var(--text-on-primary)"
+          borderRadius="0.75rem"
+          margin="0"
+        />
+      </Link>
     </main>
   );
 }

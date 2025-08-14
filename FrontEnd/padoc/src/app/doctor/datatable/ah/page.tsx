@@ -1,20 +1,20 @@
 // app/doctor/datatable/ah/page.tsx
 'use client';
 
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import useUserStore from '@/store/userStore';
-import NavBar from '@/components/molecules/navBar';
-import LogoutButton from '@/components/atoms/logout';
+
 import SubmitButton from '@/components/atoms/submitButton';
 import PatientVoiceTrainingTable from '@/components/molecules/patientVoiceTrainingTable';
-import DoctorSidebar from '@/components/molecules/doctorSidebar';
 import PatientVoiceComparisonChart from '@/components/molecules/patientVoiceComparisonChart';
 import PatientDataFilter from '@/components/molecules/patientDataFilter';
+import DoctorLayout from '@/components/templates/doctorLayout';
 
 import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
 import useSelectedPatientStore from '@/store/selectedPatientStore';
+import styles from './doctorAhDatatable.module.css';
 
 const doctorTabs = [
   { label: '대시보드', path: '/doctor/dashboard' },
@@ -24,20 +24,42 @@ const doctorTabs = [
 ];
 
 export default function DoctorAhDatatablePage() {
-  console.log('=== DoctorAhDatatablePage 컴포넌트 렌더링 시작 ===');
   const router = useRouter();
   const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL!;
   const { userData, setUser } = useUserStore();
-  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData } = usePatientTrainingStore();
+  const { voiceData, loading, error, reset, fetchedNoDataForPatient, fetchVoiceData, getAvailableDates, originalVoiceData } = usePatientTrainingStore();
   const { selectedPatient, setSelectedPatient, clearSelectedPatient } = useSelectedPatientStore();
   const [accessToken, setAccessToken] = useState<string | null>(null);
+
+  // 사이드바 상태 추적을 위한 ref
+  const prevSidebarStates = useRef<{ isLeftSidebarOpen: boolean; isRightSidebarOpen: boolean } | null>(null);
   
-  console.log('컴포넌트 상태:', {
-    userData,
-    accessToken,
-    selectedPatient,
-    loading,
-    error
+  // 테이블 토글 상태 초기화를 위한 상태
+  const [resetTableToggles, setResetTableToggles] = useState(false);
+  const currentSidebarStatesRef = useRef<{ isLeftSidebarOpen: boolean; isRightSidebarOpen: boolean } | null>(null);
+
+  // 사이드바 토글 시 테이블 토글 상태 초기화
+  const handleSidebarToggle = useCallback(() => {
+    setResetTableToggles(true);
+    // 다음 렌더링에서 resetTableToggles를 false로 되돌림
+    setTimeout(() => setResetTableToggles(false), 0);
+  }, []);
+
+  // 사이드바 상태 변경 감지 및 토글 초기화
+  useEffect(() => {
+    if (currentSidebarStatesRef.current && prevSidebarStates.current) {
+      const { isLeftSidebarOpen: prevLeft, isRightSidebarOpen: prevRight } = prevSidebarStates.current;
+      const { isLeftSidebarOpen: currentLeft, isRightSidebarOpen: currentRight } = currentSidebarStatesRef.current;
+      
+      // 사이드바 상태가 변경되었으면 토글 상태 초기화
+      if (prevLeft !== currentLeft || prevRight !== currentRight) {
+        setResetTableToggles(true);
+        setTimeout(() => setResetTableToggles(false), 0);
+      }
+    }
+    if (currentSidebarStatesRef.current) {
+      prevSidebarStates.current = currentSidebarStatesRef.current;
+    }
   });
 
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
@@ -45,34 +67,25 @@ export default function DoctorAhDatatablePage() {
 
   // localStorage에서 토큰 가져오기
   useEffect(() => {
-    console.log('=== 의사 아 발성 페이지 useEffect 시작 ===');
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('access_token');
       const role = localStorage.getItem('role');
-      
-      console.log('의사 아 발성 페이지 로드:', { token: !!token, role });
-      console.log('토큰 값:', token);
-      console.log('역할 값:', role);
-      
+
       setAccessToken(token);
-      
+
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('❌ 토큰이 없음 - 홈으로 리다이렉션');
         router.push('/');
         return;
       }
-      
+
       if (role !== 'doctor') {
         console.log('❌ 의사가 아님 - 홈으로 리다이렉션');
-        console.log('role !== doctor:', role !== 'doctor');
         router.push('/');
         return;
       }
-      
-      console.log('✅ 인증 통과 - 페이지 렌더링 계속');
     }
-    console.log('=== 의사 아 발성 페이지 useEffect 종료 ===');
   }, []); // router 의존성 제거
 
   useEffect(() => {
@@ -82,6 +95,11 @@ export default function DoctorAhDatatablePage() {
   }, [selectedPatient, selectedDateRange, accessToken]); // fetchVoiceData 의존성 제거
 
   const ahData = useMemo(() => voiceData.filter(d => d.recording_type === 'voice_ah'), [voiceData]);
+  
+  // 모든 voice_ah 데이터 (필터링되지 않은 원본 데이터)
+  const allAhData = useMemo(() => {
+    return originalVoiceData.filter(d => d.recording_type === 'voice_ah');
+  }, [originalVoiceData]);
 
   const sortedData = useMemo(() => {
     return ahData
@@ -89,16 +107,20 @@ export default function DoctorAhDatatablePage() {
   }, [ahData]);
 
   const availableDates = useMemo(() => {
-    const dates = sortedData.map(item => {
+    // ahData에서만 날짜를 추출
+    console.log('ahData:', ahData); // 디버깅용 로그
+    const dates = ahData.map(item => {
       try {
-        return format(parseISO(item.created_at), 'yyyy-MM-dd');
+        return item.created_at.split('T')[0]; // YYYY-MM-DD 형식으로 날짜 추출
       } catch (error) {
         console.error('날짜 파싱 오류:', item.created_at, error);
         return null;
       }
     }).filter(Boolean) as string[];
-    return [...new Set(dates)];
-  }, [sortedData]);
+    const result = [...new Set(dates)].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+    console.log('availableDates for ah:', result); // 디버깅용 로그
+    return result;
+  }, [ahData]);
 
   const filteredDataByDates = useMemo(() => {
     if (selectedDates.length === 0) return sortedData;
@@ -139,83 +161,111 @@ export default function DoctorAhDatatablePage() {
   }, [clearSelectedPatient, reset, setSelectedPatient]);
 
   useEffect(() => {
-    console.log('=== 프로필 fetch useEffect 시작 ===');
-    console.log('accessToken:', accessToken);
-    console.log('userData:', userData);
-    
+
     const fetchProfile = async () => {
       if (!accessToken) {
-        console.log('❌ accessToken이 없음 - 프로필 fetch 건너뜀');
         return; // accessToken이 없으면 프로필 fetch를 건너뛰고 리다이렉션하지 않음
       }
       if (!userData) {
-        console.log('🔄 프로필 fetch 시작');
         const res = await fetch(`${beApiUrl}/users/profile`, {
           headers: { Authorization: `Bearer ${accessToken}` }
         });
         if (res.ok) {
           const profileData = await res.json();
-          console.log('✅ 프로필 fetch 성공:', profileData);
           setUser(profileData);
         } else {
-          console.log('❌ 프로필 fetch 실패:', res.status);
         }
       } else {
-        console.log('✅ userData가 이미 있음 - 프로필 fetch 건너뜀');
       }
     };
     fetchProfile();
-    console.log('=== 프로필 fetch useEffect 종료 ===');
   }, [beApiUrl, setUser, userData, accessToken]); // router 의존성 제거
-  
+
   const handleRequestConnection = async () => {
     await router.push('/doctor/connection');
   };
 
+
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1rem' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>{userData?.full_name ?? '의사'}님, 안녕하세요!</h1>
-        <LogoutButton />
-      </header>
+    <DoctorLayout onSelectPatient={handleSelectPatient} onSidebarToggle={handleSidebarToggle}>
+      {({ isLeftSidebarOpen, isRightSidebarOpen }) => {
+        // 사이드바 상태를 ref로 설정 (useEffect에서 처리)
+        currentSidebarStatesRef.current = { isLeftSidebarOpen, isRightSidebarOpen };
+        
+        return (
+          <>
+            <header className={styles.header}>
+              <h1 className={styles.title}>
+                {userData?.full_name ?? '의사'}님, 안녕하세요!
+              </h1>
+            </header>
+            <div className={styles.patientDataSection}>
+              {selectedPatient ? (
+                <div className={styles.patientData}>
+                  <h2 className={styles.patientTitle}>
+                    {selectedPatient.full_name}님의 MPT 훈련 데이터
+                  </h2>
 
-      <NavBar tabs={doctorTabs} />
+                  {loading && (
+                    <div className={styles.loadingMessage}>
+                      <p>로딩 중…</p>
+                    </div>
+                  )}
 
-      <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
-        <DoctorSidebar onSelectPatient={handleSelectPatient} />
+                  {error && (
+                    <div className={styles.errorMessage}>
+                      <p>{error}</p>
+                    </div>
+                  )}
 
-        <section style={{ flex: 1 }}>
-          {selectedPatient ? (
-            <>
-              <h2 style={{ color: 'var(--brand-blue)' }}>{selectedPatient.full_name}님의 /아/ 발성 훈련 데이터</h2>
-              {loading && <p>로딩 중…</p>}
-              {error && <p style={{ color: 'red' }}>{error}</p>}
-              {!loading && !error && (
-                 fetchedNoDataForPatient[selectedPatient.account_id] || ahData.length === 0 ? (
-                   <p>훈련 정보가 없습니다.</p>
-                 ) : (
-                   <div>
-                     <PatientDataFilter
-                       availableDates={availableDates}
-                       selectedDateRange={selectedDateRange}
-                       selectedDates={selectedDates}
-                       onDateRangeChange={handleDateRangeChange}
-                       onDateSelection={handleDateSelection}
-                       onResetFilters={resetFilters}
-                       title="/아/ 발성 데이터 필터"
-                     />
-                     
-                      <PatientVoiceTrainingTable data={displayData} />
-                      <PatientVoiceComparisonChart data={displayData} />
-                   </div>
-                 )
-               )}
-            </>
-          ) : (
-            <p>환자를 선택해주세요.</p>
-          )}
-        </section>
-      </div>
-    </div>
+                  {!loading && !error && (
+                    fetchedNoDataForPatient[selectedPatient.account_id] || ahData.length === 0 ? (
+                      <div className={styles.noDataMessage}>
+                        <p>훈련 정보가 없습니다.</p>
+                      </div>
+                    ) : (
+                      <div className={styles.dataContent}>
+                        <div className={styles.sectionContainer}>
+                          <PatientDataFilter
+                            availableDates={availableDates}
+                            selectedDateRange={selectedDateRange}
+                            selectedDates={selectedDates}
+                            onDateRangeChange={handleDateRangeChange}
+                            onDateSelection={handleDateSelection}
+                            onResetFilters={resetFilters}
+                            title="데이터 필터"
+                          />
+                        </div>
+
+                        <div className={styles.sectionContainer}>
+                          <h3 className={styles.sectionTitle}>훈련 데이터 테이블</h3>
+                          <div className={styles.tableContainer}>
+                            <PatientVoiceTrainingTable data={displayData} resetExpandedMetric={resetTableToggles} />
+                          </div>
+                        </div>
+
+                        <div className={styles.sectionContainer}>
+                          <h3 className={styles.sectionTitle}>비교 분석 차트</h3>
+                          <div className={styles.chartSection}>
+                            <div className={styles.chartContainer}>
+                              <PatientVoiceComparisonChart data={allAhData} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <div className={styles.selectPatientMessage}>
+                  <p>환자를 선택해주세요.</p>
+                </div>
+              )}
+            </div>
+          </>
+        );
+      }}
+    </DoctorLayout>
   );
 }

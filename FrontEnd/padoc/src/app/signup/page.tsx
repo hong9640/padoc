@@ -246,7 +246,7 @@ export default function SignupPage() {
 
         {/* 필수 정보 섹션 */}
         <div style={{
-          backgroundColor: 'var(--bg-light)',
+          backgroundColor: 'var(--gray-light)',
           padding: '2rem',
           borderRadius: '0.75rem',
           marginBottom: '2rem',
@@ -384,7 +384,7 @@ export default function SignupPage() {
 
         {/* 선택사항 섹션 */}
         <div style={{
-          backgroundColor: 'var(--bg-light)',
+          backgroundColor: 'var(--gray-light)',
           padding: '2rem',
           borderRadius: '0.75rem',
           marginBottom: '2rem',

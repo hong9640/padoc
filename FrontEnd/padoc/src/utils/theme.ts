@@ -28,7 +28,7 @@ const getDefaultColor = (variableName: string): string => {
     '--gray-light': '#E5E7EB',
   };
   
-  return defaultColors[variableName] || '#000000';
+  return defaultColors[variableName] || 'var(--text)';
 };
 
 // 테마 색상들을 객체로 반환하는 함수
@@ -40,4 +40,38 @@ export const getThemeColors = () => ({
   grayBg: getCSSVariable('--gray-bg'),
   border: getCSSVariable('--border'),
   grayLight: getCSSVariable('--gray-light'),
+});
+
+// 차트 색상들을 객체로 반환하는 함수
+export const getChartColors = () => ({
+  primary: getCSSVariable('--chart-primary'),
+  secondary: getCSSVariable('--chart-secondary'),
+  accent: getCSSVariable('--chart-accent'),
+  danger: getCSSVariable('--chart-danger'),
+  success: getCSSVariable('--chart-success'),
+  warning: getCSSVariable('--chart-warning'),
+  info: getCSSVariable('--chart-info'),
+  purple: getCSSVariable('--chart-purple'),
+  pink: getCSSVariable('--chart-pink'),
+  gray: getCSSVariable('--chart-gray'),
+  bg: getCSSVariable('--chart-bg'),
+  grid: getCSSVariable('--chart-grid'),
+  text: getCSSVariable('--chart-text'),
+  border: getCSSVariable('--chart-border'),
+});
+
+// Doctor 페이지 색상들을 객체로 반환하는 함수
+export const getDoctorColors = () => ({
+  primary: getCSSVariable('--doctor-primary'),
+  secondary: getCSSVariable('--doctor-secondary'),
+  accent: getCSSVariable('--doctor-accent'),
+  bg: getCSSVariable('--doctor-bg'),
+  card: getCSSVariable('--doctor-card'),
+  border: getCSSVariable('--doctor-border'),
+  text: getCSSVariable('--doctor-text'),
+  textLight: getCSSVariable('--doctor-text-light'),
+  success: getCSSVariable('--doctor-success'),
+  warning: getCSSVariable('--doctor-warning'),
+  danger: getCSSVariable('--doctor-danger'),
+  info: getCSSVariable('--doctor-info'),
 });

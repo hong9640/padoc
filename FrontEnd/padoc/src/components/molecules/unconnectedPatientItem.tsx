@@ -27,7 +27,10 @@ const UnconnectedPatientItem: React.FC<Props> = ({ id, patientName, onConnect })
       }}
     >
       <span>{patientName}</span>
-      <AcceptButton onClick={onConnect} />
+      <AcceptButton 
+        onClick={onConnect} 
+        confirmMessage={`${patientName}님에게 연결 요청을 보내시겠습니까?`}
+      />
     </div>
   );
 };

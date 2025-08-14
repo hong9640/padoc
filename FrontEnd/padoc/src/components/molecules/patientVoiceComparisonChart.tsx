@@ -11,6 +11,10 @@ interface PatientVoiceComparisonChartProps {
 
 export default function PatientVoiceComparisonChart({ data }: PatientVoiceComparisonChartProps) {
   const voiceAhData = useMemo(() => data.filter(d => d.recording_type === 'voice_ah'), [data]);
+  
+  // 디버깅용 로그
+  console.log('PatientVoiceComparisonChart - total data length:', data.length);
+  console.log('PatientVoiceComparisonChart - voice_ah data length:', voiceAhData.length);
 
   const [selectedData1Index, setSelectedData1Index] = useState<number>(0);
   const [selectedData2Index, setSelectedData2Index] = useState<number>(-1);
@@ -63,7 +67,7 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
 
   if (voiceAhData.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8" style={{ color: 'var(--doctor-text-light)', fontSize: '1.1rem', fontStyle: 'italic' }}>
         비교할 'voice_ah' 녹음 데이터가 없습니다.
       </div>
     );
@@ -75,19 +79,27 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
   return (
     <div className="w-full max-w-4xl mx-auto p-4">
       {/* 데이터 선택 컨트롤 */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">비교 데이터 선택</h3>
+      <div className="mb-6 p-4" style={{ backgroundColor: 'var(--doctor-card)', borderRadius: '12px', border: '1px solid var(--doctor-border)' }}>
+        <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--doctor-primary)' }}>비교 데이터 선택</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* 첫 번째 데이터 선택 */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--doctor-text)' }}>
               첫 번째 데이터 (파란색)
             </label>
             <select
               value={selectedData1Index}
               onChange={(e) => handleData1Change(Number(e.target.value))}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                border: '1px solid var(--doctor-border)',
+                borderRadius: '8px',
+                backgroundColor: 'var(--doctor-card)',
+                color: 'var(--doctor-text)',
+                fontSize: '14px'
+              }}
             >
               {data1Options.map((option) => (
                 <option key={option.index} value={option.index}>
@@ -99,16 +111,24 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
 
           {/* 두 번째 데이터 선택 */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--doctor-text)' }}>
               두 번째 데이터 (빨간색) {!canCompare && '(비교 불가)'}
             </label>
             <select
               value={selectedData2Index}
               onChange={(e) => handleData2Change(Number(e.target.value))}
               disabled={!canCompare}
-              className={`w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                !canCompare ? 'bg-gray-100 cursor-not-allowed' : ''
-              }`}
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                border: '1px solid var(--doctor-border)',
+                borderRadius: '8px',
+                backgroundColor: !canCompare ? 'var(--doctor-bg)' : 'var(--doctor-card)',
+                color: 'var(--doctor-text)',
+                fontSize: '14px',
+                opacity: !canCompare ? 0.6 : 1,
+                cursor: !canCompare ? 'not-allowed' : 'pointer'
+              }}
             >
               {data2Options.map((option) => (
                 <option key={option.index} value={option.index}>
@@ -121,8 +141,8 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
 
         {/* 선택된 데이터 정보 */}
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div className="p-3 bg-blue-50 rounded-lg">
-            <span className="font-medium text-blue-800">첫 번째 데이터:</span>
+          <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--accent-weak)', border: '1px solid var(--doctor-accent)' }}>
+            <span className="font-medium" style={{ color: 'var(--doctor-primary)' }}>첫 번째 데이터:</span>
             <br />
             {(() => {
               try {
@@ -132,14 +152,11 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
               }
             })()}
             <br />
-            <span className="text-xs text-gray-600">
-              Type: {selectedData1.recording_type}
-            </span>
           </div>
           
           {canCompare && selectedData2Index >= 0 && selectedData2 && (
-            <div className="p-3 bg-red-50 rounded-lg">
-              <span className="font-medium text-red-800">두 번째 데이터:</span>
+            <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--danger-light)', border: '1px solid var(--doctor-danger)' }}>
+              <span className="font-medium" style={{ color: 'var(--doctor-danger)' }}>두 번째 데이터:</span>
               <br />
               {(() => {
                 try {
@@ -149,15 +166,12 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
                 }
               })()}
               <br />
-              <span className="text-xs text-gray-600">
-                Type: {selectedData2.recording_type}
-              </span>
             </div>
           )}
 
           {canCompare && selectedData2Index === -1 && (
-            <div className="p-3 bg-gray-50 rounded-lg">
-              <span className="font-medium text-gray-800">두 번째 데이터:</span>
+            <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--doctor-bg)', border: '1px solid var(--doctor-border)' }}>
+              <span className="font-medium" style={{ color: 'var(--doctor-text)' }}>두 번째 데이터:</span>
               <br />
               비교하지 않음
             </div>
@@ -167,9 +181,9 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
 
       {/* 비교 설명 */}
       {canCompare && selectedData2Index >= 0 && selectedData2 && (
-        <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <h4 className="text-lg font-semibold mb-2 text-blue-800">비교 설명</h4>
-          <div className="text-sm text-blue-700">
+        <div className="mt-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--accent-weak)', border: '1px solid var(--doctor-accent)' }}>
+          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--doctor-primary)' }}>비교 설명</h4>
+          <div className="text-sm" style={{ color: 'var(--doctor-text)' }}>
             <p>• <strong>파란색</strong>: 첫 번째 선택된 데이터</p>
             <p>• <strong>빨간색</strong>: 두 번째 선택된 데이터</p>
             <p>• 차트에서 두 데이터의 차이점을 시각적으로 비교할 수 있습니다.</p>
@@ -178,9 +192,9 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
       )}
 
       {canCompare && selectedData2Index === -1 && (
-        <div className="mt-6 p-4 bg-green-50 rounded-lg">
-          <h4 className="text-lg font-semibold mb-2 text-green-800">단일 데이터 표시</h4>
-          <div className="text-sm text-green-700">
+        <div className="mt-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--green-light)', border: '1px solid var(--doctor-success)' }}>
+          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--doctor-success)' }}>단일 데이터 표시</h4>
+          <div className="text-sm" style={{ color: 'var(--doctor-text)' }}>
             <p>• <strong>파란색</strong>: 선택된 데이터</p>
             <p>• <strong>연두색 영역</strong>: 정상 범위</p>
             <p>• 정상 범위와 비교하여 현재 상태를 확인할 수 있습니다.</p>
@@ -189,9 +203,9 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
       )}
 
       {!canCompare && (
-        <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
-          <h4 className="text-lg font-semibold mb-2 text-yellow-800">참고</h4>
-          <div className="text-sm text-yellow-700">
+        <div className="mt-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--orange-light)', border: '1px solid var(--doctor-warning)' }}>
+          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--doctor-warning)' }}>참고</h4>
+          <div className="text-sm" style={{ color: 'var(--doctor-text)' }}>
             <p>• 데이터가 2개 이상일 때 비교 기능을 사용할 수 있습니다.</p>
             <p>• 현재는 첫 번째 데이터만 표시됩니다.</p>
           </div>
@@ -199,11 +213,13 @@ export default function PatientVoiceComparisonChart({ data }: PatientVoiceCompar
       )}
 
       {/* 차트 렌더링 */}
-      <div className="flex justify-center">
-        <div className="w-full max-w-md">
+      <div className="flex justify-center mt-6">
+        <div className="w-full" style={{ padding: '1rem', backgroundColor: 'var(--doctor-card)', borderRadius: '12px', border: '1px solid var(--doctor-border)' }}>
           <RadarChart 
             data1={selectedData1} 
-            data2={canCompare ? selectedData2 : undefined} 
+            data2={canCompare ? selectedData2 : undefined}
+            width="100%"
+            height="550px"
           />
         </div>
       </div>

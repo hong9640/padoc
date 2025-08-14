@@ -6,13 +6,13 @@ export default function CheckSending({
   sendingStatus
 }:CheckSendingProps) {
   let message:string = "UNKNOWN"
-  let color:string = "black"
+  let color:string = "var(--text)"
   if (sendingStatus === "sending") {
     message = "sending something..."
-    color = "blue"
+    color = "var(--accent)"
   } else if (sendingStatus === "done") {
     message = "sended something!"
-    color = "green"
+    color = "var(--success)"
   }
   return (
     <div style={{ color }}>

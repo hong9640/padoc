@@ -2,17 +2,37 @@
   --ink: var(--brand-blue);
   --text: var(--text);
   --sub: var(--secondary);
-  --card: var(--white);
+  --card: var(--card);
   --border: var(--border);
-  --panel: var(--white);
+  --panel: var(--card);
 }
 
 .wrap {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 16px;
+  width: 100%;
+  overflow-x: hidden;
 }
-@media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+
+@media (max-width: 980px) { 
+  .wrap { 
+    grid-template-columns: 1fr; 
+    gap: 12px;
+  } 
+}
+
+@media (max-width: 768px) {
+  .wrap {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wrap {
+    gap: 6px;
+  }
+}
 
 .calendarCol { background: var(--panel); border-radius: 12px; }
 

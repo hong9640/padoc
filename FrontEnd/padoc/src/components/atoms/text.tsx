@@ -12,7 +12,7 @@ interface TextProps {
 export default function Text({
   height = 'auto',
   width = '100%',
-  color = 'black',
+  color = 'var(--text)',
   textAlign = 'start',
   fontSize = '1rem',
   fontFamily = 'Arial',

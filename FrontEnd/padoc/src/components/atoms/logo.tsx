@@ -1,12 +1,13 @@
+'use client';
+
 import Link from "next/link"
 
 export default function Logo() {
   return (
     <main style={{ 
-      backgroundColor:"var(--white)", 
+      backgroundColor:"var(--card, #FFFFFF)", 
       height:"clamp(50px, 8vh, 70px)", 
       width:"clamp(100px, 16vh, 140px)", 
-      border:"solid black 1px", 
       borderRadius:"20px", 
       display: "flex",
       alignItems: "center",

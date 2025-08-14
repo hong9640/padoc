@@ -19,22 +19,54 @@ const PatientNavButton: React.FC<PatientNavButtonProps> = ({
     <button
       onClick={() => onClick(id)}
       style={{
-        width: "140px",
-        padding: "8px 12px",
-        border: isActive ? "3px solid var(--ink-strong)" : "2px solid var(--gray-dark)",
+        width: "100%",
+        padding: "0.75rem 1rem",
+        border: "none",
         borderRadius: "8px",
-        backgroundColor: "white",
-        color: "black",
-        fontSize: "14px",
+        backgroundColor: isActive ? "#e9ecef" : "transparent",
+        color: isActive ? "#212529" : "#6c757d",
+        fontSize: "0.95rem",
+        fontWeight: isActive ? "600" : "500",
         textAlign: "left",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
         cursor: "pointer",
+        transition: "all 0.2s ease",
+        display: "flex",
+        alignItems: "center",
+        gap: "0.75rem",
+        marginBottom: "0.25rem",
+        position: "relative",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        textOverflow: "ellipsis"
+      }}
+      onMouseEnter={(e) => {
+        if (!isActive) {
+          e.currentTarget.style.backgroundColor = "#f8f9fa";
+          e.currentTarget.style.color = "#495057";
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!isActive) {
+          e.currentTarget.style.backgroundColor = "transparent";
+          e.currentTarget.style.color = "#6c757d";
+        }
       }}
       title={fullName}
     >
-      {fullName} {id}
+      <span style={{ 
+        fontSize: "1.1rem", 
+        flexShrink: 0,
+        opacity: isActive ? 1 : 0.7
+      }}>
+        👤
+      </span>
+      <span style={{
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap"
+      }}>
+        {fullName}
+      </span>
     </button>
   );
 };

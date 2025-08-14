@@ -45,7 +45,6 @@ export default function LoginComponent() {
       const userData = await userRes.json();
       setUser(userData);
       
-      console.log('로그인 성공:', { role, account_id, userData });
       alert('로그인 성공!');
 
       // 잠시 대기 후 리다이렉션 (토큰 저장 완료 보장)
@@ -110,7 +109,7 @@ export default function LoginComponent() {
             width="100%"
             fontSize="1.25rem"
             backgroundColor="var(--primary)"
-            color="var(--white)"
+            color="var(--text-on-primary)"
             borderRadius="0.75rem"
           />
 
@@ -121,7 +120,7 @@ export default function LoginComponent() {
             width="100%"
             fontSize="1.25rem"
             backgroundColor="var(--secondary)"
-            color="var(--white)"
+            color="var(--text-on-primary)"
             borderRadius="0.75rem"
           />
           </div>

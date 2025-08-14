@@ -167,7 +167,7 @@ export default function DoctorConnectionManager() {
   };
 
   return (
-    <div style={{ padding: "1rem" }}>
+    <div style={{ padding: "1rem", fontSize: "1.2rem", fontWeight: "bold", textAlign: "center" }}>
       <h2>연결 요청한 의사 리스트</h2>
       {pendingDoctors.map((doc) => (
         <ConnectionRequestItem

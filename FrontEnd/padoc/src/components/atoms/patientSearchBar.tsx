@@ -6,34 +6,52 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useImperativeHandle, forwardRef } from "react";
 
 interface PatientSearchBarProps {
   onSearch: (query: string) => void;
   placeholder?: string;
 }
 
-const PatientSearchBar: React.FC<PatientSearchBarProps> = ({ onSearch, placeholder = "환자 이름 또는 ID를 입력하세요" }) => {
-  const [query, setQuery] = useState("");
+export interface PatientSearchBarRef {
+  triggerSearch: () => void;
+}
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch(query.trim());
-  };
+const PatientSearchBar = forwardRef<PatientSearchBarRef, PatientSearchBarProps>(
+  ({ onSearch, placeholder = "환자의 이름을 입력하세요" }, ref) => {
+    const [query, setQuery] = useState("");
 
-  return (
-    <form onSubmit={handleSubmit} style={searchFormStyle}>
-      <input
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={placeholder}
-        style={inputStyle}
-      />
-      <button type="submit" style={buttonStyle}>검색</button>
-    </form>
-  );
-};
+    const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      onSearch(query.trim());
+    };
+
+    const triggerSearch = () => {
+      if (query.trim()) {
+        onSearch(query.trim());
+      }
+    };
+
+    useImperativeHandle(ref, () => ({
+      triggerSearch
+    }));
+
+    return (
+      <form onSubmit={handleSubmit} style={searchFormStyle}>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={placeholder}
+          style={inputStyle}
+        />
+        <button type="submit" style={buttonStyle}>검색</button>
+      </form>
+    );
+  }
+);
+
+PatientSearchBar.displayName = "PatientSearchBar";
 
 const searchFormStyle: React.CSSProperties = {
   display: "flex",
@@ -54,7 +72,7 @@ const buttonStyle: React.CSSProperties = {
   fontSize: "16px",
   border: "1px solid var(--primary)",
   backgroundColor: "var(--primary)",
-  color: "var(--white)",
+          color: "var(--text-on-primary)",
   borderRadius: "0 4px 4px 0",
   cursor: "pointer",
 };

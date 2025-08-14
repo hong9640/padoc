@@ -18,17 +18,18 @@ import styles from './testRecord.module.css';
 
 
 interface TestRecordProps {
-  testtype: string;
+  recording_type: string;
 };
 
 export default function TestRecord({
-  testtype = "voice_ah", // 기본값을 "ah"로 설정
+  recording_type = "voice_ah", // 기본값을 "ah"로 설정
 }: TestRecordProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [wavAudioUrl, setWavAudioUrl] = useState<string | null>(null); // WAV 파일 URL 상태 추가
   const [wavBlob, setWavBlob] = useState<Blob | null>(null);
   const [decibelHistory, setDecibelHistory] = useState<number[]>([]);
+  const [isComponentMounted, setIsComponentMounted] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -36,16 +37,13 @@ export default function TestRecord({
   const animationFrameRef = useRef<number | null>(null);
   const router = useRouter();
 
-  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL+"/screening";
+  const beApiUrl = process.env.NEXT_PUBLIC_BE_API_URL + "/screening";
 
   const { convertToWav } = useAudioConverter(); // 훅 사용
 
   const messages: string[] = [
-    "그리워하면 언젠가 만나게되는",
-    "사랑했나봐 잊을 수 없나봐",
-    "어쩌다 마주친 그대 모습에",
-    "눈이 부시게 아름다운 바닷가",
-    "내 맘 속에 그대가 분다.",
+    "무엇보다도 산에 오를 땐 더욱더 그 빼어난 아름다움이 느껴진다.",
+    "바닷가에 나가 조개를 주우며 넓게 펼쳐있는 바다를 바라보면 내 마음 역시 넓어지는 것 같다.",
   ];
 
   const testMessages = useTestStore((state) => state.testMessages);
@@ -60,6 +58,11 @@ export default function TestRecord({
       setTestMessage([random]);
     }
   }, [setTestMessage, testMessages]);
+
+  // 컴포넌트 마운트 완료 표시
+  useEffect(() => {
+    setIsComponentMounted(true);
+  }, []);
 
   const startRecording = async () => {
     try {
@@ -94,8 +97,6 @@ export default function TestRecord({
           const wavUrl = URL.createObjectURL(convertedWavBlob); // WAV 파일 URL 생성
           setWavAudioUrl(wavUrl); // WAV 파일 URL 상태 저장
           setWavBlob(convertedWavBlob);
-          console.log("Converted WAV Blob:", convertedWavBlob);
-
         } catch (error) {
           console.error("Error converting to WAV:", error);
         }
@@ -153,15 +154,14 @@ export default function TestRecord({
   let nextTest = "/test/sentencetest"
 
   const handleSubmit = async (data: any) => {
-    console.log("handleSubmit called with data:", data);
     // You can use the 'data' received from the SubmitButton if needed
-    nextTest = testtype === 'voice_ah' ? "/test/sentencetest" : "/test/result";
+    nextTest = recording_type === 'voice_ah' ? "/test/sentencetest" : "/test/result";
     router.push(nextTest);
   };
 
-  if (testtype === "voice_ah") {
+  if (recording_type === "voice_ah") {
     testWord = "5초간 \"아\" 발음"
-  } else if (testtype === "voice_sentence") {
+  } else if (recording_type === "voice_sentence") {
     const { testMessages } = useTestStore.getState();
     nextTest = "/test/result"
     if (testMessages && testMessages.length > 0) {
@@ -173,12 +173,13 @@ export default function TestRecord({
 
   const handleApiSubmit = async () => {
     if (!wavBlob) {
-      throw new Error("녹음된 파일이 없습니다.");
+      alert('녹음된 파일이 없습니다.');
+      throw new Error('녹음된 파일이 없습니다.');
     }
 
     const formData = new FormData();
-    formData.append("recording_type", testtype);
-    formData.append("voice_file", wavBlob, "recording.wav");
+    formData.append("voice_file", wavBlob, "uploaded_audio.wav");
+    formData.append("recording_type", recording_type);
 
     const response = await fetch(beApiUrl, {
       method: "POST",
@@ -187,56 +188,58 @@ export default function TestRecord({
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(errorText || "서버 응답 오류");
+      const errorMessage = `제출 실패: ${errorText || "서버 응답 오류"}`;
+      alert(errorMessage);
+      throw new Error(errorMessage);
     }
 
-    const data =  await response.json();
-    console.log(data)
-    if (testtype === "voice_ah") {
+    const data = await response.json();
+    if (recording_type === "voice_ah") {
       setVoiceAh(data);
-    } else if (testtype === "voice_sentence") {
+    } else if (recording_type === "voice_sentence") {
       setVoiceSentence(data);
     }
+
+    // 제출 성공 시 알림 표시
+    alert('녹음 파일 제출 성공!');
+    return data; // 성공 시 데이터 반환
   };
 
   return (
-    <Container backgroundColor="var(--beige)" borderRadius="30px" padding="20px">
-      <div className={styles.wrap}>
-        {/* 제목 */}
-        <div className={styles.header}>
-          <div className={styles.title}>
-            <Text fontSize="1.8rem">{testWord}</Text>
-          </div>
-        </div>
-
-        {/* 녹음/파형 영역 */}
-        <div className={styles.recordArea}>
-          <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>
-            <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
-          </div>
-
-          <div className={styles.waveCard}>
-            <div className={styles.waveInner}>
-              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
-            </div>
-          </div>
-        </div>
-
-        {/* 녹음 완료 시 → 제출 UI 노출 */}
-        {audioUrl && (
-          <div className={styles.afterRecord}>
-            <span className={styles.badge}>녹음 완료</span>
-            <SubmitButton value="제출하기" width="auto" onSuccess={handleSubmit} onClick={handleApiSubmit} />
-          </div>
-        )}
-
-        {/* 개발자용 이동 버튼(그대로 유지) */}
-        <div className={styles.devAction}>
-          <Link href={nextTest}>
-            <MoveButton value="개발자용, 다음 테스트로" />
-          </Link>
+    <div>
+      {/* 제목 */}
+      <div className={styles.header}>
+        <div className={styles.title}>
+          <Text fontSize="1.8rem">{testWord}</Text>
         </div>
       </div>
-    </Container>
+
+      {/* 녹음/파형 영역 */}
+      <div className={styles.recordArea}>
+        <div className={styles.waveCard}>
+          <div className={styles.waveInner}>
+            {isComponentMounted && (
+              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 녹음 완료 시 → 제출 UI 노출 */}
+      {audioUrl && (
+        <div className={styles.afterRecord}>
+          <span className={styles.badge}>녹음 완료</span>
+          <SubmitButton 
+            value="제출하기" 
+            width="6rem" 
+            onSuccess={handleSubmit} 
+            onClick={handleApiSubmit} 
+          />
+        </div>
+      )}
+      <div className={`${styles.recCtrl} ${isRecording ? styles.recCtrlRecording : ''}`}>
+        <RecordButton isRecording={isRecording} onClick={isRecording ? stopRecording : startRecording} />
+      </div>
+    </div>
   );
 }

@@ -10,7 +10,11 @@ import { useTestStore } from '@/store/testStore';
 import { useTrainStore } from '@/store/trainStore';
 import MoveButton from './moveButton';
 
-export default function LogoutButton() {
+interface LogoutButtonProps {
+  compact?: boolean;
+}
+
+export default function LogoutButton({ compact = false }: LogoutButtonProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
   const clearUser = useUserStore((state) => state.clearUser);
@@ -29,11 +33,9 @@ export default function LogoutButton() {
     }
 
     setIsLoggingOut(true);
-    console.log('=== 로그아웃 시작 ===');
     
     try {
       // 1. 모든 store들을 초기값으로 리셋
-      console.log('전역 상태 초기화');
       clearUser();
       clearAuth();
       clearSelectedPatient();
@@ -51,11 +53,9 @@ export default function LogoutButton() {
         localStorage.removeItem('auth-storage');
       }
 
-      // 3. 홈페이지로 리디렉션
-      console.log('홈페이지로 리다이렉션');
-      router.push('/');
+      // 3. 홈페이지로 리디렉션 (토큰 만료 파라미터 없이)
+      router.push('/?logout=true');
       
-      console.log('=== 로그아웃 완료 ===');
     } catch (error) {
       console.error('로그아웃 중 오류 발생:', error);
       alert('로그아웃 중 오류가 발생했습니다. 다시 시도해주세요.');
@@ -70,6 +70,9 @@ export default function LogoutButton() {
       value={isLoggingOut ? '로그아웃 중...' : '로그아웃'} 
       backgroundColor='red' 
       disabled={isLoggingOut}
+      width={compact ? '80px' : '100px'}
+      fontSize={compact ? '12px' : '1rem'}
+      height={compact ? '32px' : 'auto'}
     />
   );
 }

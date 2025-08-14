@@ -18,10 +18,11 @@ const ConnectedDoctorItem: React.FC<Props> = ({
   return (
     <div
       style={{
-        backgroundColor: "var(--blue-light)",
+        backgroundColor: "var(--card)",
         borderRadius: "8px",
-        padding: "0.5rem",
-        marginBottom: "0.5rem",
+        border: "1px solid var(--doctor-border)",
+        padding: "1rem",
+        margin: "1rem 0",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
