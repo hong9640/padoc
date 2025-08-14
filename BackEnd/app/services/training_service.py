@@ -22,8 +22,6 @@ from app.schemas.screening import (
     SentenceScreeningResult as SentenceFeaturessResponse,
 )
 from app.models.enums import ConnectionStatusEnum
-from app.extern.praat_service import analyze_ah_sound
-from app.extern.parkinson_model_service import analyze_sentence
 import boto3
 from botocore.exceptions import ClientError
 from fastapi import Depends, HTTPException, status

@@ -1,7 +1,13 @@
 # app/main.py
 # app 폴더의 메인 실행 파일
 
+# 프로젝트 루트 디렉토리를 Python 경로에 추가하여 모듈 임포트 문제 해결
+import sys
 import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+
 import uvicorn
 from datetime import datetime
 from fastapi import FastAPI, Request, status
@@ -181,4 +187,4 @@ def read_root():
 
 # 이 파일을 직접 실행할 때를 위한 코드
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="0.0.0.0", port=os.getenv("APP_PORT"), reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=int(os.getenv("MAIN_SERV_PORT")), reload=True)
