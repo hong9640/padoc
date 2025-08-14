@@ -6,7 +6,7 @@ import tensorflow as tf
 
 # Pydantic 모델 및 사용자 정의 예외 import
 import app.exceptions as exceptions
-from app.schemas.features import ParkinsonPredictionResult
+from padoc_common.schemas.features import ParkinsonPredictionResult
 import matplotlib.pyplot as plt
 from PIL import Image
 

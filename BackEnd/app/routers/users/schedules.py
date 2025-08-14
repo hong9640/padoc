@@ -5,13 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 from app.db import get_session
-from app.schemas.base import ErrorResponse
-from app.schemas.schedule import ScheduleDate, ScheduleListResponse, ScheduleCreate, PermissionDeniedError, ScheduleNotFoundError
-from app.schemas.base import SuccessResponse
+from padoc_common.schemas.base import ErrorResponse
+from padoc_common.schemas.schedule import ScheduleDate, ScheduleListResponse, ScheduleCreate, PermissionDeniedError, ScheduleNotFoundError
+from padoc_common.schemas.base import SuccessResponse
 from app.services import auth_service
 from app.services.users_service import schedules_service
-from app.models.enums import UserRoleEnum
-from app.models import Account
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.models import Account
 from app.exceptions import BackEndInternalError, PermissionDeniedError
 
 

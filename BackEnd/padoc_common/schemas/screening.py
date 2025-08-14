@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Union
-from app.schemas.features import AhFeatures, ParkinsonPredictionResult
-from app.models.enums import RecordingTypeEnum
+from padoc_common.schemas.features import AhFeatures, ParkinsonPredictionResult
+from padoc_common.models.enums import RecordingTypeEnum
 
 
 class ScreeningRequest(BaseModel):

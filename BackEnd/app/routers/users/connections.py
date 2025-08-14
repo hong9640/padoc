@@ -7,10 +7,10 @@ from app.exceptions import PermissionDeniedError
 import app.exceptions as exc
 from app.db import get_session
 
-from app.models.enums import ConnectionStatusEnum, UserRoleEnum
+from padoc_common.models.enums import ConnectionStatusEnum, UserRoleEnum
 
-from app.schemas.base import SuccessResponse, ErrorResponse
-from app.schemas.connection import (
+from padoc_common.schemas.base import SuccessResponse, ErrorResponse
+from padoc_common.schemas.connection import (
     UpdateConnectionStatus,
     ConnectionList,
     ConnectionRequestPayload,

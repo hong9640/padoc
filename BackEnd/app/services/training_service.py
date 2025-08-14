@@ -4,29 +4,29 @@ import uuid
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any
-from app.models.advanced_training_informations import AdvancedTrainingInformation
-from app.schemas.training import AdvTrainingInfromation
+from padoc_common.models.advanced_training_informations import AdvancedTrainingInformation
+from padoc_common.schemas.training import AdvTrainingInfromation
 from app import db, storage
-from app.models import Account, AhFeatures, SentenceFeatures, PatientDoctorAccess
-from app.models.enums import FileStatusEnum, RecordingTypeEnum
-from app.models.voice_records import VoiceRecord, VoiceRecordCreate
+from padoc_common.models import Account, AhFeatures, SentenceFeatures, PatientDoctorAccess
+from padoc_common.models.enums import FileStatusEnum, RecordingTypeEnum
+from padoc_common.models.voice_records import VoiceRecord, VoiceRecordCreate
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
-from app.schemas.training import (
+from padoc_common.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,
     AdvancedTrainingResultResponse,
     UploadStatusResponse
 )
-from app.schemas.screening import (
+from padoc_common.schemas.screening import (
     AhScreeningResult as AhFeaturesResponse,
     SentenceScreeningResult as SentenceFeaturessResponse,
 )
-from app.models.enums import ConnectionStatusEnum
+from padoc_common.models.enums import ConnectionStatusEnum
 import boto3
 from botocore.exceptions import ClientError
 from fastapi import Depends, HTTPException, status
 import botocore
-from app.schemas.base import SuccessResponse
+from padoc_common.schemas.base import SuccessResponse
 import os
 import uuid
 

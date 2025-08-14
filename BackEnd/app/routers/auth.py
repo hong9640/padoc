@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import get_session
 import app.exceptions as exc
 from app.services import auth_service
-from app.schemas import auth
-from app.schemas.base import ErrorResponse, SuccessResponse, CheckResponse
+from padoc_common.schemas import auth
+from padoc_common.schemas.base import ErrorResponse, SuccessResponse, CheckResponse
 
 router = APIRouter(prefix="/auth", tags=["인증"])
 

@@ -15,7 +15,7 @@ async def test_upload_training_file_success(client: AsyncClient, mocker):
     mocker.patch("app.storage.get_s3_client", return_value=mock_s3_client)
 
     # Create a dummy voice record to be related
-    from app.models.voice_records import VoiceRecord
+    from padoc_common.models.voice_records import VoiceRecord
     from sqlmodel.ext.asyncio.session import AsyncSession
     from app.db import get_session
     

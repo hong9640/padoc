@@ -13,8 +13,8 @@ from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 
 # Pydantic 스키마 및 사용자 정의 예외 import
-from app.schemas.base import ErrorResponse
-from app.schemas.features import AhFeatures, SentenceFeatures, ParkinsonPredictionResult
+from padoc_common.schemas.base import ErrorResponse
+from padoc_common.schemas.features import AhFeatures, SentenceFeatures, ParkinsonPredictionResult
 import app.exceptions as exceptions
 
 # 분석 모듈 import

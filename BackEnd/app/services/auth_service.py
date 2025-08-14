@@ -16,11 +16,11 @@ from sqlalchemy.orm import selectinload
 
 from app.db import get_session
 from app.exceptions import InvalidCredentialsError, LicenseVerificationError
-from app.models.accounts import Account
-from app.models.doctors import Doctor, DoctorCreate
-from app.models.enums import UserRoleEnum
-from app.models.patients import Patient, PatientCreate
-from app.schemas.auth import DoctorSignup, PatientSignup, TokenPayload
+from padoc_common.models.accounts import Account
+from padoc_common.models.doctors import Doctor, DoctorCreate
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.models.patients import Patient, PatientCreate
+from padoc_common.schemas.auth import DoctorSignup, PatientSignup, TokenPayload
 
 # --- 상수 및 설정 ---
 

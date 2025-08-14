@@ -6,14 +6,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 from sqlalchemy.orm import aliased
 
-from app.models.patient_doctor_access import PatientDoctorAccess
-from app.models.enums import UserRoleEnum, ConnectionStatusEnum
-from app.models import Doctor, Patient, Account
+from padoc_common.models.patient_doctor_access import PatientDoctorAccess
+from padoc_common.models.enums import UserRoleEnum, ConnectionStatusEnum
+from padoc_common.models import Doctor, Patient, Account
 
 from app.exceptions import AlreadyConnectedError, BadRequestError
 import app.exceptions as exc
 
-from app.schemas.connection import Connection
+from padoc_common.schemas.connection import Connection
 
 
 async def check_connection(db: AsyncSession, doctor_id: int, patient_id: int) -> bool:

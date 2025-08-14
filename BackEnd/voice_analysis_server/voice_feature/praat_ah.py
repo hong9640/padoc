@@ -9,7 +9,7 @@ import app.exceptions as exceptions
 import soundfile as sf
 
 # Pydantic 모델들을 import 합니다. (실제 경로에 맞게 수정해주세요)
-from app.schemas.features import AhFeatures, JitterMetrics, ShimmerMetrics
+from padoc_common.schemas.features import AhFeatures, JitterMetrics, ShimmerMetrics
 
 # ============================
 # 1. 상수 정의 (기존과 동일)

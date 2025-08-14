@@ -4,10 +4,10 @@ from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
-from app.models import DoctorPatientViewSetting, PatientDoctorAccess
-from app.models.enums import ConnectionStatusEnum, UserRoleEnum
+from padoc_common.models import DoctorPatientViewSetting, PatientDoctorAccess
+from padoc_common.models.enums import ConnectionStatusEnum, UserRoleEnum
 from app.exceptions import PermissionDeniedError
-from app.schemas.list_order import PatientOrder
+from padoc_common.schemas.list_order import PatientOrder
 from app.services.users_service.connection_service import get_connection_list
 
 

@@ -4,13 +4,13 @@ import os
 import botocore
 import httpx
 from app import db, storage
-from app.models import Account, AhFeatures, SentenceFeatures
+from padoc_common.models import Account, AhFeatures, SentenceFeatures
 from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
-from app.models.enums import FileStatusEnum, RecordingTypeEnum
+from padoc_common.models.enums import FileStatusEnum, RecordingTypeEnum
 from botocore.exceptions import ClientError
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.voice_records import VoiceRecord
-from app.schemas.training import (
+from padoc_common.models.voice_records import VoiceRecord
+from padoc_common.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,
     AdvancedTrainingResultResponse,

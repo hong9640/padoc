@@ -2,9 +2,9 @@ import os
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
 import httpx
 
-from app.models.enums import RecordingTypeEnum
-from app.schemas.screening import ScreeningResponse
-from app.schemas.base import ErrorResponse
+from padoc_common.models.enums import RecordingTypeEnum
+from padoc_common.schemas.screening import ScreeningResponse
+from padoc_common.schemas.base import ErrorResponse
 from app.exceptions import BackEndInternalError
 
 MODEL_SERV_URL = os.getenv("MODEL_SERV_URL")

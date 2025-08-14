@@ -33,7 +33,7 @@ from app.exceptions import (
     ConnectionCreationError,
     NotFoundError  # 새로 추가
 )
-from app.schemas.base import ErrorResponse
+from padoc_common.schemas.base import ErrorResponse
 
 # Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager

@@ -2,7 +2,7 @@
 from typing import Any, List, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
-from app.models.enums import UserRoleEnum, GenderEnum
+from padoc_common.models.enums import UserRoleEnum, GenderEnum
 
 
 # --- 인증 토큰 ---

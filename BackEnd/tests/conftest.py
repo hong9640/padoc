@@ -13,8 +13,8 @@ from sqlmodel import SQLModel # 👈 이 SQLModel이 Base 역할을 합니다.
 from app.main import app  # FastAPI app 객체
 from app.db import get_session  # 실제 get_session과 DB 모델 Base
 
-# app.models의 모든 테이블 모델을 import하여 Base.metadata에 등록합니다.
-from app.models import (
+# padoc_common.models의 모든 테이블 모델을 import하여 Base.metadata에 등록합니다.
+from padoc_common.models import (
     accounts,
     advanced_training_informations,
     ah_features,
