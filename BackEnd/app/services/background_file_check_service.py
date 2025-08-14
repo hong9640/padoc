@@ -69,9 +69,8 @@ from fastapi import BackgroundTasks, Depends
 
 import time
 import threading
-from app.extern import praat_ah_real, praat_sentence_real
 
-MODEL_SERVER_URL = os.getenv("MODEL_SERVER_URL", "http://127.0.0.1:8001/")
+MODEL_SERV_URL = os.getenv("MODEL_SERV_URL", "http://127.0.0.1:8001/")
 
 async def process_voice_features(
     db: AsyncSession,
@@ -107,7 +106,7 @@ async def process_voice_features(
             # 3. 음성 타입에 따라 특징 추출
             if record.type == RecordingTypeEnum.voice_ah:
                 # 'ah' 특징 추출 (nested schema)
-                features_dict = await client.post(MODEL_SERVER_URL+"/ah-features", files=files, timeout=30.0)
+                features_dict = await client.post(MODEL_SERV_URL+"/ah-features", files=files, timeout=30.0)
 
                 # 특징 테이블에 저장
                 new_ah_features = AhFeatures(
@@ -117,7 +116,7 @@ async def process_voice_features(
                 db.add(new_ah_features)
             elif record.type == RecordingTypeEnum.voice_sentence:
                 # 문장 특징 추출
-                features_dict = await client.post(MODEL_SERVER_URL+"/sentence-features", files=files, timeout=30.0)
+                features_dict = await client.post(MODEL_SERV_URL+"/sentence-features", files=files, timeout=30.0)
 
                 if features_dict is None:
                     raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")

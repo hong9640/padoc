@@ -165,5 +165,5 @@ async def predict_parkinsons(
 # --- 서버 실행 ---
 if __name__ == "__main__":
     # 환경변수에서 포트 번호를 가져오되, 없으면 8001을 기본값으로 사용
-    port = int(os.getenv("VOICE_SERVER_PORT", 8001))
+    port = int(os.getenv("VOICE_ANALYSIS_SERV_PORT"))
     uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)

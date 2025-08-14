@@ -7,7 +7,7 @@ from app.schemas.screening import ScreeningResponse
 from app.schemas.base import ErrorResponse
 from app.exceptions import BackEndInternalError
 
-MODEL_SERVER_URL = os.getenv("MODEL_SERVER_URL", "http://127.0.0.1:8001/")
+MODEL_SERV_URL = os.getenv("MODEL_SERV_URL")
 
 router = APIRouter(
     prefix="/screening",
@@ -40,9 +40,9 @@ async def analyze_voice(
     async with httpx.AsyncClient() as client:
         try:
             if recording_type == RecordingTypeEnum.voice_ah:
-                response = await client.post(MODEL_SERVER_URL+"/ah-features", files=files, timeout=30.0)
+                response = await client.post(MODEL_SERV_URL+"/ah-features", files=files, timeout=30.0)
             elif recording_type == RecordingTypeEnum.voice_sentence:
-                response = await client.post(MODEL_SERVER_URL+"/parkinson-prediction", files=files, timeout=30.0)
+                response = await client.post(MODEL_SERV_URL+"/parkinson-prediction", files=files, timeout=30.0)
             else:
                 raise HTTPException(status_code=400, detail="잘못된 요청입니다.")
             

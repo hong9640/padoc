@@ -1,9 +1,7 @@
 # 1. Builder Stage: 의존성을 설치하고 빌드하는 단계
-FROM python:3.11-slim as builder
+# 'AS' 대소문자를 맞춰 경고를 제거합니다.
+FROM python:3.11-slim AS builder
 
-# 시스템 패키지 업데이트 및 praat, librosa에 필요한 라이브러리 설치
-# parselmouth가 내부적으로 praat을 사용하므로 관련 의존성을 설치합니다.
-# librosa는 ffmpeg, sox 등의 오디오 처리 라이브러리에 의존할 수 있습니다.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libsndfile1 \
     ffmpeg \
@@ -13,17 +11,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# 파이썬 환경변수 설정
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+# 'key=value' 형식으로 수정하여 경고를 제거합니다.
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
-# pip 업그레이드
 RUN pip install --upgrade pip
+RUN pip install "setuptools<58"
 
-# requirements.txt를 먼저 복사하여 의존성 설치 단계를 캐시합니다.
-# voice_analysis_server의 requirements.txt는 별도로 관리될 수 있습니다.
-# 여기서는 BackEnd/requirements.txt를 사용한다고 가정합니다.
-# 실제로는 voice_analysis_server/requirements.txt를 사용하는 것이 더 적절할 수 있습니다.
+# ✅ 최적화 1: requirements.txt를 먼저 복사하여 의존성 설치를 캐시합니다.
+# 이 파일이 변경되지 않으면, 다음 빌드부터 이 레이어는 캐시를 사용해 즉시 완료됩니다.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
@@ -31,31 +27,20 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 2. Final Stage: 실제 애플리케이션을 실행하는 단계
 FROM python:3.11-slim
 
-# Builder 스테이지에서 설치한 praat, librosa 의존성 라이브러리를 복사합니다.
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libsndfile.so.1 /usr/lib/x86_64-linux-gnu/libsndfile.so.1
+# 시스템 라이브러리 복사
+COPY --from=builder /usr/lib/x86_64-linux-gnu/ /usr/lib/x86_64-linux-gnu/
 COPY --from=builder /usr/bin/ffmpeg /usr/bin/ffmpeg
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libsm.so.6 /usr/lib/x86_64-linux-gnu/libsm.so.6
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libxext.so.6 /usr/lib/x86_64-linux-gnu/libxext.so.6
 
-
-# 보안을 위해 non-root 유저 생성
 RUN addgroup --system app && adduser --system --group app
-
 WORKDIR /home/app
 
-# Builder 스테이지에서 설치한 파이썬 패키지들을 복사합니다.
+# ✅ 최적화 2: 소스 코드보다 'site-packages'(설치된 라이브러리)를 먼저 복사합니다.
+# 의존성은 잘 바뀌지 않으므로 캐시될 확률이 높습니다.
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 
-# 소스 코드를 복사합니다.
-# voice_analysis_server 디렉토리만 복사합니다.
-COPY . .
 
-# 파일 소유권을 app 유저에게 부여
+
 RUN chown -R app:app /home/app
-
-# app 유저로 전환
 USER app
 
-# 컨테이너 실행 시 FastAPI 애플리케이션을 실행합니다.
-# voice_analysis_server.main:app -> voice_analysis_server/main.py 파일의 app 객체를 의미합니다.
 CMD ["python", "-m", "uvicorn", "voice_analysis_server.main:app", "--host", "0.0.0.0", "--port", "8001"]
