@@ -37,12 +37,12 @@ export default function ProfilePage() {
     
     // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {
-      router.push('/?tokenExpired=true');
+      router.push('/');
       return;
     }
     
     if (role !== 'doctor') {
-      router.push('/?tokenExpired=true');
+      router.push('/');
       return;
     }
 

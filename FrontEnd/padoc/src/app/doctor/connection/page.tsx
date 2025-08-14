@@ -49,13 +49,13 @@ const PatientConnectionManager: React.FC = () => {
       // 토큰이 없거나 의사가 아닌 경우 홈으로 리다이렉션
       if (!token) {
         console.log('토큰이 없음 - 홈으로 리다이렉션');
-        router.push('/?tokenExpired=true');
+        router.push('/');
         return;
       }
       
       if (role !== 'doctor') {
         console.log('의사가 아님 - 홈으로 리다이렉션');
-        router.push('/?tokenExpired=true');
+        router.push('/');
         return;
       }
     }

@@ -26,13 +26,13 @@ export default function AuthGuard({
 
     // 인증되지 않은 경우
     if (!isAuthenticated) {
-      router.push('/?tokenExpired=true');
+      router.push('/');
       return;
     }
 
     // 특정 역할이 필요한 경우
     if (requiredRole && role !== requiredRole) {
-      router.push('/?tokenExpired=true');
+      router.push('/');
       return;
     }
 

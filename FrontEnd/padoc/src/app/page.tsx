@@ -12,12 +12,12 @@ export default function Home() {
   const { isAuthenticated, role, isInitialized } = useAuthStore();
   const searchParams = useSearchParams();
 
-  // URL 파라미터에서 토큰 만료 메시지 확인
+  // URL 파라미터에서 로그아웃 파라미터 확인
   useEffect(() => {
-    const tokenExpired = searchParams.get('tokenExpired');
-    if (tokenExpired === 'true') {
-      alert('토큰이 만료되었습니다. 다시 로그인해주세요.');
-      // URL에서 파라미터 제거
+    const logout = searchParams.get('logout');
+    
+    if (logout === 'true') {
+      // 로그아웃으로 인한 이동이므로 URL 파라미터만 제거
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, [searchParams]);

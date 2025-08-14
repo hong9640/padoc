@@ -91,6 +91,72 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({
     });
   });
 
+  // 평균값 계산 함수
+  const calculateAverage = (voices: VoiceData[], metricKey: string): number | null => {
+    if (!voices || voices.length === 0) return null;
+    
+    const validValues = voices
+      .map(voice => {
+        const value = getNestedValue(voice.ah_features, metricKey);
+        return typeof value === 'number' && !isNaN(value) ? value : null;
+      })
+      .filter(value => value !== null) as number[];
+    
+    if (validValues.length === 0) return null;
+    
+    return validValues.reduce((sum, val) => sum + val, 0) / validValues.length;
+  };
+
+  // 중첩된 객체에서 값을 가져오는 헬퍼 함수
+  const getNestedValue = (obj: any, path: string): any => {
+    return path.split('.').reduce((current, key) => {
+      return current && current[key] !== undefined ? current[key] : null;
+    }, obj);
+  };
+
+  // RangeST 평균값 계산 함수
+  const calculateRangeSTAverage = (voices: VoiceData[]): number | null => {
+    if (!voices || voices.length === 0) return null;
+    
+    const validValues = voices
+      .map(voice => {
+        if (!voice.ah_features?.max_f0 || !voice.ah_features?.min_f0) return null;
+        const maxF0 = voice.ah_features.max_f0;
+        const minF0 = voice.ah_features.min_f0;
+        if (maxF0 > 0 && minF0 > 0) {
+          return 12 * Math.log2(maxF0 / minF0);
+        }
+        return null;
+      })
+      .filter(value => value !== null) as number[];
+    
+    if (validValues.length === 0) return null;
+    
+    return validValues.reduce((sum, val) => sum + val, 0) / validValues.length;
+  };
+
+  // 지표 라벨을 ah_features 경로로 변환하는 함수
+  const getMetricKey = (label: string): string | null => {
+    const metricMap: Record<string, string> = {
+      "Jitter Local": "jitter.local",
+      "Jitter RAP": "jitter.rap",
+      "Jitter PPQ5": "jitter.ppq5",
+      "Jitter DDP": "jitter.ddp",
+      "Shimmer Local": "shimmer.local",
+      "Shimmer APQ3": "shimmer.apq3",
+      "Shimmer APQ5": "shimmer.apq5",
+      "Shimmer APQ11": "shimmer.apq11",
+      "Shimmer DDA": "shimmer.dda",
+      "HNR": "hnr",
+      "NHR": "nhr",
+      "F0": "f0",
+      "Max F0": "max_f0",
+      "Min F0": "min_f0"
+    };
+    
+    return metricMap[label] || null;
+  };
+
   const handlePlay = useCallback(async (recordId: number) => {
     if (!accessToken) {
       alert('로그인이 필요합니다.');
@@ -136,8 +202,15 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({
       },
       getRawValue: null,
     },
-    { label: "Jitter", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.local },
-    { label: "Shimmer", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local },
+    { label: "Jitter Local", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.local },
+    { label: "Jitter RAP", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.rap?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.rap },
+    { label: "Jitter PPQ5", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.ppq5?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.ppq5 },
+    { label: "Jitter DDP", getValue: (v: VoiceData | null) => v?.ah_features?.jitter.ddp?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.jitter.ddp },
+    { label: "Shimmer Local", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.local },
+    { label: "Shimmer APQ3", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.apq3?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.apq3 },
+    { label: "Shimmer APQ5", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.apq5?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.apq5 },
+    { label: "Shimmer APQ11", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.apq11?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.apq11 },
+    { label: "Shimmer DDA", getValue: (v: VoiceData | null) => v?.ah_features?.shimmer.dda?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.shimmer.dda },
     { label: "HNR", getValue: (v: VoiceData | null) => v?.ah_features?.hnr?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.hnr },
     { label: "NHR", getValue: (v: VoiceData | null) => v?.ah_features?.nhr?.toFixed(5) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.nhr },
     { label: "F0", getValue: (v: VoiceData | null) => v?.ah_features?.f0?.toFixed(2) ?? "-", getRawValue: (v: VoiceData | null) => v?.ah_features?.f0 },
@@ -243,7 +316,25 @@ const PatientVoiceTrainingTable: React.FC<PatientVoiceTrainingTableProps> = ({
                             </td>
                           )) || <td key={`${date}-no-data`} style={tdStyle}>-</td>
                         : 
-                          <td key={`${date}-average`} style={tdStyle}>-</td>
+                          <td key={`${date}-average`} style={tdStyle}>
+                            {(() => {
+                              const voices = voiceMap[date] || [];
+                              if (metric.label === "RangeST") {
+                                const avg = calculateRangeSTAverage(voices);
+                                return avg !== null ? avg.toFixed(2) : "-";
+                              } else if (metric.label === "음성파일 다운로드") {
+                                return "-";
+                              } else {
+                                // 다른 지표들의 평균값 계산
+                                const metricKey = getMetricKey(metric.label);
+                                if (metricKey) {
+                                  const avg = calculateAverage(voices, metricKey);
+                                  return avg !== null ? avg.toFixed(metric.label === "HNR" || metric.label === "F0" || metric.label === "Max F0" || metric.label === "Min F0" ? 2 : 5) : "-";
+                                }
+                                return "-";
+                              }
+                            })()}
+                          </td>
                       )}
                     </tr>
                     {expandedMetric === metric.label && chartData && (

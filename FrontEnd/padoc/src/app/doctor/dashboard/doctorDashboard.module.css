@@ -21,8 +21,6 @@
   background: var(--doctor-card);
   border-radius: 16px;
   padding: 2rem;
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
-  border: 1px solid var(--doctor-border);
 }
 
 /* 환자 데이터 컨테이너 */

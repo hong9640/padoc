@@ -33,13 +33,7 @@ export default function DateSelector({
 
   return (
     <div
-      style={{
-        display: 'flex',
-        gap: '8px',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        marginBottom: '20px',
-      }}
+      className="flex gap-2 sm:gap-3 flex-wrap justify-center my-4 sm:mb-5 w-full"
     >
       {uniqueDates.map((date) => {
         const isSelected = selectedDates.includes(date);
@@ -56,12 +50,10 @@ export default function DateSelector({
             key={date}
             onClick={() => toggleDate(date)}
             disabled={isDisabled}
+            className="px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm rounded-md border-none cursor-pointer transition-colors"
             style={{
-              padding: '6px 12px',
               backgroundColor: isSelected ? 'var(--purple-medium)' : 'var(--purple-light)',
               color: isSelected ? 'var(--text-on-primary)' : 'var(--text)',
-              border: 'none',
-              borderRadius: '6px',
               cursor: isDisabled ? 'not-allowed' : 'pointer',
               opacity: isDisabled ? 0.5 : 1,
             }}

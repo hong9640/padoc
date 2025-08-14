@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useTrainStore } from './trainStore';
 
 interface AuthState {
   accessToken: string | null;
@@ -24,6 +25,13 @@ const useAuthStore = create<AuthState>()(
       isInitialized: false,
 
       setAuth: (token: string, role: string, accountId: string) => {
+        // 기존 사용자와 다른 사용자인지 확인
+        const currentAccountId = get().accountId;
+        if (currentAccountId && currentAccountId !== accountId) {
+          // 다른 사용자가 로그인하는 경우 훈련 데이터 초기화
+          useTrainStore.getState().reset();
+        }
+        
         // localStorage에도 저장 (기존 코드와의 호환성)
         if (typeof window !== 'undefined') {
           localStorage.setItem('access_token', token);
@@ -46,6 +54,9 @@ const useAuthStore = create<AuthState>()(
           localStorage.removeItem('role');
           localStorage.removeItem('account_id');
         }
+        
+        // 훈련 데이터도 초기화
+        useTrainStore.getState().reset();
         
         set({
           accessToken: null,

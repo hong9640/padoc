@@ -127,16 +127,25 @@ export const useTestStore = create<TestState>()(
         })),
       setVoiceAh: (value) =>
         set((state) => {
-          const exceedNormalCount = Object.keys(value).reduce((count, key) => {
-            const keyTyped = key as keyof VoiceAhState;
-            if (value[keyTyped] > state.normalRange[keyTyped]) {
-              return count + 1;
-            }
-            return count;
-          }, 0);
           const rangeST = value.max_f0 > 0 && value.min_f0 > 0 
             ? 12 * Math.log2(value.max_f0 / value.min_f0)
             : 10;
+          
+          let exceedNormalCount = 0;
+          
+          // jitter.local과 shimmer.local만 체크
+          if (value.jitter.local > state.normalRange.jitter.local) exceedNormalCount++;
+          if (value.shimmer.local > state.normalRange.shimmer.local) exceedNormalCount++;
+          
+          // 단일 값들 체크
+          if (value.hnr > state.normalRange.hnr) exceedNormalCount++;
+          if (value.nhr > state.normalRange.nhr) exceedNormalCount++;
+          if (value.f0 > state.normalRange.f0) exceedNormalCount++;
+          if (value.max_f0 > state.normalRange.max_f0) exceedNormalCount++;
+          if (value.min_f0 > state.normalRange.min_f0) exceedNormalCount++;
+          
+          // rangeST 체크 (작으면 증가)
+          if (rangeST < state.normalRange.rangeST) exceedNormalCount++;
           
           return { voice_ah: value, exceedNormalCount, rangeST };
         }),

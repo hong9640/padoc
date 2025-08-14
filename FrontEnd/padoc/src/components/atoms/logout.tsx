@@ -53,8 +53,8 @@ export default function LogoutButton({ compact = false }: LogoutButtonProps) {
         localStorage.removeItem('auth-storage');
       }
 
-      // 3. 홈페이지로 리디렉션
-      router.push('/');
+      // 3. 홈페이지로 리디렉션 (토큰 만료 파라미터 없이)
+      router.push('/?logout=true');
       
     } catch (error) {
       console.error('로그아웃 중 오류 발생:', error);

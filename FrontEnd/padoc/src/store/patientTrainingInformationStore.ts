@@ -104,7 +104,6 @@ const filterDataByDate = (data: VoiceData[], selectedDates: string[] = []): Voic
       );
       // voice_sentence 데이터는 제한하지 않고 모든 데이터를 표시
       
-      console.log(`Selected date ${date}: adding ${limitedAh.length} ah + ${sortedSentence.length} sentence`); // 디버깅용 로그
       filteredData.push(...limitedAh, ...sortedSentence);
     } else {
       // 선택되지 않은 날짜: voice_ah만 평균값 계산, voice_sentence는 원본 데이터 유지
@@ -278,14 +277,11 @@ const usePatientTrainingStore = create<PatientTrainingStore>()(
       },
 
       setSelectedDates: (dates: string[]) => {
-        console.log('setSelectedDates called with:', dates); // 디버깅용 로그
         set({ selectedDates: dates });
         // 선택된 날짜가 변경되면 현재 데이터를 다시 필터링
         const currentState = get();
-        console.log('Current originalVoiceData length:', currentState.originalVoiceData.length); // 디버깅용 로그
         if (currentState.originalVoiceData.length > 0) {
           const filteredList = filterDataByDate(currentState.originalVoiceData, dates);
-          console.log('Filtered data length:', filteredList.length); // 디버깅용 로그
           set((state) => ({
             voiceData: filteredList,
           }));

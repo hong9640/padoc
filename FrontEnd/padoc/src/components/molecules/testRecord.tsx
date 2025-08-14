@@ -18,11 +18,11 @@ import styles from './testRecord.module.css';
 
 
 interface TestRecordProps {
-  testtype: string;
+  recording_type: string;
 };
 
 export default function TestRecord({
-  testtype = "voice_ah", // 기본값을 "ah"로 설정
+  recording_type = "voice_ah", // 기본값을 "ah"로 설정
 }: TestRecordProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -97,8 +97,6 @@ export default function TestRecord({
           const wavUrl = URL.createObjectURL(convertedWavBlob); // WAV 파일 URL 생성
           setWavAudioUrl(wavUrl); // WAV 파일 URL 상태 저장
           setWavBlob(convertedWavBlob);
-          console.log("Converted WAV Blob:", convertedWavBlob);
-
         } catch (error) {
           console.error("Error converting to WAV:", error);
         }
@@ -156,15 +154,14 @@ export default function TestRecord({
   let nextTest = "/test/sentencetest"
 
   const handleSubmit = async (data: any) => {
-    console.log("handleSubmit called with data:", data);
     // You can use the 'data' received from the SubmitButton if needed
-    nextTest = testtype === 'voice_ah' ? "/test/sentencetest" : "/test/result";
+    nextTest = recording_type === 'voice_ah' ? "/test/sentencetest" : "/test/result";
     router.push(nextTest);
   };
 
-  if (testtype === "voice_ah") {
+  if (recording_type === "voice_ah") {
     testWord = "5초간 \"아\" 발음"
-  } else if (testtype === "voice_sentence") {
+  } else if (recording_type === "voice_sentence") {
     const { testMessages } = useTestStore.getState();
     nextTest = "/test/result"
     if (testMessages && testMessages.length > 0) {
@@ -181,8 +178,8 @@ export default function TestRecord({
     }
 
     const formData = new FormData();
-    formData.append("voice_file", wavBlob, "recording.wav");
-    formData.append("recording_type", testtype);
+    formData.append("voice_file", wavBlob, "uploaded_audio.wav");
+    formData.append("recording_type", recording_type);
 
     const response = await fetch(beApiUrl, {
       method: "POST",
@@ -197,9 +194,9 @@ export default function TestRecord({
     }
 
     const data = await response.json();
-    if (testtype === "voice_ah") {
+    if (recording_type === "voice_ah") {
       setVoiceAh(data);
-    } else if (testtype === "voice_sentence") {
+    } else if (recording_type === "voice_sentence") {
       setVoiceSentence(data);
     }
 

@@ -3,15 +3,15 @@
 /* 페이지 기본 레이아웃 */
 .page {
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--doctor-bg);
   display: flex;
   width: 100%;
 }
 
 /* 좌측 사이드바 */
 .sidebar {
-  background: white;
-  border-right: 1px solid #e9ecef;
+  background: var(--doctor-card);
+  border-right: 1px solid var(--doctor-border);
   padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -44,7 +44,7 @@
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--doctor-border);
 }
 
 /* 사용자 정보 */
@@ -56,7 +56,7 @@
 
 .userName {
   font-weight: 600;
-  color: #212529;
+  color: var(--doctor-text);
   font-size: 1rem;
   margin-bottom: 0.25rem;
 }
@@ -72,13 +72,13 @@
 }
 
 .toggleButton {
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
+  background: var(--doctor-bg);
+  border: 1px solid var(--doctor-border);
   border-radius: 6px;
   padding: 0.5rem;
   cursor: pointer;
   font-size: 0.8rem;
-  color: #6c757d;
+  color: var(--doctor-text-light);
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
@@ -88,9 +88,9 @@
 }
 
 .toggleButton:hover {
-  background: #e9ecef;
-  color: #495057;
-  border-color: #adb5bd;
+  background: var(--gray-light);
+  color: var(--doctor-text);
+  border-color: var(--gray-medium);
 }
 
 /* 네비게이션 */
@@ -108,7 +108,7 @@
   padding: 0.75rem 1rem;
   border-radius: 8px;
   text-decoration: none;
-  color: #6c757d;
+  color: var(--doctor-text-light);
   font-weight: 500;
   transition: all 0.2s ease;
   width: 100%;
@@ -117,13 +117,13 @@
 }
 
 .navItem:hover {
-  background: #f8f9fa;
-  color: #495057;
+  background: var(--doctor-bg);
+  color: var(--doctor-text);
 }
 
 .navItem.active {
-  background: #e9ecef;
-  color: #212529;
+  background: var(--gray-light);
+  color: var(--doctor-text);
   font-weight: 600;
 }
 
@@ -146,7 +146,7 @@
 .mainContent {
   flex: 1;
   padding: 2rem;
-  background: #f8f9fa;
+  background: var(--doctor-bg);
   min-height: 100vh;
   transition: all 0.3s ease;
   margin-right: 2rem; /* 우측 사이드바와의 간격 */
@@ -174,8 +174,8 @@
 
 /* 환자 선택 섹션 (우측 사이드바) */
 .patientSelectionSection {
-  background: white;
-  border-left: 1px solid #e9ecef;
+  background: var(--doctor-card);
+  border-left: 1px solid var(--doctor-border);
   padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -258,7 +258,7 @@
     max-width: 100% !important;
     height: auto;
     border-left: none;
-    border-top: 1px solid #e9ecef;
+    border-top: 1px solid var(--doctor-border);
     padding: 1rem;
   }
   

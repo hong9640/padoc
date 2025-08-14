@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import NavBar from '@/components/molecules/navBar';
+import PatientLayout from '@/components/templates/patientLayout';
 
 import useUserStore from '@/store/userStore';
 import useAuthStore from '@/store/authStore';
@@ -11,13 +11,6 @@ import CalendarPage from '@/components/molecules/calenderMolecule';
 import PatientGraphMolecule from '@/components/molecules/patientGraphMolecule';
 
 import styles from './patientDashboard.module.css';
-
-
-// 네비게이션 탭 목록
-const patientTabs = [
-  { label: '대시보드', path: '/patient/dashboard' },
-  { label: '개인정보', path: '/patient/profile' },
-];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -33,12 +26,12 @@ export default function DashboardPage() {
 
     // 토큰이 없거나 환자가 아닌 경우 홈으로 리다이렉션
     if (!isAuthenticated) {
-      router.push('/?tokenExpired=true');
+      router.push('/');
       return;
     }
     
     if (role !== 'patient') {
-      router.push('/?tokenExpired=true');
+      router.push('/');
       return;
     }
     
@@ -56,12 +49,12 @@ export default function DashboardPage() {
         try {
           const { data, error } = await authenticatedGet('/users/profile');
           if (error) {
-            router.push('/?tokenExpired=true');
+            router.push('/');
             return;
           }
           setUser(data);
         } catch (error) {
-          router.push('/?tokenExpired=true');
+          router.push('/');
         }
       }
     };
@@ -74,66 +67,56 @@ export default function DashboardPage() {
   // 초기화 중이거나 로딩 중이면 로딩 표시
   if (!isInitialized || isLoading) {
     return (
-      <main className={styles.page}>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-          <p>로딩 중...</p>
-        </div>
-      </main>
+      <PatientLayout>
+        <main className={styles.page}>
+          <div className={styles.loadingContainer}>
+            <div className={styles.loadingContent}>
+              <h3 className={styles.loadingText}>로딩 중...</h3>
+            </div>
+          </div>
+        </main>
+      </PatientLayout>
     );
   }
 
   return (
+    <PatientLayout>
       <main className={styles.page}>
-      {/* ✅ surface(흰 프레임) 안의 전역 우측 상단 */}
+        {/* 환자 데이터 섹션 */}
+        <div className={styles.patientDataSection}>
+          <div className={styles.patientData}>
+            <h2 className={styles.patientTitle}>
+              훈련 데이터
+            </h2>
+            
+            <div className={styles.dataContent}>
+              {/* 캘린더 섹션 */}
+              <div className={styles.sectionContainer}>
+                <div className={styles.cardHeader}>
+                  <h3 className={styles.sectionTitle}>훈련 캘린더</h3>
+                  <div className={styles.legend} aria-label="범례">
+                    <span className={`${styles.legendItem} ${styles.legendTrained}`}>훈련</span>
+                    <span className={`${styles.legendItem} ${styles.legendReserved}`}>예약</span>
+                  </div>
+                </div>
+                <div className={styles.cardBody}>
+                  <CalendarPage />
+                </div>
+              </div>
 
-
-      {/* 타이틀 중앙 */}
-      <header className={styles.headerBar}>
-        <h1 className={styles.title}>
-          {userData ? `${userData.full_name}님, 안녕하세요!` : '환자 대시보드'}
-        </h1>
-      </header>
-
-      {/* 탭만 중앙 */}
-      <div
-        className={styles.navRow}
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          marginBottom: '12px',
-          maxWidth: '1200px',
-          marginInline: 'auto',
-        }}
-      >
-        <nav aria-label="페이지 탭" className={styles.navWrap}>
-          <NavBar tabs={patientTabs} />
-        </nav>
-      </div>
-
-      {/* 본문 그리드 */}
-      <section className={styles.grid}>
-        {/* 왼쪽: 캘린더 카드 */}
-        <section className={`${styles.card} ${styles.calendarCard}`} aria-labelledby="calendar-title">
-          <div className={styles.cardHeader}>
-            <h2 id="calendar-title" className={styles.sectionTitle}>훈련 캘린더</h2>
-            <div className={styles.legend} aria-label="범례">
-              <span className={`${styles.legendItem} ${styles.legendTrained}`}>훈련 있음</span>
-              <span className={`${styles.legendItem} ${styles.legendReserved}`}>예약됨</span>
+              {/* 그래프 섹션 */}
+              <div className={styles.sectionContainer}>
+              <div className={styles.cardHeader}>
+                <h3 className={styles.sectionTitle}>훈련 추이</h3>
+                </div>
+                <div className={styles.cardBody}>
+                  <PatientGraphMolecule />
+                </div>
+              </div>
             </div>
           </div>
-          <div className={styles.cardBody}>
-            <CalendarPage />
-          </div>
-        </section>
-
-        {/* 오른쪽: 그래프 카드 (이제 버튼은 전역 플로팅이므로 제거) */}
-        <section className={`${styles.card} ${styles.graphCard}`} aria-labelledby="graph-title">
-          <h2 id="graph-title" className={styles.sectionTitle}>훈련 추이</h2>
-          <div className={styles.cardBody}>
-            <PatientGraphMolecule />
-          </div>
-        </section>
-      </section>
-    </main>
+        </div>
+      </main>
+    </PatientLayout>
   );
 }

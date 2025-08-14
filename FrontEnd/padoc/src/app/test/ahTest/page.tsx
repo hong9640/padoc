@@ -31,7 +31,7 @@ export default function Page() {
           <h2 id="record-title" className={styles.sectionTitle}>녹음하기</h2>
             {/* ✅ 파형 넘침 방지용 래퍼 */}
             <div className={styles.waveClamp}>
-              <TestRecord testtype="voice_ah" />
+              <TestRecord recording_type="voice_ah" />
             </div>
         </section>
 
