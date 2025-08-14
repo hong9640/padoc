@@ -11,7 +11,7 @@ from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
 from app.db import get_session
-from app.exceptions import BadRequestError, BackEndInternalError
+from padoc_common.exceptions import BadRequestError, BackEndInternalError
 from padoc_common.models import (
     CalendarEvent,
 )

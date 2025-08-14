@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib import rc
 import parselmouth
-import app.exceptions as exceptions
+import padoc_common.exceptions as exceptions
 import soundfile as sf
 
 # Pydantic 모델들을 import 합니다. (실제 경로에 맞게 수정해주세요)

@@ -12,7 +12,7 @@ from app.services import auth_service
 from app.services.users_service import schedules_service
 from padoc_common.models.enums import UserRoleEnum
 from padoc_common.models import Account
-from app.exceptions import BackEndInternalError, PermissionDeniedError
+from padoc_common.exceptions import BackEndInternalError, PermissionDeniedError
 
 
 router = APIRouter(

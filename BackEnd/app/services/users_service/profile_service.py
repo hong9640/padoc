@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
-from app.exceptions import BackEndInternalError
+from padoc_common.exceptions import BackEndInternalError
 from padoc_common.models import (
     Account,
     Doctor,

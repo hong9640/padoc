@@ -14,7 +14,7 @@ from padoc_common.schemas.dashboard import (
 from padoc_common.schemas.base import ErrorResponse
 from padoc_common.models.patients import Patient
 from padoc_common.models.doctors import Doctor
-import app.exceptions as exc
+import padoc_common.exceptions as exc
 from padoc_common.models.enums import UserRoleEnum
 from app.services.features_service import nest_ah_features
 

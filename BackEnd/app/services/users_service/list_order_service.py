@@ -6,7 +6,7 @@ from sqlmodel import select
 
 from padoc_common.models import DoctorPatientViewSetting, PatientDoctorAccess
 from padoc_common.models.enums import ConnectionStatusEnum, UserRoleEnum
-from app.exceptions import PermissionDeniedError
+from padoc_common.exceptions import PermissionDeniedError
 from padoc_common.schemas.list_order import PatientOrder
 from app.services.users_service.connection_service import get_connection_list
 

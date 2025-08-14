@@ -1,29 +1,28 @@
 # voice_analysis_server/main.py
-import sys
 import os
+from dotenv import load_dotenv
 
-# 프로젝트 루트 디렉토리를 Python 경로에 추가하여 모듈 임포트 문제 해결
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# .env 파일 로드
+load_dotenv()
 
 import io
 import uvicorn
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from dotenv import load_dotenv
+
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 
 # Pydantic 스키마 및 사용자 정의 예외 import
 from padoc_common.schemas.base import ErrorResponse
 from padoc_common.schemas.features import AhFeatures, SentenceFeatures, ParkinsonPredictionResult
-import app.exceptions as exceptions
+import padoc_common.exceptions as exceptions
 
 # 분석 모듈 import
 from voice_analysis_server.ai_model.parkins_prediction import ParkinsPredictionModel
 from voice_analysis_server.voice_feature.praat_ah import extract_ah_features
 from voice_analysis_server.voice_feature.praat_sentence import extract_sentence_features
 
-# .env 파일 로드
-load_dotenv()
+
 
 # --- 모델 로딩 및 생명주기 관리 ---
 ml_models = {}
@@ -165,5 +164,5 @@ async def predict_parkinsons(
 # --- 서버 실행 ---
 if __name__ == "__main__":
     # 환경변수에서 포트 번호를 가져오되, 없으면 8001을 기본값으로 사용
-    port = int(os.getenv("VOICE_ANALYSIS_SERV_PORT"))
+    port = int(os.getenv("voice_analysis_server_SERV_PORT"))
     uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)

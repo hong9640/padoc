@@ -10,8 +10,8 @@ from padoc_common.models.patient_doctor_access import PatientDoctorAccess
 from padoc_common.models.enums import UserRoleEnum, ConnectionStatusEnum
 from padoc_common.models import Doctor, Patient, Account
 
-from app.exceptions import AlreadyConnectedError, BadRequestError
-import app.exceptions as exc
+from padoc_common.exceptions import AlreadyConnectedError, BadRequestError
+import padoc_common.exceptions as exc
 
 from padoc_common.schemas.connection import Connection
 

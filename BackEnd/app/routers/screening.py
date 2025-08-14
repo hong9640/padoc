@@ -5,7 +5,7 @@ import httpx
 from padoc_common.models.enums import RecordingTypeEnum
 from padoc_common.schemas.screening import ScreeningResponse
 from padoc_common.schemas.base import ErrorResponse
-from app.exceptions import BackEndInternalError
+from padoc_common.exceptions import BackEndInternalError
 
 MODEL_SERV_URL = os.getenv("MODEL_SERV_URL")
 

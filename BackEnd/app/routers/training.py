@@ -23,7 +23,7 @@ from app.services import training_service
 from padoc_common.models import Account
 from app.services import auth_service
 from padoc_common.schemas.base import ErrorResponse
-from app.exceptions import BadRequestError, PermissionDeniedError
+from padoc_common.exceptions import BadRequestError, PermissionDeniedError
 
 
 router = APIRouter(

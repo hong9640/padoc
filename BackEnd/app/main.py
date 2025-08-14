@@ -22,7 +22,7 @@ load_dotenv()
 # 이제 다른 모듈들을 상대 경로로 안전하게 임포트합니다.
 from app.db import create_db_and_tables
 from app.routers import auth, dashboard, users, training, screening
-from app.exceptions import (
+from padoc_common.exceptions import (
     InvalidCredentialsError, 
     LicenseVerificationError, 
     DuplicateIdError,

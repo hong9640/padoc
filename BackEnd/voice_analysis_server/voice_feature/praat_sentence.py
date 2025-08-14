@@ -7,7 +7,7 @@ from parselmouth.praat import call
 from scipy.signal import get_window
 
 # Pydantic 모델 및 사용자 정의 예외를 import 합니다.
-import app.exceptions as exceptions
+import padoc_common.exceptions as exceptions
 from padoc_common.schemas.features import SentenceFeatures, SamplingData, DataPoint
 
 # ========= 파라미터 (기존과 동일) =========

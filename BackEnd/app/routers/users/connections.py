@@ -3,8 +3,8 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.exceptions import PermissionDeniedError
-import app.exceptions as exc
+from padoc_common.exceptions import PermissionDeniedError
+import padoc_common.exceptions as exc
 from app.db import get_session
 
 from padoc_common.models.enums import ConnectionStatusEnum, UserRoleEnum

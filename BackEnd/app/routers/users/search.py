@@ -9,7 +9,7 @@ from padoc_common.schemas.search import UserSearchResponse
 from app.services import auth_service
 from padoc_common.models import Account
 from padoc_common.models.enums import UserRoleEnum
-from app.exceptions import PermissionDeniedError, BadRequestError
+from padoc_common.exceptions import PermissionDeniedError, BadRequestError
 
 
 router = APIRouter(prefix="/search", tags=["search"])

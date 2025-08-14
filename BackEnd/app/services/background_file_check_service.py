@@ -5,7 +5,7 @@ import botocore
 import httpx
 from app import db, storage
 from padoc_common.models import Account, AhFeatures, SentenceFeatures
-from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
+from padoc_common.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
 from padoc_common.models.enums import FileStatusEnum, RecordingTypeEnum
 from botocore.exceptions import ClientError
 from sqlalchemy.ext.asyncio import AsyncSession

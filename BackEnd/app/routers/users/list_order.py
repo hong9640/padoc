@@ -9,7 +9,7 @@ from app.services import auth_service
 from app.services.users_service import list_order_service
 from padoc_common.models import Account
 from padoc_common.models.enums import UserRoleEnum
-from app.exceptions import PermissionDeniedError, NotFoundError
+from padoc_common.exceptions import PermissionDeniedError, NotFoundError
 
 
 router = APIRouter(prefix="/list-order", tags=["list-order"])

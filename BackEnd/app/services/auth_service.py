@@ -15,7 +15,7 @@ from sqlmodel import select
 from sqlalchemy.orm import selectinload
 
 from app.db import get_session
-from app.exceptions import InvalidCredentialsError, LicenseVerificationError
+from padoc_common.exceptions import InvalidCredentialsError, LicenseVerificationError
 from padoc_common.models.accounts import Account
 from padoc_common.models.doctors import Doctor, DoctorCreate
 from padoc_common.models.enums import UserRoleEnum

@@ -10,7 +10,7 @@ from app import db, storage
 from padoc_common.models import Account, AhFeatures, SentenceFeatures, PatientDoctorAccess
 from padoc_common.models.enums import FileStatusEnum, RecordingTypeEnum
 from padoc_common.models.voice_records import VoiceRecord, VoiceRecordCreate
-from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
+from padoc_common.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
 from padoc_common.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,

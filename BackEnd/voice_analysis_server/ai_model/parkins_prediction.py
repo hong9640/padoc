@@ -5,7 +5,7 @@ import numpy as np
 import tensorflow as tf
 
 # Pydantic 모델 및 사용자 정의 예외 import
-import app.exceptions as exceptions
+import padoc_common.exceptions as exceptions
 from padoc_common.schemas.features import ParkinsonPredictionResult
 import matplotlib.pyplot as plt
 from PIL import Image
@@ -34,6 +34,15 @@ class ParkinsPredictionModel:
                 print(f"파킨슨병 예측 모델을 로드합니다: {MODEL_PATH}")
                 cls.model = tf.keras.models.load_model(MODEL_PATH)
                 print("모델 로딩에 성공했습니다.")
+                """
+                모델 워밍업을 위해 (1, 224, 224, 3) 형태의
+                더미 데이터를 생성하여 미리 예측을 수행합니다.
+                """
+                # 1개의 배치, 224x224 크기, 3개 채널(RGB)을 가진 더미 텐서 생성
+                dummy_input = tf.zeros((1, 224, 224, 3), dtype=tf.float32)
+                
+                # 더미 데이터로 예측을 수행하여 모델을 '워밍업'합니다.
+                cls.model.predict(dummy_input)
             except (IOError, ImportError) as e:
                 raise exceptions.BackEndInternalError(f"예측 모델({MODEL_PATH})을 불러오는 데 실패했습니다.") from e
         return cls._instance
