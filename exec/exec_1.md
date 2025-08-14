@@ -2,9 +2,9 @@
 
 ## 사용한 jvm, 웹서버, was 제품 등의 종류와 설정 값, 버전(IDE버전 포함)
 - Python 인터프리터 : Python 3.11.9
-- 웹서버 (Web Server): Nginx
+- 웹서버 (Web Server): Nginx 1.29.1
 - WAS : Uvicorn 0.35.0
-- 컨테이너 : Docker Engine 4.44.1
+- 컨테이너 : Docker Engine 28.3.2
 - IDE : Visual Studio Code 1.103.1
 
 ## DB 접속 정보 등 프로젝트(ERD)에 활용되는 주요 계정 및 프로퍼티가 정의된 파일 목록
