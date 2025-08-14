@@ -1,16 +1,16 @@
 import io
-from typing import Dict, Any, Optional, List
+import json
+import asyncio
+import pathlib
 import numpy as np
 import parselmouth
 import soundfile as sf
 from parselmouth.praat import call
 from scipy.signal import get_window
 
-# Pydantic 모델 및 사용자 정의 예외를 import 합니다.
-import padoc_common.exceptions as exceptions
-from padoc_common.schemas.features import SentenceFeatures, SamplingData, DataPoint
-
-# ========= 파라미터 (기존과 동일) =========
+# ============================
+# 1. 파라미터 정의
+# ============================
 PITCH_FLOOR = 75
 PITCH_CEIL = 600
 LH_SPLIT_HZ = 4000.0
@@ -24,7 +24,9 @@ INTENSITY_MIN_DB = 100
 INTENSITY_TIME_STEP = 0.025
 PITCH_TIME_STEP = 0.0
 
-# ========= 도우미 함수 (기존과 동일) =========
+# ============================
+# 2. 도우미 함수
+# ============================
 def _extract_mono(snd: parselmouth.Sound) -> parselmouth.Sound:
     """사운드 객체에서 단일 채널을 추출합니다."""
     if snd.n_channels == 2:
@@ -32,7 +34,7 @@ def _extract_mono(snd: parselmouth.Sound) -> parselmouth.Sound:
     return snd
 
 def compute_cpp_numpy(snd: parselmouth.Sound, fmin: float = 60.0, fmax: float = 330.0) -> float:
-    # ... (내부 로직은 변경 없음)
+    """CPPS (Cepstral Peak Prominence Smoothed) 값을 계산합니다."""
     snd = _extract_mono(snd)
     if snd.sampling_frequency != CPPS_FS_TARGET:
         snd = parselmouth.praat.call(snd, "Resample...", CPPS_FS_TARGET, 50)
@@ -68,7 +70,7 @@ def compute_cpp_numpy(snd: parselmouth.Sound, fmin: float = 60.0, fmax: float = 
     return float(np.mean(cpp_list)) if cpp_list else float("nan")
 
 def compute_lh_ratio_series(snd: parselmouth.Sound) -> np.ndarray:
-    # ... (내부 로직은 변경 없음)
+    """L/H Ratio (Low-to-High frequency energy ratio) 시계열 데이터를 계산합니다."""
     snd = _extract_mono(snd)
     sr = snd.sampling_frequency
     signal = snd.values[0]
@@ -93,7 +95,7 @@ def compute_lh_ratio_series(snd: parselmouth.Sound) -> np.ndarray:
     return np.array(lh_db_list, dtype=float)
 
 def estimate_csid_awan2016(cpp: float, lh_series_db: np.ndarray) -> float:
-    # ... (내부 로직은 변경 없음)
+    """CSID (Cepstral/Spectral Index of Dysphonia) 값을 추정합니다."""
     if lh_series_db.size == 0 or not np.isfinite(cpp):
         return float("nan")
     lh_mean = float(np.mean(lh_series_db))
@@ -102,36 +104,33 @@ def estimate_csid_awan2016(cpp: float, lh_series_db: np.ndarray) -> float:
     return float(csid)
 
 
-# ========= 메인 추출 함수 (수정됨) =========
-async  def extract_sentence_features(voice_data: bytes) -> SentenceFeatures:
+# ============================
+# 3. 메인 추출 함수
+# ============================
+async def extract_sentence_features(voice_data: bytes) -> dict:
     """
-    음성 데이터에서 CPPS, CSID 및 시계열 데이터를 추출하여 SentenceFeatures 모델로 반환합니다.
-
-    Args:
-        voice_data (bytes): WAV 형식의 음성 데이터 (바이트 스트림).
-
-    Returns:
-        SentenceFeatures: 추출된 특징들을 담은 Pydantic 모델 객체.
-    
-    Raises:
-        exceptions.BackEndInternalError: 음성 특징 추출 중 오류가 발생할 경우.
+    음성 데이터에서 CPPS, CSID 및 시계열 데이터를 추출하여 딕셔너리로 반환합니다.
     """
     try:
-        samples, sampling_rate = sf.read(io.BytesIO(voice_data))
-        snd = parselmouth.Sound(samples, sampling_rate)
-        snd = _extract_mono(snd)
+        samples, sampling_frequency = sf.read(io.BytesIO(voice_data))
+        
+        # 스테레오(2D 배열)인 경우, 채널을 평균내어 모노(1D 배열)로 변환
+        if samples.ndim == 2:
+            samples = samples.mean(axis=1)
 
-        # CPPS, L/H ratio, CSID 계산 (기존과 동일)
+        snd = parselmouth.Sound(samples, sampling_frequency=sampling_frequency)
+
+        # CPPS, L/H ratio, CSID 계산
         cpp = compute_cpp_numpy(snd)
         lh_series = compute_lh_ratio_series(snd)
         csid = estimate_csid_awan2016(cpp, lh_series)
 
-        # Intensity/Pitch 정보 추출 (기존과 동일)
+        # Intensity/Pitch 정보 추출
         intensity = call(snd, "To Intensity...", INTENSITY_MIN_DB, INTENSITY_TIME_STEP, True)
         pitch = call(snd, "To Pitch...", PITCH_TIME_STEP, PITCH_FLOOR, PITCH_CEIL)
         
         times = intensity.xs()
-        data_points: List[Dict[str, float]] = []
+        data_points = []
         for t in times:
             energy = intensity.get_value(t)
             frequency = pitch.get_value_at_time(t)
@@ -139,19 +138,60 @@ async  def extract_sentence_features(voice_data: bytes) -> SentenceFeatures:
             frequency_val = float(np.nan_to_num(frequency))
             data_points.append({"energy": energy_val, "frequency": frequency_val})
 
-        # SentenceFeatures 모델 객체 생성을 위한 데이터 준비
-        sampling_data = SamplingData(
-            sampling_rate=float(snd.sampling_frequency),
-            data_points=data_points  # Pydantic이 이 딕셔너리 리스트를 DataPoint 객체 리스트로 변환합니다.
-        )
+        # 최종 결과를 딕셔너리 형태로 구성
+        sampling_data = {
+            "sampling_rate": float(snd.sampling_frequency),
+            # "data_points": data_points
+        }
         
-        # 준비된 데이터로 SentenceFeatures 모델 객체를 생성하여 반환
-        return SentenceFeatures(
-            cpp=cpp,
-            csid=csid,
-            sampling_data=sampling_data
-        )
+        return {
+            "cpp": cpp,
+            "csid": csid,
+            "sampling_data": sampling_data
+        }
 
     except Exception as e:
-        # 오류 발생 시 None을 반환하는 대신, 구체적인 예외를 발생시킵니다.
-        raise exceptions.BackEndInternalError(f"문장 특징 추출 중 오류 발생: {e}")
+        raise ValueError(f"문장 특징 추출 중 오류 발생: {e}")
+
+
+# ============================
+# 4. 스크립트 직접 실행을 위한 메인 블록
+# ============================
+async def main():
+    """
+    로컬 오디오 파일을 읽어 문장 특성을 추출하고 출력하는 메인 함수
+    """
+    # --- 중요 ---
+    # 분석하고 싶은 오디오 파일의 이름을 여기에 적어주세요.
+    # 파일은 이 스크립트와 같은 폴더에 있어야 합니다.
+    AUDIO_FILE_NAME = "SangYeob_SE_3.wav"
+    # --- 중요 ---
+
+    audio_file_path = pathlib.Path(AUDIO_FILE_NAME)
+
+    if not audio_file_path.is_file():
+        print(f"오류: '{audio_file_path}' 파일을 찾을 수 없습니다.")
+        print("스크립트와 같은 폴더에 오디오 파일이 있는지 확인해주세요.")
+        return
+
+    print(f"오디오 파일 분석 중: {audio_file_path}...")
+    try:
+        # 파일을 바이너리 모드('rb')로 읽어서 바이트 데이터로 가져옵니다.
+        with open(audio_file_path, "rb") as f:
+            voice_data = f.read()
+
+        # 비동기 함수를 'await'으로 호출하여 특징을 추출합니다.
+        features = await extract_sentence_features(voice_data)
+
+        # 결과 출력 (JSON 형식으로 보기 좋게)
+        print("\n--- 추출된 문장 특성 ---")
+        print(json.dumps(features, indent=4, ensure_ascii=False))
+        print("--------------------------\n")
+
+    except Exception as e:
+        print(f"실행 중 오류 발생: {e}")
+
+
+if __name__ == "__main__":
+    # 이 스크립트 파일이 직접 실행될 때만 아래 코드가 동작합니다.
+    asyncio.run(main())
