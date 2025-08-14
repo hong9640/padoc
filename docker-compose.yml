@@ -38,6 +38,17 @@ services:
       - padoc-network
     restart: unless-stopped
 
+  padoc-data-proc-serv:
+    image: i13a106.p.ssafy.io:5000/padoc-data-proc-serv
+    container_name: padoc-dps
+    ports:
+      - "8001:8001"
+    env_file:
+      - /home/ubuntu/PaDocService/docker/secure/.env
+    networks:
+      - padoc-network
+    restart: unless-stopped
+
   padoc-frontend:
     image: i13a106.p.ssafy.io:5000/padoc_frontend
     container_name: padoc-frontend
