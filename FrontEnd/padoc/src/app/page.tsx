@@ -1,14 +1,14 @@
 // src/app/page.tsx
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import LoginComponent from '@/components/organisms/loginComponent';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';
 import useAuthStore from '@/store/authStore';
 import { useSearchParams } from 'next/navigation';
 
-export default function Home() {
+function HomeContent() {
   const { isAuthenticated, role, isInitialized } = useAuthStore();
   const searchParams = useSearchParams();
 
@@ -117,5 +117,55 @@ export default function Home() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={
+      <main
+        style={{
+          boxSizing: 'border-box',
+          backgroundColor: 'var(--bg)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '2rem',
+        }}
+      >
+        <h1
+          style={{
+            fontSize: '2.5rem',
+            fontWeight: 700,
+            color: 'var(--ink)',
+            margin: '0 0 0.5rem 0',
+            textAlign: 'center',
+          }}
+        >
+          Pakinson Doctor, PaDoc
+        </h1>
+        <h2
+          style={{
+            fontSize: '1.25rem',
+            color: 'var(--sub)',
+            margin: '0 0 2rem 0',
+            textAlign: 'center',
+          }}
+        >
+          파킨슨병 진단 권유 및 음성 트레이닝 서비스, 파닥입니다.
+        </h2>
+        <div style={{ textAlign: 'center' }}>
+          <h3 style={{
+            fontSize: '1.5rem',
+            color: 'var(--ink)',
+            marginTop: '5rem',
+          }}>
+            로딩 중...
+          </h3>
+        </div>
+      </main>
+    }>
+      <HomeContent />
+    </Suspense>
   );
 }
