@@ -141,7 +141,7 @@ async def extract_sentence_features(voice_data: bytes) -> dict:
         # 최종 결과를 딕셔너리 형태로 구성
         sampling_data = {
             "sampling_rate": float(snd.sampling_frequency),
-            # "data_points": data_points
+            "data_points": data_points
         }
         
         return {
