@@ -57,7 +57,7 @@ push_image:
     # $CI_REGISTRY_USER, $CI_REGISTRY_PASSWORD, $CI_REGISTRY
     # 이 변수들은 GitLab Container Registry를 사용할 때 자동으로 생성됩니다.
     # Docker Hub를 사용한다면 Settings > CI/CD > Variables에서 직접 변수를 만들어야 합니다.
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USERNAME" --password-stdin $REGISTRY_PATH
 
   script:
     - echo "빌드된 Docker 이미지를 푸시합니다..."
