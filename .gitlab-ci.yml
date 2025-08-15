@@ -6,10 +6,11 @@ stages:
 # 1. Node.js 프론트엔드 빌드 작업
 build_frontend:
   stage: build
-  image: node:18-alpine
+  image: node:20
   script:
     - echo "프론트엔드 프로젝트를 빌드합니다..."
     - cd ./FrontEnd/padoc
+    - rm package-lock.json
     - npm install
     - npm run build
   artifacts:
@@ -19,6 +20,8 @@ build_frontend:
       - ./FrontEnd/padoc/package.json 
       - ./FrontEnd/padoc/package-lock.json 
     expire_in: 1 hour
+  tags:
+    - node
 
 # 3. 최종 Docker 이미지 빌드
 build_image:
@@ -27,6 +30,8 @@ build_image:
   image: docker:20.10.16
   services:
     - docker:20.10.16-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "" # <--- 이 라인 추가
   script:
     - echo "최종 Docker 이미지를 빌드하고 푸시합니다..."
     - docker build -t $REGISTRY_PATH/padoc-frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
@@ -35,8 +40,8 @@ build_image:
   # 이 작업은 build_frontend와 build_backend 작업이 성공해야만 실행됩니다.
   needs:
     - build_frontend
-  
-  
+  tags:
+    - docker
   only:
     - master
 
@@ -46,7 +51,8 @@ push_image:
   image: docker:20.10.16
   services:
     - docker:20.10.16-dind
-  
+  variables:
+    DOCKER_TLS_CERTDIR: "" # <--- 이 라인 추가
   # script 실행 전에 먼저 Docker Registry에 로그인합니다.
   before_script:
     # GitLab CI/CD에 미리 정의된 변수들을 사용하여 로그인합니다.
@@ -61,9 +67,10 @@ push_image:
     # 이전 'build' 스테이지에서 빌드하고 태그한 이미지들을 푸시합니다.
     # 이미지 이름과 태그는 build 스테이지에서 사용한 것과 정확히 일치해야 합니다.
     # $CI_REGISTRY_IMAGE는 'registry.gitlab.com/your-group/your-project' 같은 주소입니다.
-    - docker push $CI_REGISTRY_IMAGE/padoc-frontend:latest
-    - docker push $CI_REGISTRY_IMAGE/padoc-backend:latest
-    - docker push $CI_REGISTRY_IMAGE/padoc-voice-analysis:latest
-
+    - docker push $REGISTRY_PATH/padoc-frontend:latest
+    - docker push $REGISTRY_PATH/padoc-backend:latest
+    - docker push $REGISTRY_PATH/padoc-voice-analysis:latest
+  tags:
+    - docker
   only:
     - master
