@@ -16,9 +16,6 @@ build_image:
     - docker build -t $REGISTRY_PATH/padoc-frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
     - docker build -t $REGISTRY_PATH/padoc-backend:latest -f ./BackEnd/Dockerfile.app ./BackEnd
     - docker build -t $REGISTRY_PATH/padoc_voice_analysis:latest -f ./BackEnd/Dockerfile.VAS ./BackEnd
-  # 이 작업은 build_frontend와 build_backend 작업이 성공해야만 실행됩니다.
-  needs:
-    - build_frontend
   tags:
     - docker
   only:
