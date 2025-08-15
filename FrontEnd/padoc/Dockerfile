@@ -1,13 +1,13 @@
 # Dockerfile for Next.js application
-FROM node:18-slim AS base
+FROM node:20 AS base
 
 # Install dependencies only when needed
 FROM base AS deps
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
-COPY package.json package-lock.json* ./
-RUN npm ci --only=production
+COPY package.json ./
+RUN npm install
 
 # Production image, copy all the files and run next
 FROM base AS runner
