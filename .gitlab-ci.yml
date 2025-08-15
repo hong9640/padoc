@@ -15,25 +15,9 @@ build_frontend:
   artifacts:
     paths:
       - ./FrontEnd/padoc/.next/ # 빌드 결과물을 다음 스테이지로 전달
-    expire_in: 1 hour
-
-# 2. Python 백엔드 의존성 설치 작업 (가상환경 사용)
-build_backend:
-  stage: build
-  image: python:3.13-slim
-  script:
-    - echo "백엔드 가상환경을 설정하고 의존성을 설치합니다..."
-    - cd ./BackEnd
-    - python3 -m venv venv
-    - source venv/bin/activate
-    - pip install --upgrade pip
-    - pip install -r requirements.txt # 프로젝트에 맞게 경로 수정
-    # 여기에 데이터베이스 마이그레이션이나 테스트 코드를 추가할 수 있습니다.
-  artifacts:
-    paths:
-      - ./BackEnd/venv/ # 설치된 라이브러리를 다음 스테이지로 전달
-      # Django 프로젝트의 경우 static 파일 등도 추가
-      # - backend/staticfiles/
+      - ./FrontEnd/padoc/public/ 
+      - ./FrontEnd/padoc/package.json 
+      - ./FrontEnd/padoc/package-lock.json 
     expire_in: 1 hour
 
 # 3. 최종 Docker 이미지 빌드
@@ -45,9 +29,41 @@ build_image:
     - docker:20.10.16-dind
   script:
     - echo "최종 Docker 이미지를 빌드하고 푸시합니다..."
-    - docker build -t $REGISTRY_PATH/padoc-frontend:latest ./FrontEnd/padoc
-    - docker build -t $REGISTRY_PATH/padoc-backend:latest ./BackEnd
+    - docker build -t $REGISTRY_PATH/padoc-frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
+    - docker build -t $REGISTRY_PATH/padoc-backend:latest -f ./BackEnd/Dockerfile.app ./BackEnd
+    - docker build -t $REGISTRY_PATH/padoc_voice_analysis:latest -f ./BackEnd/Dockerfile.VAS ./BackEnd
   # 이 작업은 build_frontend와 build_backend 작업이 성공해야만 실행됩니다.
   needs:
     - build_frontend
-    - build_backend
+  
+  
+  only:
+    - master
+
+push_image:
+  stage: deploy
+  # Docker 명령어를 사용하기 위해 Docker-in-Docker 환경 설정
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  
+  # script 실행 전에 먼저 Docker Registry에 로그인합니다.
+  before_script:
+    # GitLab CI/CD에 미리 정의된 변수들을 사용하여 로그인합니다.
+    # $CI_REGISTRY_USER, $CI_REGISTRY_PASSWORD, $CI_REGISTRY
+    # 이 변수들은 GitLab Container Registry를 사용할 때 자동으로 생성됩니다.
+    # Docker Hub를 사용한다면 Settings > CI/CD > Variables에서 직접 변수를 만들어야 합니다.
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+
+  script:
+    - echo "빌드된 Docker 이미지를 푸시합니다..."
+    
+    # 이전 'build' 스테이지에서 빌드하고 태그한 이미지들을 푸시합니다.
+    # 이미지 이름과 태그는 build 스테이지에서 사용한 것과 정확히 일치해야 합니다.
+    # $CI_REGISTRY_IMAGE는 'registry.gitlab.com/your-group/your-project' 같은 주소입니다.
+    - docker push $CI_REGISTRY_IMAGE/padoc-frontend:latest
+    - docker push $CI_REGISTRY_IMAGE/padoc-backend:latest
+    - docker push $CI_REGISTRY_IMAGE/padoc-voice-analysis:latest
+
+  only:
+    - master
