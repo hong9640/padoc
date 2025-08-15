@@ -30,11 +30,9 @@ async def analyze_voice(
     IoT 기기에서 음성 파일을 받아 AI 모델로 분석하고, 그 결과를 즉시 반환합니다.
     이 엔드포인트는 인증이 필요 없으며, 결과를 데이터베이스에 저장하지 않습니다.
     """
-    file_content = await voice_file.read()
-
-    # 4. 모델 서버로 보낼 multipart/form-data를 구성합니다.
-    #    FastAPI가 받은 형식과 동일하게 구성하여 전달합니다.
-    files = {'voice_file': (voice_file.filename, file_content, voice_file.content_type)}
+    # httpx에 파일의 내용을 읽는 대신, 파일 스트림 객체 자체를 전달합니다.
+    # FastAPI의 UploadFile 객체는 .file 속성을 통해 내부 파일 스트림에 접근할 수 있습니다.
+    files = {'voice_file': (voice_file.filename, voice_file.file, voice_file.content_type)}
 
     # 5. httpx를 사용하여 모델 서버에 비동기 POST 요청을 보냅니다.
     async with httpx.AsyncClient() as client:

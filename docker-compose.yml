@@ -1,5 +1,3 @@
-version: '3.8'
-
 volumes:
   registry-image-data:
   registry-auth:
@@ -24,7 +22,7 @@ services:
     restart: unless-stopped
 
   padoc-backend:
-    image: i13a106.p.ssafy.io/padoc_backend
+    image: i13a106.p.ssafy.io:5000/padoc_backend
     container_name: padoc-backend
     ports:
       - "${MAIN_SERV_PORT}:${MAIN_SERV_PORT}"
@@ -37,10 +35,10 @@ services:
       - "service-component"
 
   padoc-voice-analysis:
-    image: i13a106.p.ssafy.io/padoc_padoc_voice_analysis
+    image: i13a106.p.ssafy.io:5000/padoc_voice_analysis
     container_name: padoc-voice-analysis
     ports:
-      - "${MAIN_SERV_PORT}:${MAIN_SERV_PORT}"
+      - "${VOICE_ANALYSIS_SERV_PORT}:${VOICE_ANALYSIS_SERV_PORT}"
     volumes:
       - ${BASE_DIR}/docker/model/savemodel_101_all_Dense_32.h5:/resource/savemodel_101_all_Dense_32.h5
     env_file:
@@ -51,19 +49,8 @@ services:
     profiles:
       - "service-component"
 
-  padoc-data-proc-serv:
-    image: i13a106.p.ssafy.io:5000/padoc-data-proc-serv
-    container_name: padoc-dps
-    ports:
-      - "8001:8001"
-    env_file:
-      - /home/ubuntu/PaDocService/docker/secure/.env
-    networks:
-      - padoc-network
-    restart: unless-stopped
-
   padoc-frontend:
-    image: i13a106.p.ssafy.io/padoc_frontend
+    image: i13a106.p.ssafy.io:5000/padoc_frontend
     container_name: padoc-frontend
     ports:
       - "${FRONT_END_SERV_PORT}:${FRONT_END_SERV_PORT}"
@@ -104,8 +91,6 @@ services:
       - REGISTRY_AUTH=htpasswd
       - REGISTRY_AUTH_HTPASSWD_REALM="Registry Realm"
       - REGISTRY_AUTH_HTPASSWD_PATH=/auth/htpasswd
-      - REGISTRY_HTTP_ADDR=0.0.0.0:5000
-      - REGISTRY_HTTP_HOST=https://i13a106.p.ssafy.io
     networks:
       - padoc-network
     restart: unless-stopped
