@@ -1,4 +1,4 @@
-from app.schemas.features import AhFeatures as AhFeaturesResponse, FlatAhFeatures
+from padoc_common.schemas.features import AhFeatures as AhFeaturesResponse, FlatAhFeatures
 
 
 def flatten_ah_features(nested_response: AhFeaturesResponse) -> FlatAhFeatures:

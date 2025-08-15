@@ -14,10 +14,10 @@ print("DEBUG: Importing app.db.engine...")
 from app.db import engine 
 print("DEBUG: app.db.engine imported.")
 
-# 3. app.models 패키지를 임포트합니다. 이것이 모든 모델을 로드하여 SQLModel.metadata를 채웁니다.
-print("DEBUG: Importing app.models...")
-import app.models 
-print("DEBUG: app.models imported.")
+# 3. padoc_common.models 패키지를 임포트합니다. 이것이 모든 모델을 로드하여 SQLModel.metadata를 채웁니다.
+print("DEBUG: Importing padoc_common.models...")
+import padoc_common.models 
+print("DEBUG: padoc_common.models imported.")
 
 from sqlmodel import SQLModel # SQLModel.metadata를 사용하기 위해 임포트
 print("DEBUG: SQLModel imported.")

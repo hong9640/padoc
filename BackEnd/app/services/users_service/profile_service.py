@@ -5,14 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
-from app.exceptions import BackEndInternalError
-from app.models import (
+from padoc_common.exceptions import BackEndInternalError
+from padoc_common.models import (
     Account,
     Doctor,
     Patient,
 )
-from app.models.enums import UserRoleEnum
-from app.schemas.profile import DoctorWithAccountId, PatientWithAccountId, UpdateProfileRequest
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.schemas.profile import DoctorWithAccountId, PatientWithAccountId, UpdateProfileRequest
 
 
 async def get_profile(

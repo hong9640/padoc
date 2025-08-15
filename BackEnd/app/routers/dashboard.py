@@ -6,16 +6,16 @@ from datetime import date, timedelta
 from app.db import get_session
 from app.services import auth_service, dashboard_service
 from app.services.users_service import connection_service
-from app.schemas.dashboard import (
+from padoc_common.schemas.dashboard import (
     AdvTrainingInformationList as PatientDashboardResponse,
     VoiceInformation,
     VoiceInformationList as DoctorDashboardResponse,
 )
-from app.schemas.base import ErrorResponse
-from app.models.patients import Patient
-from app.models.doctors import Doctor
-import app.exceptions as exc
-from app.models.enums import UserRoleEnum
+from padoc_common.schemas.base import ErrorResponse
+from padoc_common.models.patients import Patient
+from padoc_common.models.doctors import Doctor
+import padoc_common.exceptions as exc
+from padoc_common.models.enums import UserRoleEnum
 from app.services.features_service import nest_ah_features
 
 router = APIRouter(

@@ -4,13 +4,13 @@ import boto3
 from botocore.exceptions import ClientError
 import botocore
 import os
-from app.schemas.base import SuccessResponse
+from padoc_common.schemas.base import SuccessResponse
 from sqlmodel import select
 from app import storage
 from app import db
-from app.models.enums import UserRoleEnum
-from app.models.voice_records import VoiceRecord
-from app.schemas.training import (
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.models.voice_records import VoiceRecord
+from padoc_common.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,
     AdvTrainingInfromation,
@@ -20,10 +20,10 @@ from app.schemas.training import (
     TrainingBasicDownloadResponse,
 )
 from app.services import training_service
-from app.models import Account
+from padoc_common.models import Account
 from app.services import auth_service
-from app.schemas.base import ErrorResponse
-from app.exceptions import BadRequestError, PermissionDeniedError
+from padoc_common.schemas.base import ErrorResponse
+from padoc_common.exceptions import BadRequestError, PermissionDeniedError
 
 
 router = APIRouter(

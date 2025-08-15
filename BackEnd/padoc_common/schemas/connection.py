@@ -4,7 +4,7 @@ from typing import List
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.enums import ConnectionStatusEnum
+from padoc_common.models.enums import ConnectionStatusEnum
 
 
 class ConnectionRequestPayload(BaseModel):

@@ -3,9 +3,9 @@ from enum import Enum
 from typing import Optional, List, TYPE_CHECKING, Any, Union
 from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
-from app.schemas.auth import PatientProfile
-from app.schemas.auth import DoctorProfile
-from app.schemas.auth import GenderEnum
+from padoc_common.schemas.auth import PatientProfile
+from padoc_common.schemas.auth import DoctorProfile
+from padoc_common.schemas.auth import GenderEnum
 # --- 응답용 프로필 (DB ID 포함) ---
 class PatientWithAccountId(PatientProfile):
     """DB ID가 포함된 환자 정보"""

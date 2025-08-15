@@ -11,13 +11,13 @@ from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
 from app.db import get_session
-from app.exceptions import BadRequestError, BackEndInternalError
-from app.models import (
+from padoc_common.exceptions import BadRequestError, BackEndInternalError
+from padoc_common.models import (
     CalendarEvent,
 )
-from app.models.enums import UserRoleEnum
-from app.schemas.profile import DoctorWithAccountId, PatientWithAccountId
-from app.schemas.schedule import ScheduleCreate, ScheduleDate
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.schemas.profile import DoctorWithAccountId, PatientWithAccountId
+from padoc_common.schemas.schedule import ScheduleCreate, ScheduleDate
 
 
 async def get_schedules_by_patient_id(

@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict
-from app.models.enums import RecordingTypeEnum, AdvTrainingProgressEnum
-from app.schemas.features import AhFeatures, SentenceFeatures
+from padoc_common.models.enums import RecordingTypeEnum, AdvTrainingProgressEnum
+from padoc_common.schemas.features import AhFeatures, SentenceFeatures
 
 
 class VoiceInformation(BaseModel):

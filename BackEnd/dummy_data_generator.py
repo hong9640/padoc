@@ -17,11 +17,11 @@ project_root = Path(__file__).resolve().parent.parent
 sys.path.append(str(project_root))
 
 # --- 모델 임포트 ---
-from app.models.accounts import Account
-from app.models.voice_records import VoiceRecord
-from app.models.ah_features import AhFeatures
-from app.models.sentence_features import SentenceFeatures
-from app.models.enums import RecordingTypeEnum, UserRoleEnum
+from padoc_common.models.accounts import Account
+from padoc_common.models.voice_records import VoiceRecord
+from padoc_common.models.ah_features import AhFeatures
+from padoc_common.models.sentence_features import SentenceFeatures
+from padoc_common.models.enums import RecordingTypeEnum, UserRoleEnum
 
 # --- 현실적인 Praat 지표 값 생성을 위한 범위 ---
 JITTER_RANGE = (0.001, 0.009)

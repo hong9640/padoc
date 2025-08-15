@@ -7,16 +7,16 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.schemas.base import ErrorResponse
-from app.schemas.profile import (
+from padoc_common.schemas.base import ErrorResponse
+from padoc_common.schemas.profile import (
     ProfileResponse,
     UpdateProfileRequest,
 )
 from app.services import auth_service
 from app.services.users_service import profile_service
-from app.models import Patient, Doctor
-from app.models.enums import UserRoleEnum
-from app.schemas.base import SuccessResponse
+from padoc_common.models import Patient, Doctor
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.schemas.base import SuccessResponse
 
 router = APIRouter(
     prefix="/profile",

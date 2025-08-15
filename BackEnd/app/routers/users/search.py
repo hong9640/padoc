@@ -3,13 +3,13 @@ from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import get_session
-from app.schemas.base import ErrorResponse
+from padoc_common.schemas.base import ErrorResponse
 from app.services.users_service.search_service import search_users_by_name
-from app.schemas.search import UserSearchResponse
+from padoc_common.schemas.search import UserSearchResponse
 from app.services import auth_service
-from app.models import Account
-from app.models.enums import UserRoleEnum
-from app.exceptions import PermissionDeniedError, BadRequestError
+from padoc_common.models import Account
+from padoc_common.models.enums import UserRoleEnum
+from padoc_common.exceptions import PermissionDeniedError, BadRequestError
 
 
 router = APIRouter(prefix="/search", tags=["search"])

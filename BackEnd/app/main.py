@@ -1,6 +1,13 @@
 # app/main.py
 # app 폴더의 메인 실행 파일
 
+# 프로젝트 루트 디렉토리를 Python 경로에 추가하여 모듈 임포트 문제 해결
+import sys
+import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+
 import uvicorn
 from datetime import datetime
 from fastapi import FastAPI, Request, status
@@ -15,7 +22,7 @@ load_dotenv()
 # 이제 다른 모듈들을 상대 경로로 안전하게 임포트합니다.
 from app.db import create_db_and_tables
 from app.routers import auth, dashboard, users, training, screening
-from app.exceptions import (
+from padoc_common.exceptions import (
     InvalidCredentialsError, 
     LicenseVerificationError, 
     DuplicateIdError,
@@ -26,7 +33,7 @@ from app.exceptions import (
     ConnectionCreationError,
     NotFoundError  # 새로 추가
 )
-from app.schemas.base import ErrorResponse
+from padoc_common.schemas.base import ErrorResponse
 
 # Lifespan 컨텍스트 매니저 정의
 @asynccontextmanager
@@ -180,4 +187,4 @@ def read_root():
 
 # 이 파일을 직접 실행할 때를 위한 코드
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=int(os.getenv("MAIN_SERV_PORT")), reload=True)

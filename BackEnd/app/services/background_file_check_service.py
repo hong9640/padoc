@@ -2,14 +2,15 @@ import asyncio
 import tempfile
 import os
 import botocore
+import httpx
 from app import db, storage
-from app.models import Account, AhFeatures, SentenceFeatures
-from app.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
-from app.models.enums import FileStatusEnum, RecordingTypeEnum
+from padoc_common.models import Account, AhFeatures, SentenceFeatures
+from padoc_common.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
+from padoc_common.models.enums import FileStatusEnum, RecordingTypeEnum
 from botocore.exceptions import ClientError
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.voice_records import VoiceRecord
-from app.schemas.training import (
+from padoc_common.models.voice_records import VoiceRecord
+from padoc_common.schemas.training import (
     BasicTrainingUploadRequest,
     TrainingBasicUploadResponse,
     AdvancedTrainingResultResponse,
@@ -68,9 +69,8 @@ from fastapi import BackgroundTasks, Depends
 
 import time
 import threading
-import app.extern.praat_service as praat_service
-from app.extern import praat_ah_real, praat_sentence_real
 
+MODEL_SERV_URL = os.getenv("MODEL_SERV_URL", "http://127.0.0.1:8001/")
 
 async def process_voice_features(
     db: AsyncSession,
@@ -99,37 +99,24 @@ async def process_voice_features(
         response = s3_client.get_object(Bucket=S3_BUCKET_NAME, Key=s3_key)
         voice_data = response["Body"].read()
 
-        # 3. 음성 타입에 따라 특징 추출
-        if record.type == RecordingTypeEnum.voice_ah:
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio_file:
-                temp_audio_file.write(voice_data)
-                temp_file_path = temp_audio_file.name
-            try: 
+        files = {'voice_file': (voice_data.filename, voice_data, voice_data.content_type)}
+
+
+        async with httpx.AsyncClient() as client:
+            # 3. 음성 타입에 따라 특징 추출
+            if record.type == RecordingTypeEnum.voice_ah:
                 # 'ah' 특징 추출 (nested schema)
-                flat_features_dict = praat_ah_real.extract_features(temp_file_path)
-                
-                if flat_features_dict is None:
-                    raise ValueError("특징 추출 함수(praat_ah_real)가 실패하여 None을 반환했습니다.")
+                features_dict = await client.post(MODEL_SERV_URL+"/ah-features", files=files, timeout=30.0)
 
                 # 특징 테이블에 저장
                 new_ah_features = AhFeatures(
                     record_id=record.id,
-                    **flat_features_dict
+                    **features_dict
                 )
                 db.add(new_ah_features)
-            finally:
-                # 6. 성공하든 실패하든 임시 파일을 항상 삭제합니다.
-                if os.path.exists(temp_file_path):
-                    os.remove(temp_file_path)
-
-        elif record.type == RecordingTypeEnum.voice_sentence:
-
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio_file:
-                temp_audio_file.write(voice_data)
-                temp_file_path = temp_audio_file.name
-            try:
+            elif record.type == RecordingTypeEnum.voice_sentence:
                 # 문장 특징 추출
-                features_dict = praat_sentence_real.extract_sentence_features_with_cpp_csid(temp_file_path)
+                features_dict = await client.post(MODEL_SERV_URL+"/sentence-features", files=files, timeout=30.0)
 
                 if features_dict is None:
                     raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")
@@ -141,13 +128,9 @@ async def process_voice_features(
                     **sentence_features_data
                 )
                 db.add(new_sentence_features)
-            finally:
-                if os.path.exists(temp_file_path):
-                    os.remove(temp_file_path)
-        
-        else:
-            # 지원하지 않는 타입이면 실패 처리
-            raise ValueError(f"Unsupported recording type: {record.type}")
+            else:
+                # 지원하지 않는 타입이면 실패 처리
+                raise ValueError(f"Unsupported recording type: {record.type}")
 
         # 변경사항 커밋
         await db.commit()

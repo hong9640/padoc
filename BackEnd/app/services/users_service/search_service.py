@@ -3,9 +3,9 @@ from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
-from app.models import Account
-from app.schemas.search import UserSearchResult, UserSearchResultList
-from app.models.enums import UserRoleEnum
+from padoc_common.models import Account
+from padoc_common.schemas.search import UserSearchResult, UserSearchResultList
+from padoc_common.models.enums import UserRoleEnum
 
 
 async def search_users_by_name(db: AsyncSession, q: str) -> UserSearchResultList:

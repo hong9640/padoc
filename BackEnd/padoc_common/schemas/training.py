@@ -1,10 +1,10 @@
 from pydantic import BaseModel, Field
-from app.models import enums
+from padoc_common.models import enums
 from typing import Optional, Union
 
 # screening 스키마의 응답 모델을 가져와 재사용합니다.
-from app.schemas.features import AhFeatures
-from app.schemas.screening import SentenceScreeningResult
+from padoc_common.schemas.features import AhFeatures
+from padoc_common.schemas.screening import SentenceScreeningResult
 
 
 # 훈련 음성 파일 제출 요청 시 받는 데이터

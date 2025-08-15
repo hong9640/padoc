@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
-from app.models.voice_records import VoiceRecord
-from app.models.advanced_training_informations import AdvancedTrainingInformation
+from padoc_common.models.voice_records import VoiceRecord
+from padoc_common.models.advanced_training_informations import AdvancedTrainingInformation
 
 
 async def get_patient_training_history(

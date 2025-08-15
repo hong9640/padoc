@@ -1,7 +1,7 @@
 import pytest
 from httpx import AsyncClient
 from typing import Dict, Any
-from app.schemas.search import UserSearchResponse
+from padoc_common.schemas.search import UserSearchResponse
 
 
 async def create_user(client: AsyncClient, user_data: Dict[str, Any]) -> None:
