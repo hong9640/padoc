@@ -3,27 +3,6 @@ stages:
   - build
   - deploy
 
-# 1. Node.js 프론트엔드 빌드 작업
-build_frontend:
-  stage: build
-  image: node:20
-  script:
-    - echo "프론트엔드 프로젝트를 빌드합니다..."
-    - cd ./FrontEnd/padoc
-    - rm package-lock.json
-    - npm install
-    - npm run build
-  artifacts:
-    paths:
-      - ./FrontEnd/padoc/.next/ # 빌드 결과물을 다음 스테이지로 전달
-      - ./FrontEnd/padoc/public/ 
-      - ./FrontEnd/padoc/package.json 
-      - ./FrontEnd/padoc/package-lock.json 
-    expire_in: 1 hour
-  tags:
-    - node
-
-# 3. 최종 Docker 이미지 빌드
 build_image:
   stage: build
   # Docker 명령어를 사용하기 위한 Docker-in-Docker 설정
@@ -37,9 +16,6 @@ build_image:
     - docker build -t $REGISTRY_PATH/padoc-frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
     - docker build -t $REGISTRY_PATH/padoc-backend:latest -f ./BackEnd/Dockerfile.app ./BackEnd
     - docker build -t $REGISTRY_PATH/padoc_voice_analysis:latest -f ./BackEnd/Dockerfile.VAS ./BackEnd
-  # 이 작업은 build_frontend와 build_backend 작업이 성공해야만 실행됩니다.
-  needs:
-    - build_frontend
   tags:
     - docker
   only:
