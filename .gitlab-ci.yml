@@ -1,0 +1,74 @@
+# 파이프라인의 전체 단계를 정의합니다. build -> deploy 순서로 실행됩니다.
+stages:
+  - build
+  - deploy
+
+# 1. Node.js 프론트엔드 빌드 작업
+build_frontend:
+  stage: build
+  image: node:20
+  script:
+    - echo "프론트엔드 프로젝트를 빌드합니다..."
+    - cd ./FrontEnd/padoc
+    - rm package-lock.json
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - ./FrontEnd/padoc/.next/ # 빌드 결과물을 다음 스테이지로 전달
+      - ./FrontEnd/padoc/public/ 
+      - ./FrontEnd/padoc/package.json 
+      - ./FrontEnd/padoc/package-lock.json 
+    expire_in: 1 hour
+  tags:
+    - node
+
+build_image:
+  stage: build
+  # Docker 명령어를 사용하기 위한 Docker-in-Docker 설정
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "" # <--- 이 라인 추가
+  script:
+    - echo "최종 Docker 이미지를 빌드하고 푸시합니다..."
+    - docker build -t $REGISTRY_PATH/padoc-frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
+    - docker build -t $REGISTRY_PATH/padoc-backend:latest -f ./BackEnd/Dockerfile.app ./BackEnd
+    - docker build -t $REGISTRY_PATH/padoc_voice_analysis:latest -f ./BackEnd/Dockerfile.VAS ./BackEnd
+  tags:
+    - docker
+  needs:
+    - build_frontend
+  only:
+    - master
+
+push_image:
+  stage: deploy
+  # Docker 명령어를 사용하기 위해 Docker-in-Docker 환경 설정
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "" # <--- 이 라인 추가
+  # script 실행 전에 먼저 Docker Registry에 로그인합니다.
+  before_script:
+    # GitLab CI/CD에 미리 정의된 변수들을 사용하여 로그인합니다.
+    # $CI_REGISTRY_USER, $CI_REGISTRY_PASSWORD, $CI_REGISTRY
+    # 이 변수들은 GitLab Container Registry를 사용할 때 자동으로 생성됩니다.
+    # Docker Hub를 사용한다면 Settings > CI/CD > Variables에서 직접 변수를 만들어야 합니다.
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+
+  script:
+    - echo "빌드된 Docker 이미지를 푸시합니다..."
+    
+    # 이전 'build' 스테이지에서 빌드하고 태그한 이미지들을 푸시합니다.
+    # 이미지 이름과 태그는 build 스테이지에서 사용한 것과 정확히 일치해야 합니다.
+    # $CI_REGISTRY_IMAGE는 'registry.gitlab.com/your-group/your-project' 같은 주소입니다.
+    - docker push $REGISTRY_PATH/padoc-frontend:latest
+    - docker push $REGISTRY_PATH/padoc-backend:latest
+    - docker push $REGISTRY_PATH/padoc-voice-analysis:latest
+  tags:
+    - docker
+  only:
+    - master
