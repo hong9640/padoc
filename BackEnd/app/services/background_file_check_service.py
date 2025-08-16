@@ -97,9 +97,15 @@ async def process_voice_features(
         # 2. S3에서 데이터 다운로드
         s3_key = record.file_path
         response = s3_client.get_object(Bucket=S3_BUCKET_NAME, Key=s3_key)
-        voice_data = response["Body"].read()
+        # 파일 내용(content)과 메타데이터(metadata)를 분리해서 가져옵니다.
+        voice_data = response["Body"].read()   # 파일 내용은 bytes로 정상적으로 읽기
+        content_type = response['ContentType'] # 콘텐츠 타입은 S3 응답 정보에서 가져오기
 
-        files = {'voice_file': (voice_data.filename, voice_data, voice_data.content_type)}
+        # 파일 이름은 S3 key(전체 경로)에서 추출합니다.
+        filename = os.path.basename(s3_key)  # 예: "audios/my_voice.wav" -> "my_voice.wav"
+
+        # 위에서 구한 3가지 정보로 files 딕셔너리를 다시 구성합니다.
+        files = {'voice_file': (filename, voice_data, content_type)}
 
 
         async with httpx.AsyncClient() as client:

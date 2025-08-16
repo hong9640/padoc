@@ -82,15 +82,22 @@ services:
     image: registry:2
     container_name: registry
     ports:
-      - "5000:5000"
+      - "5000:5000" 
     volumes:
       - ${BASE_DIR}:/var/lib/registry
       - ${BASE_DIR}/docker/auth:/auth
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro 
     environment:
       - REGISTRY_AUTH=htpasswd
       - REGISTRY_AUTH_HTPASSWD_REALM="Registry Realm"
       - REGISTRY_AUTH_HTPASSWD_PATH=/auth/htpasswd
+      - REGISTRY_STORAGE_DELETE_ENABLED=true
+      - REGISTRY_HTTP_TLS_CERTIFICATE=/etc/letsencrypt/live/i13a106.p.ssafy.io/fullchain.pem
+      - REGISTRY_HTTP_TLS_KEY=/etc/letsencrypt/live/i13a106.p.ssafy.io/privkey.pem
+      - REGISTRY_HTTP_HEADERS_Access-Control-Allow-Origin=['https://i13a106.p.ssafy.io']
+      - REGISTRY_HTTP_HEADERS_Access-Control-Allow-Methods=['HEAD', 'GET', 'OPTIONS', 'DELETE']
+      - REGISTRY_HTTP_HEADERS_Access-Control-Allow-Headers=['Authorization', 'Accept']
+      - REGISTRY_HTTP_HEADERS_Access-Control-Allow-Credentials=['true']
     networks:
       - padoc-network
     restart: unless-stopped
@@ -105,7 +112,8 @@ services:
     environment:
       - SINGLE_REGISTRY=true
       - REGISTRY_TITLE="My Private Registry"
-      - REGISTRY_URL=https://i13a106.p.ssafy.io
+      - DELETE_IMAGES=true
+      - REGISTRY_URL=https://i13a106.p.ssafy.io:5000
     networks:
       - padoc-network
     depends_on:
