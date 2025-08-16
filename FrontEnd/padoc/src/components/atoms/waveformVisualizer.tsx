@@ -6,9 +6,10 @@ import { getThemeColors } from '@/utils/theme';
 interface WaveformVisualizerProps {
   isRecording: boolean;
   decibelHistory: number[];
+  recordingTime: number;
 }
 
-export default function WaveformVisualizer({ isRecording, decibelHistory }: WaveformVisualizerProps) {
+export default function WaveformVisualizer({ isRecording, decibelHistory, recordingTime }: WaveformVisualizerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const animationRef = useRef<number | null>(null);
@@ -125,7 +126,7 @@ export default function WaveformVisualizer({ isRecording, decibelHistory }: Wave
         ctx.lineWidth = lineWidth;
         ctx.strokeStyle = colors.primary; // 메인 브랜드 컬러 (--primary)
 
-        const totalDuration = 5000; // 5초 (밀리초)
+        const totalDuration = recordingTime;
         const sampleRate = 60; // 초당 60개 샘플
         const timePerSample = 1000 / sampleRate; // 각 샘플 간의 시간 간격 (밀리초)
         

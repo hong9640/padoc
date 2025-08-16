@@ -219,6 +219,11 @@
   border-color: var(--banner-success-border);
   color: var(--banner-success-text);
 }
+.bannerAlert {
+  background: var(--banner-warning-bg);
+  border-color: var(--banner-warning-border);
+  color: var(--banner-warning-text);
+}
 .bannerDanger {
   background: var(--banner-danger-bg);
   border-color: var(--banner-danger-border);
