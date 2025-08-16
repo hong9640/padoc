@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 # .env 파일 로드
 load_dotenv()
 
+import sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 import io
 import uvicorn
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -164,5 +167,4 @@ async def predict_parkinsons(
 # --- 서버 실행 ---
 if __name__ == "__main__":
     # 환경변수에서 포트 번호를 가져오되, 없으면 8001을 기본값으로 사용
-    port = int(os.getenv("voice_analysis_server_SERV_PORT"))
-    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)
+    uvicorn.run("voice_analysis_server.main:app", host="0.0.0.0", port=int(os.getenv("VOICE_ANALYSIS_SERV_PORT")), reload=True)
