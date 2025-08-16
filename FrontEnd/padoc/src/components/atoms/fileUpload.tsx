@@ -203,6 +203,10 @@ export default function FileUpload({ apiUrl, recording_type, onSubmitStart, onSu
       });
 
       if (!response.ok) {
+        if (response.status === 500) {
+          alert('파일 분석에 실패하였습니다. 다른 파일을 보내주세요');
+          return;
+        }
         throw new Error('업로드 실패');
       }
 

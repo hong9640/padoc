@@ -183,28 +183,47 @@ export default function TestRecord({
     formData.append("voice_file", wavBlob, "uploaded_audio.wav");
     formData.append("recording_type", recording_type);
 
-    const response = await fetch(beApiUrl, {
-      method: "POST",
-      body: formData,
-    });
+    try {
+      const response = await fetch(beApiUrl, {
+        method: "POST",
+        body: formData,
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      const errorMessage = `제출 실패: ${errorText || "서버 응답 오류"}`;
-      alert(errorMessage);
-      throw new Error(errorMessage);
+      if (!response.ok) {
+        // 500 에러인 경우 특별한 메시지 표시
+        if (response.status === 500) {
+          alert('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
+          throw new Error('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
+        }
+        const errorText = await response.text();
+        const errorMessage = `제출 실패: ${errorText || "서버 응답 오류"}`;
+        alert(errorMessage);
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      if (recording_type === "voice_ah") {
+        setVoiceAh(data);
+      } else if (recording_type === "voice_sentence") {
+        setVoiceSentence(data);
+      }
+
+      // 제출 성공 시 알림 표시
+      alert('녹음 파일 제출 성공!');
+      return data; // 성공 시 데이터 반환
+    } catch (error) {
+      console.error('API 요청 중 오류 발생:', error);
+      
+      // 네트워크 에러나 CORS 에러 등 fetch 자체가 실패한 경우
+      if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+        alert('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
+        throw new Error('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
+      }
+      
+      // 기타 예상치 못한 에러
+      alert('파일 제출 중 오류가 발생했습니다. 다시 시도해주세요.');
+      throw error;
     }
-
-    const data = await response.json();
-    if (recording_type === "voice_ah") {
-      setVoiceAh(data);
-    } else if (recording_type === "voice_sentence") {
-      setVoiceSentence(data);
-    }
-
-    // 제출 성공 시 알림 표시
-    alert('녹음 파일 제출 성공!');
-    return data; // 성공 시 데이터 반환
   };
 
   return (
