@@ -4,6 +4,7 @@ import os
 import botocore
 import httpx
 from app import db, storage
+from app.services.features_service import flatten_ah_features
 from padoc_common.models import Account, AhFeatures, SentenceFeatures
 from padoc_common.exceptions import PermissionDeniedError, BackEndInternalError, NotFoundError
 from padoc_common.models.enums import FileStatusEnum, RecordingTypeEnum
@@ -16,6 +17,7 @@ from padoc_common.schemas.training import (
     AdvancedTrainingResultResponse,
     UploadStatusResponse
 )
+from padoc_common.schemas.features import AhFeatures as WrappedAhFeatures
 from sqlmodel import select
 from app.db import AsyncSessionMaker
 
@@ -113,11 +115,13 @@ async def process_voice_features(
             if record.type == RecordingTypeEnum.voice_ah:
                 # 'ah' 특징 추출 (nested schema)
                 features_dict = (await client.post(MODEL_SERV_URL+"/ah-features", files=files, timeout=30.0)).json()
-
+                # model_validate 메서드를 사용해 Pydantic 모델 객체 생성
+                features_dict = WrappedAhFeatures.model_validate(features_dict)
+                features_dict = flatten_ah_features(features_dict)
                 # 특징 테이블에 저장
                 new_ah_features = AhFeatures(
                     record_id=record.id,
-                    **features_dict
+                    **(features_dict.model_dump())
                 )
                 db.add(new_ah_features)
             elif record.type == RecordingTypeEnum.voice_sentence:
