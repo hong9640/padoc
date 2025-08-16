@@ -127,11 +127,10 @@ async def process_voice_features(
                 if features_dict is None:
                     raise ValueError("특징 추출 함수(praat_sentence_real)가 실패하여 None을 반환했습니다.")
                 
-                sentence_features_data = features_dict["sentence_features"]
                 # 4. 특징 테이블에 저장
                 new_sentence_features = SentenceFeatures(
                     record_id=record.id,
-                    **sentence_features_data
+                    **features_dict
                 )
                 db.add(new_sentence_features)
             else:
