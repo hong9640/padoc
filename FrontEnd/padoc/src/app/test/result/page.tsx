@@ -18,22 +18,24 @@ export default function ResultPage() {
   const exceedNormalCount = useTestStore((state) => state.exceedNormalCount);
   const rangeST = useTestStore((state) => state.rangeST);
 
-  let status = "";
+  let status = 0;
   let resultMent = "";
   
-  if (yesCount > 0) {
-    status = "danger";
-  } else if (voice_sentence.ai_score > 50) {
-    status = "danger";
-  } else if (exceedNormalCount > 0) {
-    status = "danger";
-  } else {
-    status = "good";
+  if (yesCount > 2) {
+    status += 1;
+  }
+  if (voice_sentence.ai_score > 50) {
+    status += 1;
+  }
+  if (exceedNormalCount > 3) {
+    status += 1;
   }
 
-  if (status === "danger") {
+  if (status === 3) {
     resultMent = "파킨슨과 같은 뇌 질환이 의심됩니다. 병원에 방문해 보시는 것을 추천드립니다.";
-  } else if (status === "good") {
+  } else if (status === 2) {
+    resultMent = "경미한 이상이 발견되었습니다. 정밀한 확인을 추천드립니다.";
+  } else if (status <= 1) {
     resultMent = "특이사항이 발견되지 않았습니다.";
   } else {
     resultMent = "분석이 정상적으로 이루어지지 않았습니다.";
@@ -125,8 +127,8 @@ export default function ResultPage() {
               {(voice_sentence?.ai_score ?? 0) <= 30 
                 ? "정상 범위입니다." 
                 : (voice_sentence?.ai_score ?? 0) <= 50 
-                ? "경미한 이상이 의심됩니다." 
-                : "뚜렷한 이상이 의심됩니다."}
+                ? "경미한 이상이 발견되었습니다." 
+                : "뚜렷한 이상이 발견되었습니다."}
             </p>
           </section>
         </section>
@@ -134,7 +136,9 @@ export default function ResultPage() {
         {/* 결과 배너 */}
         <div
           className={`${styles.resultBanner} ${
-            status === "danger" ? styles.bannerDanger : styles.bannerGood
+            status === 3 ? styles.bannerDanger : 
+            status === 2 ? styles.bannerAlert : 
+            styles.bannerGood
           }`}
         >
           <div className={styles.resultLabel}>

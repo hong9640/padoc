@@ -112,7 +112,7 @@ export default function TestRecord({
 
       setTimeout(() => {
         stopRecording();
-      }, 5000);
+      }, testTime);
     } catch (error) {
       console.error("Error starting recording:", error);
     }
@@ -152,6 +152,7 @@ export default function TestRecord({
 
   let testWord = "테스트 유형이 잘못되었습니다.";
   let nextTest = "/test/sentencetest"
+  let testTime = 5000;
 
   const handleSubmit = async (data: any) => {
     // You can use the 'data' received from the SubmitButton if needed
@@ -164,6 +165,7 @@ export default function TestRecord({
   } else if (recording_type === "voice_sentence") {
     const { testMessages } = useTestStore.getState();
     nextTest = "/test/result"
+    testTime = 10000;
     if (testMessages && testMessages.length > 0) {
       testWord = testMessages[0];
     } else {
@@ -219,7 +221,7 @@ export default function TestRecord({
         <div className={styles.waveCard}>
           <div className={styles.waveInner}>
             {isComponentMounted && (
-              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} />
+              <WaveformVisualizer isRecording={isRecording} decibelHistory={decibelHistory} recordingTime={testTime} />
             )}
           </div>
         </div>
