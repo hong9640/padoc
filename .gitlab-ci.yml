@@ -40,14 +40,14 @@ build_and_push_image:
     - echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USERNAME" --password-stdin $REGISTRY_PATH
   script:
     - echo "최종 Docker 이미지를 빌드하고 푸시합니다..."
-    - docker build -t $REGISTRY_PATH/padoc-frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
-    - docker build -t $REGISTRY_PATH/padoc-backend:latest -f ./BackEnd/Dockerfile.app ./BackEnd
-    - docker build -t $REGISTRY_PATH/padoc-voice-analysis:latest -f ./BackEnd/Dockerfile.VAS ./BackEnd
+    - docker build -t $REGISTRY_PATH/padoc_frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
+    - docker build -t $REGISTRY_PATH/padoc_backend:latest -f ./BackEnd/Dockerfile.app ./BackEnd
+    - docker build -t $REGISTRY_PATH/padoc_voice_analysis:latest -f ./BackEnd/Dockerfile.VAS ./BackEnd
     
     - echo "빌드된 Docker 이미지를 푸시합니다..."
-    - docker push $REGISTRY_PATH/padoc-frontend:latest
-    - docker push $REGISTRY_PATH/padoc-backend:latest
-    - docker push $REGISTRY_PATH/padoc-voice-analysis:latest
+    - docker push $REGISTRY_PATH/padoc_frontend:latest
+    - docker push $REGISTRY_PATH/padoc_backend:latest
+    - docker push $REGISTRY_PATH/padoc_voice_analysis:latest
   tags:
     - docker
   needs:
