@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import NavButton from "@/components/atoms/navButton";
 
@@ -15,7 +14,7 @@ interface Props {
   tabs: NavTab[];
 }
 
-const NavBar: React.FC<Props> = ({ tabs }) => {
+const NavBar = ({ tabs }: Props) => {
   const router = useRouter();
   const pathname = usePathname(); // 현재 URL 경로를 가져옵니다.
 

@@ -1,7 +1,6 @@
-// 개별 **의사 정보(이름)**를 보여주고
-// ❌ 버튼을 누르면 연결 해제 요청을 상위 컴포넌트에 전달합니다.
+// 개별 의사 정보(이름)를 보여주고
+// 버튼을 누르면 연결 해제 요청을 상위 컴포넌트에 전달합니다.
 
-import React from "react";
 import RemoveButton from "../atoms/removeButton";
 
 interface Props {
@@ -10,11 +9,11 @@ interface Props {
   onDisconnect: (doctorId: number) => void;
 }
 
-const ConnectedDoctorItem: React.FC<Props> = ({
+const ConnectedDoctorItem = ({
   doctorId,
   doctorName,
   onDisconnect,
-}) => {
+}: Props) => {
   return (
     <div
       style={{

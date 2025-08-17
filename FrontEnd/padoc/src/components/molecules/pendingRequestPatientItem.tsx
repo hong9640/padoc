@@ -1,11 +1,10 @@
-// ✅ 역할: 연결 요청 중인 환자 항목
-// ✅ 구성: patientName + RejectButton (→ “요청 취소”)
-// ✅ 동작: 취소하면 다시 "연결되지 않은 환자" 목록으로 복귀
+// 역할: 연결 요청 중인 환자 항목
+// 구성: patientName + RejectButton (→ "요청 취소")
+// 동작: 취소하면 다시 "연결되지 않은 환자" 목록으로 복귀
 
-// ✅ PendingRequestPatientItem.tsx (Molecule)
+// PendingRequestPatientItem.tsx (Molecule)
 "use client";
 
-import React from "react";
 import RejectButton from "@/components/atoms/rejectButton";
 
 interface Props {
@@ -14,7 +13,7 @@ interface Props {
   onCancelRequest: () => void;
 }
 
-const PendingRequestPatientItem: React.FC<Props> = ({ id, patientName, onCancelRequest }) => {
+const PendingRequestPatientItem = ({ id, patientName, onCancelRequest }: Props) => {
   return (
     <div
       style={{

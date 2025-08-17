@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore"; // 1. Zustand 스토어 import
 import useAuthStore from '@/store/authStore';

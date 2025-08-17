@@ -130,7 +130,6 @@ export default function CalendarMolecule() {
 
   const handleMonthChange = ({ activeStartDate }: { activeStartDate: Date | null }) => {
     if (activeStartDate) {
-      // setCurrentMonth(activeStartDate); // This state was removed, so this line is removed.
     }
   };
 
@@ -182,7 +181,7 @@ export default function CalendarMolecule() {
           trainedDates={selectedDates.map((d) => new Date(d))}
           reservedDates={reservedDates.map((r) => r.date)}
           onToggleReserve={toggleReserve}
-          activeStartDate={new Date()} // currentMonth state was removed, so this line is hardcoded
+          activeStartDate={new Date()}
           onActiveStartDateChange={handleMonthChange}
         />
       </div>

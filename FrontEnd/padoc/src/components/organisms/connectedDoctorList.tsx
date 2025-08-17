@@ -2,7 +2,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import ConnectionRequestItem from "@/components/molecules/connectionRequestItem";
 import ConnectedDoctorItem from "@/components/molecules/connectedDoctorItem";
 

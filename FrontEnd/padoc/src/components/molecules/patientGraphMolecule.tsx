@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import PatientGameGraph from '@/components/atoms/patientGameGraph';
 import DateSelector from '@/components/atoms/dateSelector';
 import Container from '../atoms/container';

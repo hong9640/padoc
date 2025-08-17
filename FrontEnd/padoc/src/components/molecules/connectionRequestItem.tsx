@@ -1,9 +1,8 @@
 // 의사와 연결 요청이 온 상황에서, 각 요청 항목을 하나씩 렌더링해주며
-// 수락(✅) 혹은 거절(❌) 버튼을 보여주는 UI 요소
+// 수락 혹은 거절 버튼을 보여주는 UI 요소
 
 "use client";
 
-import React from "react";
 import AcceptButton from "@/components/atoms/acceptButton";
 import RejectButton from "@/components/atoms/rejectButton";
 
@@ -13,11 +12,11 @@ interface Props {
   onReject: () => void;
 }
 
-const ConnectionRequestItem: React.FC<Props> = ({
+const ConnectionRequestItem = ({
   doctorName,
   onAccept,
   onReject,
-}) => {
+}: Props) => {
   return (
     <div
       style={{
