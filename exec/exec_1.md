@@ -7,6 +7,62 @@
 - 컨테이너 : Docker Engine 28.3.2
 - IDE : Visual Studio Code 1.103.1
 
+## 서비스 환경 설정
+### 서비스 환경 세팅
+1. **프로젝트 세팅**  
+    ```
+    .
+    ├── docker
+    │   ├── auth
+    │   │   └── htpasswd
+    │   ├── model
+    │   │   └── savemodel_101_all_Dense_32.h5
+    │   ├── registry
+    │   │   └── v2
+    │   └── secure
+    │       └── .env
+    ├── docker-compose.yml
+    ├── docs
+    │   └── padoc_api.json
+    ├── proxy
+    │   └── nginx.conf
+    └── .env
+    ```
+2. **환경 변수 설정**
+    - `./.env`
+        ```
+        # 프로젝트를 세팅한 폴더 경로
+        BASE_DIR=/home/ubuntu/PaDocService
+        ```
+    - `./docker/secure/.env`
+        ```
+        MODEL_SERV_URL="음성 분석하는 서버의 주소"
+        SECRET_KEY="JWT 토큰 생성 관련 비밀키"
+
+        #S3 사용을 위한 인증정보
+        AWS_ACCESS_KEY_ID="ASDFASDFASDF"
+        AWS_SECRET_ACCESS_KEY="ASDFASDFASDFASDFASDFHDFGSHDF"
+        AWS_REGION="ap-northeast-2"
+        S3_BUCKET_NAME="ssafy-project-vocie-records"
+
+        #DB 사용을 위한 인증정보
+        DB_HOST = "qwers11234.mysql.database.azure.com"
+        DB_PORT = "3306"
+        DB_USERNAME = "S13P12A106"
+        DB_PASSWORD = "asdfgasdfasdf"
+        DB_NAME = "S13P12A106"
+        DB_SSL_CONFIG = '{"ssl_true": true}'
+
+        #파킨슨 가능성 추론 모델 파일 경로
+        MODEL_PATH = "/resource/savemodel_101_all_Dense_32.h5"
+
+        #서비스에서 사용하는 각종 포트 정보
+        MAIN_SERV_PORT=8001 # app 서버 포트
+        VOICE_ANALYSIS_SERV_PORT = 8002 # 음성 분석 서버 포트
+        FRONT_END_SERV_PORT = 3000 # 프론트 배포 서버 포트
+        ```
+
+
 ## DB 접속 정보 등 프로젝트(ERD)에 활용되는 주요 계정 및 프로퍼티가 정의된 파일 목록
 ### .env
 - 데이터베이스 접속 정보(사용자, 비밀번호, 호스트, 포트), JWT 시크릿 키, 외부 서비스 키 등 모든 민감 정보를 정의하는 파일입니다. 이 파일은 .gitignore에 추가하여 Git 저장소에 포함되지 않도록 관리합니다.
