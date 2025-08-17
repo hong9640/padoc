@@ -1,13 +1,11 @@
 "use client";
 
-import React from "react";
-
 interface Props {
   onClick: () => void;
   confirmMessage?: string;
 }
 
-const RemoveButton: React.FC<Props> = ({ onClick, confirmMessage }) => {
+const RemoveButton = ({ onClick, confirmMessage }: Props) => {
   const handleClick = () => {
     onClick();
   };

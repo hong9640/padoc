@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 interface PatientNavButtonProps {
   id: number;
   fullName: string;
@@ -9,12 +7,12 @@ interface PatientNavButtonProps {
   onClick: (id: number) => void;
 }
 
-const PatientNavButton: React.FC<PatientNavButtonProps> = ({
+const PatientNavButton = ({
   id,
   fullName,
   isActive,
   onClick,
-}) => {
+}: PatientNavButtonProps) => {
   return (
     <button
       onClick={() => onClick(id)}

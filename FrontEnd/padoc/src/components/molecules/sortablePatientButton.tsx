@@ -1,7 +1,6 @@
 // components/molecules/sortablePatientButton.tsx
 'use client';
 
-import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import PatientNavButton from '@/components/atoms/patientNavButton';
@@ -13,12 +12,12 @@ interface Props {
   onClick: (id: number) => void;
 }
 
-const SortablePatientButton: React.FC<Props> = ({ 
+const SortablePatientButton = ({ 
   id, 
   fullName, 
   isActive, 
   onClick
-}) => {
+}: Props) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
 
   // 스타일: 드래그 변환 + 레이아웃

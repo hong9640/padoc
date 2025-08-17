@@ -1,10 +1,6 @@
-
-
-
-// ✅ DoctorMainPage.tsx (Template)
+// DoctorMainPage.tsx (Template)
 "use client";
 
-import React from "react";
 import PatientConnectionManager from "@/components/organisms/patientConnectionManager";
 
 const DoctorMainPage = () => {

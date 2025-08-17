@@ -1,7 +1,7 @@
 // src/app/page.tsx
 'use client';
 
-import React, { useEffect, Suspense } from 'react';
+import { useEffect, Suspense } from 'react';
 import LoginComponent from '@/components/organisms/loginComponent';
 import MoveButton from '@/components/atoms/moveButton';
 import Link from 'next/link';

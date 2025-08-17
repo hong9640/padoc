@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { format, parseISO } from 'date-fns';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
 import RadarChart from '@/components/atoms/radarChart';
