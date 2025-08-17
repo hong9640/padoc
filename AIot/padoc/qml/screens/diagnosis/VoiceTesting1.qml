@@ -106,10 +106,10 @@ Page {
         }
     }
 
-    // ✅ 5초 후 자동 페이지 전환
+    // 5초 후 자동 페이지 전환
     Timer {
         id: transitionTimer
-        interval: 5 // 밀리초 단위 (5초)
+        interval: 5 
         running: false
         repeat: true
 
@@ -119,7 +119,7 @@ Page {
             if (recordtime >= 1100) {
                 stop()
                 audioRecorder.stopRecording()
-                console.log("녹음1 5sec 끝")
+                //console.log("녹음1 5sec 끝")
 
                 var path = audioRecorder.lastSavedFilePath()
                 if (!savedThisRound && path && path.length > 0) {
@@ -132,7 +132,7 @@ Page {
                                        "testing1Path": testing1Path // 필요하면 testing1Path.slice() 로 복사본
                                    })
 
-                console.log(testing1Path)
+                //console.log(testing1Path)
             }
         }
     }

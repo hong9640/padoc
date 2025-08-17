@@ -134,19 +134,19 @@ Page {
                     if (mainWindow.advancedcount3 < questions.length-1) {
                         aT3Score += scoreCalculator.calculateScoreMaxdB(dbSeries,mainWindow.advancedcount3%2)
                         mainWindow.advancedcount3++
-                        console.log(questions[mainWindow.advancedcount3-1])
-                        console.log("초기화 전 확인: " + dbSeries.count)
+                        //console.log(questions[mainWindow.advancedcount3-1])
+                        //console.log("초기화 전 확인: " + dbSeries.count)
                         dbSeries.clear()
                         waveSeries.clear()
-                        console.log("초기화 후 확인: " + dbSeries.count)
+                        //console.log("초기화 후 확인: " + dbSeries.count)
                     } else {
                         audioController.stop()
                         aT3Score += scoreCalculator.calculateScoreMaxdB(dbSeries,mainWindow.advancedcount3%2)
-                        console.log("맞은 갯수: " + aT3Score)
+                        //console.log("맞은 갯수: " + aT3Score)
                         mainWindow.totalProgress++
                         mainWindow.totalScore += (aT3Score*10)
                         scoreSend.send(mainWindow.totalScore, mainWindow.totalProgress, mainWindow.appToken)
-                        console.log("결과 페이지 이동"+mainWindow.totalScore+" || "+mainWindow.totalProgress)
+                        //console.log("결과 페이지 이동"+mainWindow.totalScore+" || "+mainWindow.totalProgress)
                         mainStackView.push("qrc:/qml/screens/training/TrainingLoading.qml")
                     }
                 }
@@ -157,16 +157,16 @@ Page {
     Connections {
         target: scoreSend
         function onSendSuccess(message) {
-            console.log("점수 전송에 성공하였습니다. message:", message)
+            //console.log("점수 전송에 성공하였습니다. message:", message)
         }
 
         function onSendFailed(message) {
-            console.log("점수 전송에 실패하였습니다. message:", message)
+            //console.log("점수 전송에 실패하였습니다. message:", message)
         }
     }
 
     Component.onCompleted: {
         audioController.start(waveSeries, dbSeries)
-        console.log("dB 출력 시작")
+        //console.log("dB 출력 시작")
     }
 }

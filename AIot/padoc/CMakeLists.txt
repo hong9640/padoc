@@ -14,7 +14,6 @@ find_package(Qt6 REQUIRED COMPONENTS
     Multimedia
 )
 
-
 qt_standard_project_setup(REQUIRES 6.7)
 
 # QML 리소스 자동 생성

@@ -128,15 +128,15 @@ Page {
                             }
 
                             // 클릭 감지 영역
-                            MouseArea {
-                                id: mouseArea
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    console.log("말풍선 버튼 클릭됨!")
-                                    mainStackView.push("qrc:/qml/screens/diagnosis/DiagnosisResult.qml")
-                                }
-                            }
+                            // MouseArea {
+                            //     id: mouseArea
+                            //     anchors.fill: parent
+                            //     cursorShape: Qt.PointingHandCursor
+                            //     onClicked: {
+                            //         //console.log("말풍선 버튼 클릭됨!")
+                            //         mainStackView.push("qrc:/qml/screens/diagnosis/DiagnosisResult.qml")
+                            //     }
+                            // }
                         }
                     }
 

@@ -1,3 +1,7 @@
+/**
+ * @file ultrasoundcontroller.h
+ * @brief 외부 초음파 분석 Python 스크립트를 제어하는 컨트롤러 클래스를 정의합니다.
+ */
 #pragma once
 #include <QObject>
 #include <QProcess>
@@ -14,20 +18,20 @@ public:
     explicit UltrasoundController(QObject* parent=nullptr);
     ~UltrasoundController();
 
-    // 설정
+    // --- Configuration ---
     Q_INVOKABLE void setPython(const QString& pythonExe);   // "python", "python3" 또는 절대경로
     Q_INVOKABLE void setScript(const QString& scriptPath);  // ultrasound_cli.py 절대경로
     Q_INVOKABLE QString python() const { return m_pythonExe; }
     Q_INVOKABLE QString script() const { return m_scriptPath; }
 
-    // 프로세스/동작 제어
+    // --- Process and Operation Control ---
     Q_INVOKABLE void startProcess();   // python -u <script> 실행
     Q_INVOKABLE void stopProcess();    // "exit\n" 보내고 종료
     Q_INVOKABLE void startUltrasound(); // "start\n"
     Q_INVOKABLE void stopUltrasound();  // "stop\n"
     Q_INVOKABLE void sendRaw(const QString& line); // 디버깅용 raw 명령
 
-    // 상태
+    // --- Status ---
     bool processRunning() const;
     bool ultrasoundRunning() const { return m_ultraRunning; }
     QString lastError() const { return m_lastError; }

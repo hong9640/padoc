@@ -1,3 +1,7 @@
+/**
+ * @file ai_utils.cpp
+ * @brief AiUtils 클래스의 구현을 정의합니다.
+ */
 #include "ai_utils.h"
 #include <QCoreApplication>
 #include <QRegularExpression>
@@ -7,6 +11,11 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
+/**
+ * @brief 주어진 경로 후보 리스트에서 실제 파일 시스템에 존재하는 첫 번째 경로를 찾아 반환합니다.
+ * @param candidates 확인할 파일/디렉토리 경로 리스트
+ * @return 존재하는 첫 번째 경로. 없으면 빈 QString을 반환합니다.
+ */
 static QString pickExisting(const QStringList& candidates) {
     for (const auto& p : candidates) {
         if (QFileInfo::exists(p))
@@ -19,11 +28,13 @@ AiUtils::AiUtils(QObject *parent) : QObject(parent)
 {
 }
 
+/**
+ * @brief Python AI 추론 스크립트를 동기적으로 실행하고 그 결과를 반환합니다.
+ * @warning 이 함수는 `QProcess::waitForFinished(-1)`를 호출
+ */
 QString AiUtils::runAiInference(const QString &wavPath)
 {
     QString pythonPath;
-    // QString pythonPath = QDir::homePath() + "/venv/Scripts/python.exe"; // 실제 venv 경로 (windows)
-    // QString pythonPath = QDir::homePath() + "/micromamba/envs/padoc/bin/python"; // 실제 venv 경로 (Linux)
 
 #if defined(Q_OS_WIN)
     pythonPath = pickExisting({
@@ -68,9 +79,9 @@ QString AiUtils::runAiInference(const QString &wavPath)
             scriptPath = hardcodedWin;
     }
 
-    qDebug() << "wavePath:" << wavPath;
-    qDebug() << "baseDir:" << baseDir;
-    qDebug() << "scriptPath:" << scriptPath;
+    //qDebug() << "wavePath:" << wavPath;
+    //qDebug() << "baseDir:" << baseDir;
+    //qDebug() << "scriptPath:" << scriptPath;
 
     QStringList arguments;
     arguments << scriptPath << wavPath;
@@ -89,15 +100,15 @@ QString AiUtils::runAiInference(const QString &wavPath)
     QString output = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
     QString err    = QString::fromUtf8(process.readAllStandardError()).trimmed();
 
-    if (!err.isEmpty())
-        qDebug() << "[AI][stderr]" << err;
-    qDebug() << "[AI][stdout]" << output;
-    qDebug() << "[AI] exitCode" << exitCode << "status" << (exitStatus == QProcess::NormalExit ? "Normal" : "Crashed");
+    // if (!err.isEmpty())
+    //     qDebug() << "[AI][stderr]" << err;
+    // qDebug() << "[AI][stdout]" << output;
+    // qDebug() << "[AI] exitCode" << exitCode << "status" << (exitStatus == QProcess::NormalExit ? "Normal" : "Crashed");
 
     // 결과만 추출 (마지막 줄)
     const QStringList lines = output.split(QRegularExpression("[\r\n]"), Qt::SkipEmptyParts);
     const QString prob = lines.isEmpty() ? QString() : lines.last();
-    qDebug() << "[AI][stdout] (prob only)" << prob;
+    //qDebug() << "[AI][stdout] (prob only)" << prob;
 
     emit inferenceResultReady(prob);
     return prob;

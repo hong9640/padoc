@@ -1,3 +1,7 @@
+/**
+ * @file xyseriesiodevice.h
+ * @brief 오디오 스트림을 Qt Chart 시리즈로 시각화하는 커스텀 QIODevice 클래스를 정의합니다.
+ */
 #ifndef XYSERIESIODEVICE_H
 #define XYSERIESIODEVICE_H
 

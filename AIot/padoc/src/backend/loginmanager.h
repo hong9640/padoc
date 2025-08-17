@@ -1,3 +1,7 @@
+/**
+ * @file loginmanager.h
+ * @brief 사용자 인증(로그인) 및 데이터 조회를 관리하는 LoginManager 클래스를 정의합니다.
+ */
 #ifndef LOGINMANAGER_H
 #define LOGINMANAGER_H
 

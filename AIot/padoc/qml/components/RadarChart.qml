@@ -25,18 +25,6 @@ PolarChartView {
         resultSeries.append(j, resultData[0])
     }
 
-    // CategoryAxis {
-    //     id: categoryAxisAngular
-    //     labelsPosition: CategoryAxis.AxisLabelsPositionOnValue
-
-    //     Component.onCompleted: {
-    //         for (var i = 0; i < categories.length; ++i)
-    //             categoryAxisAngular.append(categories[i], i)
-
-    //         updateSeries()
-    //     }
-    // }
-
     ValueAxis {
         id: angular
         min: 0

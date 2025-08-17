@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 
-import "../../components" // 컴포넌트를 import
+import "../../components"
 
 Page {
     id: noticeLawPage
@@ -119,7 +119,7 @@ Page {
                         buttonHeight: 80
                         radius: 16
                         onClicked: {
-                            console.log("자가문진으로 이동")
+                            //console.log("자가문진으로 이동")
                             mainStackView.push("qrc:/qml/screens/diagnosis/NoticeSettings.qml")
                         }
                     }

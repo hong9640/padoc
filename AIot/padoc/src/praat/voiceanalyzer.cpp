@@ -1,3 +1,8 @@
+/**
+ * @file voiceanalyzer.cpp
+ * @brief VoiceAnalyzer 클래스의 구현을 정의합니다.
+ */
+
 #include "voiceanalyzer.h"
 #include <QJsonDocument>
 #include <QCoreApplication>
@@ -6,6 +11,11 @@
 #include <QFileInfo>
 #include <QDebug>
 
+/**
+ * @brief 주어진 경로 후보 리스트에서 실제 파일 시스템에 존재하는 첫 번째 경로를 찾아 반환합니다.
+ * @param candidates 확인할 파일/디렉토리 경로 리스트
+ * @return 존재하는 첫 번째 경로. 없으면 빈 QString을 반환합니다.
+ */
 static QString pickExisting(const QStringList& candidates) {
     for (const auto& p : candidates) {
         if (QFileInfo::exists(p))
@@ -16,12 +26,18 @@ static QString pickExisting(const QStringList& candidates) {
 
 VoiceAnalyzer::VoiceAnalyzer(QObject *parent) : QObject(parent), m_process(nullptr) {}
 
+/**
+ * @brief 단일 오디오 파일 분석을 위해 다중 파일 분석 메서드를 호출합니다.
+ */
 void VoiceAnalyzer::analyze(const QString &audioFilePath)
 {
     // 단일 인자도 동작하도록 호환 유지
     analyze(QStringList{ audioFilePath });
 }
 
+/**
+ * @brief 오디오 파일 목록을 받아 외부 Python 스크립트로 음성 분석을 시작합니다.
+ */
 void VoiceAnalyzer::analyze(const QStringList &audioFilePaths)
 {
     if (audioFilePaths.isEmpty()) {
@@ -29,7 +45,7 @@ void VoiceAnalyzer::analyze(const QStringList &audioFilePaths)
         return;
     }
 
-    // 이미 돌고 있으면 새 요청 무시(또는 큐잉)
+    // 이전 분석 프로세스가 아직 실행 중인 경우, 새로운 요청을 무시합니다.
     if (m_process && m_process->state() == QProcess::Running) {
         qWarning() << "analyze() called while still running; ignored";
         return;
@@ -40,7 +56,7 @@ void VoiceAnalyzer::analyze(const QStringList &audioFilePaths)
         m_process = nullptr;
     }
 
-    // 인자 준비: 스크립트 + 모든 파일
+    // --- 1. Python 실행 파일 경로 탐색 ---
     QString pythonPath;
 #if defined(Q_OS_WIN)
     pythonPath = pickExisting({
@@ -74,7 +90,7 @@ void VoiceAnalyzer::analyze(const QStringList &audioFilePaths)
 
     if (pythonPath.isEmpty()) pythonPath = "python3";
 
-    // ====== scriptPath 결정 (실행파일 기준 상대 -> 하드코딩 폴백) ======
+    // --- 2. 분석 스크립트 경로 결정 ---
     const QString baseDir = QCoreApplication::applicationDirPath();
     QString scriptPath = QDir(baseDir).absoluteFilePath("../padoc/src/praat/analyze_voice.py");
     if (!QFileInfo::exists(scriptPath)) {
@@ -83,16 +99,16 @@ void VoiceAnalyzer::analyze(const QStringList &audioFilePaths)
             scriptPath = hardcodedWin;
     }
 
-    // 인자 준비: 스크립트 + 모든 파일
+    // --- 3. 프로세스 실행 ---
     QStringList args;
     args << scriptPath;
     for (const QString &p : audioFilePaths) {
         args << QDir::toNativeSeparators(p);
     }
 
-    qDebug() << "[VoiceAnalyzer] pythonPath:" << pythonPath;
-    qDebug() << "[VoiceAnalyzer] scriptPath:" << scriptPath;
-    qDebug() << "[VoiceAnalyzer] run args:" << args;
+    //qDebug() << "[VoiceAnalyzer] pythonPath:" << pythonPath;
+    //qDebug() << "[VoiceAnalyzer] scriptPath:" << scriptPath;
+    //qDebug() << "[VoiceAnalyzer] run args:" << args;
 
     m_process = new QProcess(this);
     connect(m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
@@ -110,6 +126,10 @@ void VoiceAnalyzer::analyze(const QStringList &audioFilePaths)
     }
 }
 
+/**
+ * @brief 외부 분석 프로세스가 종료되었을 때 호출되는 슬롯입니다.
+ * @details 프로세스의 결과를 읽어 JSON으로 파싱하고, 성공/실패에 따라 적절한 시그널을 발생시킵니다.
+ */
 void VoiceAnalyzer::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus)
 {
     // 이번에 '끝난' 프로세스를 정확히 집는다
@@ -126,12 +146,12 @@ void VoiceAnalyzer::onProcessFinished(int exitCode, QProcess::ExitStatus exitSta
     if (finishedProc) finishedProc->deleteLater();
 
     // 원본 출력 완전히 로그로 찍기
-    qDebug() << "======= Raw Python stdout =======";
-    qDebug() << stdOut;
-    qDebug() << "======= Raw Python stdout (QString) =======";
-    qDebug() << QString::fromUtf8(stdOut);
-    qDebug() << "======= Raw Python stderr =======";
-    qDebug() << stdErr;
+    // qDebug() << "======= Raw Python stdout =======";
+    // qDebug() << stdOut;
+    // qDebug() << "======= Raw Python stdout (QString) =======";
+    // qDebug() << QString::fromUtf8(stdOut);
+    // qDebug() << "======= Raw Python stderr =======";
+    // qDebug() << stdErr;
 
     // 종료 코드/상태 체크
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
@@ -154,11 +174,11 @@ void VoiceAnalyzer::onProcessFinished(int exitCode, QProcess::ExitStatus exitSta
     // (선택) 만약 역슬래시까지 들어가는 경우 한 번 더 처리
     output = output.replace("\\\\", "\\");
 
-    qDebug() << "======= output =======";
-    qDebug() << output;
+    //qDebug() << "======= output =======";
+    //qDebug() << output;
 
     QJsonDocument doc = QJsonDocument::fromJson(output.toUtf8());
-    qDebug() << doc;
+    //qDebug() << doc;
 
     if (doc.isNull() || !doc.isObject()) {
         emit analysisFailed(QStringLiteral("JSON parse failed: %1").arg(output));

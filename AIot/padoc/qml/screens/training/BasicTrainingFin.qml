@@ -84,7 +84,7 @@ Page {
                             textColor: "#113162"
                             onClicked: {
                                 // START DEBUG =====
-                                console.log("계속하기 버튼이 클릭됨")
+                                //console.log("계속하기 버튼이 클릭됨")
                                 // END DEBUG =====
                                 mainStackView.push(
                                             "qrc:/qml/screens/training/AdvancedTraining11.qml")
@@ -103,7 +103,7 @@ Page {
                             textColor: "#113162"
                             onClicked: {
                                 // START DEBUG =====
-                                console.log("그만하기 버튼 클릭됨")
+                                //console.log("그만하기 버튼 클릭됨")
                                 // END DEBUG =====
                                 mainStackView.push(
                                             "qrc:/qml/screens/training/TrainingLoading.qml")

@@ -1,4 +1,23 @@
 # analyze_voice.py
+"""음성 분석 스크립트.
+
+이 스크립트는 Parselmouth (Praat 래퍼)와 Numpy/Scipy를 사용하여
+오디오 파일로부터 다양한 음향 음성학적 지표를 추출합니다.
+
+주요 기능:
+- Jitter, Shimmer, HNR, NHR, F0 등 표준 음성 지표 계산.
+- CPPS  근사 계산.
+- L/H Ratio  계산.
+- CSID  추정.
+
+실행 방법:
+- 단일 파일 분석: python analyze_voice.py <file_path>
+- 다중 파일 분석: python analyze_voice.py <file1_path> <file2_path> ...
+  (다중 파일의 경우, 각 지표의 평균값을 계산하여 반환)
+
+출력:
+- 모든 분석 결과는 표준 출력(stdout)을 통해 단일 JSON 객체로 반환됩니다.
+"""
 import sys
 import json
 import math
@@ -184,7 +203,7 @@ def analyze(filepath):
             "rangeST": float(rangeST),
         }
 
-        # ⬇️ 기존 print 대신 dict 반환 (나머지 변수/주석 유지)
+        # 기존 print 대신 dict 반환 (나머지 변수/주석 유지)
         return result
     except Exception as e:
         return {"error": str(e)}
@@ -234,5 +253,5 @@ if __name__ == "__main__":
 
     avg["rangeST"] = 12 * math.log2(avg["maxF0"] / avg["minF0"]) if avg["minF0"] > 0 else float(0)
 
-    # ✅ 최종 결과를 기존 result 형태로 단일 객체 출력
+    # 최종 결과를 기존 result 형태로 단일 객체 출력
     print(json.dumps(avg))

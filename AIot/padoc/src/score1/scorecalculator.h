@@ -1,8 +1,12 @@
+/**
+ * @file scorecalculator.h
+ * @brief 차트 데이터로부터 점수를 계산하는 로직을 제공하는 ScoreCalculator 클래스를 정의합니다.
+ */
 #ifndef SCORECALCULATOR_H
 #define SCORECALCULATOR_H
 
 #include <QObject>
-#include <QtCharts/QAbstractSeries> // QLineSeries의 부모 클래스
+#include <QtCharts/QAbstractSeries>
 
 class ScoreCalculator : public QObject
 {
@@ -10,9 +14,8 @@ class ScoreCalculator : public QObject
 public:
     explicit ScoreCalculator(QObject *parent = nullptr);
 
-    // 점수(int)를 반환하도록 선언합니다.
     Q_INVOKABLE int calculateScoreUD(QAbstractSeries *series, int updown);
     Q_INVOKABLE int calculateScoreMaxdB(QAbstractSeries *series, int bigsmall);
 };
 
-#endif // SCORECALCULATOR_H
+#endif

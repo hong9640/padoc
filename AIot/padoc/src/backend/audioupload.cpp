@@ -1,3 +1,7 @@
+/**
+ * @file audioupload.cpp
+ * @brief AudioUpload 클래스의 구현을 정의합니다.
+ */
 #include "audioupload.h"
 #include <QNetworkRequest>
 #include <QNetworkReply>
@@ -12,22 +16,25 @@ AudioUpload::AudioUpload(QObject *parent)
 {
 }
 
+/**
+ * @brief 전체 3단계 오디오 업로드 프로세스를 시작하는 진입점 함수입니다.
+ */
 void AudioUpload::startVoiceUpload(const QString &localFilePath, const QString &type, int relatedId, const QString &token)
 {
     m_localFilePath = localFilePath;
     m_token = token;
 
-    // --- 1단계: 업로드 URL 요청 ---
+    // --- 단계 1: 서버에 업로드 URL 요청 시작 ---
 
     QFileInfo fileInfo(localFilePath);
     QString fileName = fileInfo.fileName();
 
-    // 요청 Body JSON 생성
+    // 서버에 보낼 요청 본문(JSON)을 생성합니다.
     QJsonObject json;
     json["file_name"] = fileName;
     json["type"] = type;
     if(relatedId != -1) json["related_voice_record_id"] = relatedId;
-    qDebug() << "related_voice_record_id:" << relatedId;
+    //qDebug() << "related_voice_record_id:" << relatedId;
 
     QNetworkRequest request(QUrl("https://i13a106.p.ssafy.io/api/training/basic/upload"));
     request.setRawHeader("Authorization", ("Bearer " + m_token).toUtf8());
@@ -40,6 +47,9 @@ void AudioUpload::startVoiceUpload(const QString &localFilePath, const QString &
     });
 }
 
+/**
+ * @brief [1단계 핸들러] 업로드 URL 요청에 대한 서버 응답을 처리합니다.
+ */
 void AudioUpload::onUrlRequestReply(QNetworkReply *reply)
 {
     if (reply->error() != QNetworkReply::NoError) {
@@ -62,7 +72,7 @@ void AudioUpload::onUrlRequestReply(QNetworkReply *reply)
         return;
     }
 
-    // --- 2단계: 실제 파일 업로드 (PUT 요청) ---
+    // --- 단계 2: 실제 파일 데이터 업로드 시작 ---
 
     QFile *file = new QFile(m_localFilePath);
     if (!file->open(QIODevice::ReadOnly)) {
@@ -91,6 +101,9 @@ void AudioUpload::onUrlRequestReply(QNetworkReply *reply)
     });
 }
 
+/**
+ * @brief [2단계 핸들러] 파일 업로드(PUT)에 대한 응답을 처리합니다.
+ */
 void AudioUpload::onFileUploadReply(QNetworkReply *reply)
 {
     // AWS S3의 경우 성공 시 보통 200 OK를 반환합니다.
@@ -103,9 +116,9 @@ void AudioUpload::onFileUploadReply(QNetworkReply *reply)
     }
 
     reply->deleteLater();
-    qDebug() << "파일 업로드 성공. 상태 확인을 시작합니다. Record ID:" << m_recordId;
+    //qDebug() << "파일 업로드 성공. 상태 확인을 시작합니다. Record ID:" << m_recordId;
 
-    // --- 3단계: 업로드 상태 확인 (GET 요청) ---
+    // --- 단계 3: 서버에 업로드 완료 통보 시작 ---
 
     QString statusUrl = QString("https://i13a106.p.ssafy.io/api/training/basic/upload-status/%1").arg(m_recordId);
     QNetworkRequest request(statusUrl);
@@ -117,19 +130,19 @@ void AudioUpload::onFileUploadReply(QNetworkReply *reply)
     });
 }
 
+/**
+ * @brief [3단계 핸들러] 업로드 완료 통보에 대한 서버 응답을 처리합니다.
+ */
 void AudioUpload::onStatusCheckReply(QNetworkReply *reply)
 {
-    // --- 디버깅 코드 추가 ---
-    qDebug() << "--- 3단계 응답 (상태 확인) 수신 ---";
 
-    // 2. HTTP 상태 코드 확인
+    //qDebug() << "--- 3단계 응답 (상태 확인) 수신 ---";
+
     int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    qDebug() << "[정보] HTTP 상태 코드:" << statusCode;
-
-    // 3. 서버로부터 받은 실제 데이터(본문) 확인
+    //qDebug() << "[정보] HTTP 상태 코드:" << statusCode;
+    
     QByteArray responseBody = reply->readAll();
-    qDebug() << "[정보] 서버 응답 내용(Body):" << responseBody;
-    // --- 디버깅 코드 끝 ---
+    //qDebug() << "[정보] 서버 응답 내용(Body):" << responseBody;
 
     if (reply->error() != QNetworkReply::NoError) {
         emit uploadFailed("업로드 상태 확인 실패: " + reply->errorString());

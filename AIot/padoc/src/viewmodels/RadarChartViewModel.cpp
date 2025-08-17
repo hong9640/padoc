@@ -1,9 +1,12 @@
+/**
+ * @file RadarChartViewModel.cpp
+ * @brief RadarChartViewModel 클래스의 구현을 정의합니다.
+ */
 #include "RadarChartViewModel.h"
 
 RadarChartViewModel::RadarChartViewModel(QObject* parent)
     : QObject(parent)
 {
-    // 임시 초기값
     fetchData();
 }
 

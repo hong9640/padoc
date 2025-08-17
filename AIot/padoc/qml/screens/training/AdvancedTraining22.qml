@@ -87,14 +87,14 @@ Page {
                     var finalScore = scoreCalculator.calculateScoreUD(dbSeries,-1)
 
                     if (finalScore < 0) {
-                        console.log("점수 계산 중 에러 발생, 코드:", finalScore)
+                        //console.log("점수 계산 중 에러 발생, 코드:", finalScore)
                     } else {
-                        console.log("계산된 최종 점수:", finalScore)
+                        //console.log("계산된 최종 점수:", finalScore)
                         // 이제 finalScore 변수를 사용해 UI 업데이트 등 다른 작업 수행
                     }
 
-                    console.log("녹음 중지")
-                    console.log("심화녹음2-2")
+                    //console.log("녹음 중지")
+                    //console.log("심화녹음2-2")
                     mainWindow.totalProgress++
                     mainWindow.totalScore += finalScore
                     if(mainWindow.advancedcount2 === 3){
@@ -144,23 +144,12 @@ Page {
                 }
             }
 
-
             Image {
                 x: 8
                 y: 366
                 source: "../../../resource/images/ah.png"
                 fillMode: Image.PreserveAspectFit
             }
-
-            // Text {
-            //     id: text1
-            //     x: 9
-            //     y: 392
-            //     width: 112
-            //     height: 147
-            //     text: qsTr("아")
-            //     font.pixelSize: 100
-            // }
 
             LineSeries {
                 id: waveSeries
@@ -172,7 +161,7 @@ Page {
             Connections {
                 target: audioController
                 function onDbFrameUpdated(frame) {
-                    // ✅ 파라미터를 명시적으로 선언
+                    // 파라미터를 명시적으로 선언
                     dbAxisX.min = frame - 100 > 0 ? frame - 100 : 5
                     dbAxisX.max = frame - 100 > 0 ? frame : 100
                     // dbAxisX.min = 0
@@ -183,6 +172,6 @@ Page {
     }
     Component.onCompleted: {
         audioController.start(waveSeries, dbSeries)
-        console.log("dB 출력 시작")
+        //console.log("dB 출력 시작")
     }
 }

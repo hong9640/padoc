@@ -1,3 +1,7 @@
+/**
+ * @file scoresend.h
+ * @brief 사용자 점수를 서버로 전송하는 ScoreSend 클래스를 정의합니다.
+ */
 #ifndef SCORESEND_H
 #define SCORESEND_H
 
