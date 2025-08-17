@@ -24,8 +24,6 @@ services:
   padoc-backend:
     image: i13a106.p.ssafy.io:5000/padoc_backend
     container_name: padoc-backend
-    ports:
-      - "${MAIN_SERV_PORT}:${MAIN_SERV_PORT}"
     env_file:
       - ${BASE_DIR}/docker/secure/.env
     networks:
@@ -37,8 +35,6 @@ services:
   padoc-voice-analysis:
     image: i13a106.p.ssafy.io:5000/padoc_voice_analysis
     container_name: padoc-voice-analysis
-    ports:
-      - "${VOICE_ANALYSIS_SERV_PORT}:${VOICE_ANALYSIS_SERV_PORT}"
     volumes:
       - ${BASE_DIR}/docker/model/savemodel_101_all_Dense_32.h5:/resource/savemodel_101_all_Dense_32.h5
     env_file:
@@ -52,8 +48,6 @@ services:
   padoc-frontend:
     image: i13a106.p.ssafy.io:5000/padoc_frontend
     container_name: padoc-frontend
-    ports:
-      - "${FRONT_END_SERV_PORT}:${FRONT_END_SERV_PORT}"
     environment:
       - NODE_ENV=production
       - NEXT_PUBLIC_BE_API_URL=/api
@@ -66,8 +60,6 @@ services:
   api-docs:
     image: swaggerapi/swagger-ui:latest
     container_name: api-docs
-    ports:
-      - "8080:8080"
     volumes:
       - ${BASE_DIR}/docs/padoc_api.json:/usr/share/nginx/html/padoc_api.json
     environment:
@@ -107,8 +99,6 @@ services:
   registry-ui:
     image: joxit/docker-registry-ui:latest
     container_name: registry-ui
-    ports:
-      - "7070:80"
     environment:
       - SINGLE_REGISTRY=true
       - REGISTRY_TITLE="My Private Registry"
