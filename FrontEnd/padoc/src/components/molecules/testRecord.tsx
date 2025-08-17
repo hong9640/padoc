@@ -192,7 +192,7 @@ export default function TestRecord({
       if (!response.ok) {
         // 500 에러인 경우 특별한 메시지 표시
         if (response.status === 500) {
-          alert('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
+          alert('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.\n이 사항이 반복된다면, 추후에 다시 시도해주세요.');
           throw new Error('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
         }
         const errorText = await response.text();
@@ -216,8 +216,8 @@ export default function TestRecord({
       
       // 네트워크 에러나 CORS 에러 등 fetch 자체가 실패한 경우
       if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-        alert('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
-        throw new Error('파일 분석에 실패하였습니다. 조용한 환경에서 다시 시도해주세요.');
+        alert('네트워크에 문제가 발생했습니다. 추후에 다시 시도해주세요.');
+        throw new Error('네트워크에 문제가 발생했습니다. 추후에 다시 시도해주세요.');
       }
       
       // 기타 예상치 못한 에러
