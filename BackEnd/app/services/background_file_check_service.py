@@ -175,7 +175,7 @@ async def poll_s3_file_status(
     async with AsyncSessionMaker() as db:
         while time.time() - start_time < timeout_seconds:
             if check_s3_file_exists(s3_client, bucket_name, s3_key):
-                print(f"🎉 파일 발견! '{s3_key}' 업로드 완료. 후속 처리 시작...")
+                print(f"파일 발견! '{s3_key}' 업로드 완료. 후속 처리 시작...")
                 # 1. 상태를 UPLOAD_COMPLETED로 변경
                 await update_voice_record_status(db, record_id, FileStatusEnum.UPLOAD_COMPLETED)
                 # 2. 특징 추출 및 분석 작업 실행
