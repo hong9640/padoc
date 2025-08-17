@@ -28,6 +28,8 @@
     │   └── nginx.conf
     └── .env
     ```
+
+    프로젝트를 실행할 공간을 위와 같이 설정해주세요.
 2. **환경 변수 설정**
     - `./.env`
         ```
@@ -61,7 +63,29 @@
         VOICE_ANALYSIS_SERV_PORT = 8002 # 음성 분석 서버 포트
         FRONT_END_SERV_PORT = 3000 # 프론트 배포 서버 포트
         ```
-
+3. 서비스 배포
+    1. 도커 이미지 빌드를 통해 서비스에 필요한 도커 이미지를 생성합니다.
+        
+        ```
+        docker build -t i13a106.p.ssafy.io:5000/padoc_backend -f ./BackEnd/Dockerfile.app ./BackEnd
+        docker build -t i13a106.p.ssafy.io:5000/padoc_voice_analysis -f ./BackEnd/Dockerfile.VAS ./BackEnd
+        docker build -t i13a106.p.ssafy.io:5000/padoc_frontend:latest -f ./FrontEnd/padoc/Dockerfile ./FrontEnd/padoc
+        ```
+        
+        - 주의!
+            
+            프론트 엔드 이미지는 빌드 전 리액트 빌드를 로컬에서 해주세요.
+            
+    2. 도커 컴포즈를 통해 서비스를 실행합니다.
+        
+        ```
+        sudo docker compose --profile dev-util up -d
+        sudo docker compose --profile service-component up -d
+        ```
+        
+        nginx 설정에 개발 관련 유틸 서비스를 분리하지 않아서 두 개 다 실행해야 서버가 제대로 동작합니다.
+        
+        - 주요 서비스만 실행하고 싶다면 도커 컴포즈와 nginx 설정에서 dev-util과 관련된 부분을 지우고 실행하시면 됩니다.
 
 ## DB 접속 정보 등 프로젝트(ERD)에 활용되는 주요 계정 및 프로퍼티가 정의된 파일 목록
 ### .env
