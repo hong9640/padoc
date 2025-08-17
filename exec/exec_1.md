@@ -87,6 +87,22 @@
         nginx 설정에 개발 관련 유틸 서비스를 분리하지 않아서 두 개 다 실행해야 서버가 제대로 동작합니다.
         
         - 주요 서비스만 실행하고 싶다면 도커 컴포즈와 nginx 설정에서 dev-util과 관련된 부분을 지우고 실행하시면 됩니다.
+2. **iot 기기 프로그램 빌드 가이드**
+    1. Qt Creator 설치 (6.7.3 버전)
+
+    2. 프로젝트 클론
+
+    3. 파이썬 가상환경 생성(Python 3.10) 및 라이브러리 설치
+
+        - Python 3.10 버전으로 생성
+        - Python venv(홈 디렉토리에 생성 필요)와 micromamba 지원
+        - requirements.txt로 라이브러리 설치
+
+    4. AI 모델 다운로드 (AI Hub: 파킨슨병 및 관련 질환 진단 음성데이터)
+
+    5. `~/padoc/ai/AI_MODEL.h5` 경로에 AI 모델 추가
+
+    6. Qt Creator에서 Debug Mode로 Build
 
 ## DB 접속 정보 등 프로젝트(ERD)에 활용되는 주요 계정 및 프로퍼티가 정의된 파일 목록
 ### .env
