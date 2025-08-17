@@ -1,3 +1,7 @@
+/**
+ * @file AudioRecorder.h
+ * @brief Qt Multimedia를 사용하여 오디오 녹음을 관리하는 AudioRecorder 클래스를 정의합니다.
+ */
 #pragma once
 
 #include <QObject>

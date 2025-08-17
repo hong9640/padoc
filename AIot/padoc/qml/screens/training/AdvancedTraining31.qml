@@ -86,7 +86,7 @@ Page {
                 bgColor: "white"
                 textColor: "#113162"
                 onClicked: {
-                    console.log("심화녹음3-1")
+                    //console.log("심화녹음3-1")
                     mainStackView.push("qrc:/qml/screens/training/AdvancedTraining32.qml")
                 }
             }

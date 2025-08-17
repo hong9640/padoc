@@ -93,10 +93,10 @@ Page {
                             if (currentIndex < questions.length - 1) {
                                 currentIndex++
                                 mainWindow.checkListCount++
-                                console.log("예")
+                                //console.log("예")
                             } else {
-                                console.log("예")
-                                console.log("음성 검사 1 이동")
+                                //console.log("예")
+                                //console.log("음성 검사 1 이동")
                                 mainWindow.checkListCount++
                                 mainStackView.push(
                                             "qrc:/qml/screens/diagnosis/VoiceTest1.qml")
@@ -121,10 +121,10 @@ Page {
                         onClicked: {
                             if (currentIndex < questions.length - 1) {
                                 currentIndex++
-                                console.log("아니오")
+                                //console.log("아니오")
                             } else {
-                                console.log("아니오")
-                                console.log("진단 세팅 화면 이동")
+                                //console.log("아니오")
+                                //console.log("진단 세팅 화면 이동")
                                 mainStackView.push(
                                             "qrc:/qml/screens/diagnosis/VoiceTest1.qml")
                             }

@@ -34,8 +34,8 @@ Page {
                 startGuard = true
                 // 1단계 시작: 첫 번째 리스트 분석
                 analysisStep = 1
-                console.log("Praat 음성분석(1) 경로: ",
-                            mainWindow.basicTraining1Paths)
+                //console.log("Praat 음성분석(1) 경로: ",
+                            // mainWindow.basicTraining1Paths)
                 voiceAnalyzer.analyze(mainWindow.basicTraining1Paths)
             }
         }
@@ -178,21 +178,19 @@ Page {
             if (analysisStep === 1) {
                 result1 = Object.assign({}, result)
                 analysisStep = 2
-                console.log("Praat 음성분석(2) 경로: ",
-                            mainWindow.basicTraining2Paths)
+                //console.log("Praat 음성분석(2) 경로: ", mainWindow.basicTraining2Paths)
                 voiceAnalyzer.analyze(mainWindow.basicTraining2Paths)
             } else if (analysisStep === 2) {
                 result2 = Object.assign({}, result)
                 analysisStep = 3
                 tryGoToResultPage()
             } else {
-                console.log("Unexpected analysisCompleted at step:",
-                            analysisStep)
+                //console.log("Unexpected analysisCompleted at step:", analysisStep)
             }
         }
 
         function onAnalysisFailed(error) {
-            console.log("분석 실패:", error)
+            //console.log("분석 실패:", error)
         }
     }
 }

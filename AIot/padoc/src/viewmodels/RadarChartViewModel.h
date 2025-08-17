@@ -1,3 +1,7 @@
+/**
+ * @file RadarChartViewModel.h
+ * @brief QML의 Radar Chart(방사형 차트)를 위한 ViewModel 클래스를 정의합니다.
+ */
 #pragma once
 
 #include <QObject>
@@ -16,7 +20,7 @@ public:
     QVariantList radarValues() const;
     QStringList axisLabels() const;
 
-    Q_INVOKABLE void fetchData(); // 백엔드에서 값 갱신
+    Q_INVOKABLE void fetchData(); 
 
 signals:
     void radarValuesChanged();

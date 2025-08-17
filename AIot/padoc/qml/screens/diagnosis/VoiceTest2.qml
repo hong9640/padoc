@@ -3,7 +3,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts
 import QtQuick.Effects
 
-import "../../components" // 컴포넌트를 import
+import "../../components"
 
 Page {
     id: voiceTest2Page
@@ -45,7 +45,7 @@ Page {
 
                 // 1) 인용문 카드
                 Rectangle {
-                    Layout.alignment: Qt.AlignHCenter       // ⬅︎ anchors 대신 이것
+                    Layout.alignment: Qt.AlignHCenter       
                     Layout.preferredWidth: 750
                     Layout.preferredHeight: 237
                     radius: 20
@@ -53,8 +53,8 @@ Page {
                     border.color: "#113162"
 
                     Text {
-                        anchors.centerIn: parent            // 부모가 Rectangle이므로 anchors OK
-                        width: parent.width - 32            // 가로 중앙정렬이 먹도록 폭 지정
+                        anchors.centerIn: parent
+                        width: parent.width - 32
                         text: qsTr("무엇보다도 산에 오를 땐<br>더욱더 그 빼어난 아름다움이 느껴진다")
                         color: "#113162"
                         font.pixelSize: 40
@@ -69,7 +69,7 @@ Page {
 
                 // 2) 안내 텍스트
                 Text {
-                    Layout.alignment: Qt.AlignHCenter       // ⬅︎ 잘못된 Layout.horizontalCenter 교체
+                    Layout.alignment: Qt.AlignHCenter       
                     width: 900
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap

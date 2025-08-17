@@ -19,7 +19,7 @@ Page {
         if (!_navigated && _profileReady && _latestReady) {
             _navigated = true
 
-            console.log(mainWindow.latestScore)
+            //console.log(mainWindow.latestScore)
             mainStackView.push("qrc:/qml/screens/training/TrainingMain.qml", {
                                    "profile": _profileData,
                                })
@@ -133,36 +133,35 @@ Page {
                 Connections {
                     target: loginManager
                     function onLoginSuccess(token) {
-                        console.log("로그인에 성공하였습니다.")
+                        //console.log("로그인에 성공하였습니다.")
                         mainWindow.appToken = token
-                        console.log(token)
+                        //console.log(token)
                         loginManager.fetchProfile(token)
                         loginManager.fetchRecentLatestTraining(token)
                     }
 
                     function onLoginFailed(message) {
-                        console.log("로그인에 실패하였습니다. message:", message)
-                        // 여기서 message 활용해서 에러 다이얼로그 보여줘도 좋음!
+                        //console.log("로그인에 실패하였습니다. message:", message)
                     }
 
                     // ── 프로필 ────────────────────────────────
                     function onProfileLoaded(profileData) {
-                        console.log("프로필:", JSON.stringify(profileData))
+                        //console.log("프로필:", JSON.stringify(profileData))
                         _profileData = profileData
                         _profileReady = true
                         proceedIfReady()
                     }
 
                     function onProfileFailed(message) {
-                        console.log("프로필 로드 실패:", message)
-                        // 실패를 치명으로 볼지 말지는 정책 선택.
+                        //console.log("프로필 로드 실패:", message)
+                        // 실패를 치명으로 볼지 말지는 선택
                         _profileReady = true
                         proceedIfReady()
                     }
 
                     // ── 최근 1개월 중 최신 훈련 1건 ─────────────
                     function onRecentLatestTrainingLoaded(item) {
-                        console.log("최근 훈련:", JSON.stringify(item))
+                        //console.log("최근 훈련:", JSON.stringify(item))
 
                         // 안전 캐스팅
                         const score = Number(item.avg_score)
@@ -176,7 +175,7 @@ Page {
                     }
 
                     function onRecentLatestTrainingFailed(message) {
-                        console.log("최근 훈련 로드 실패:", message)
+                        //console.log("최근 훈련 로드 실패:", message)
                         mainWindow.latestTrainingItem = ({})
                         mainWindow.latestScore = NaN
                         mainWindow.latestProgress = ""

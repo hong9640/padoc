@@ -79,7 +79,7 @@ Page {
                 x: 570
                 y: 341
                 onClicked: {
-                    console.log("심화녹음2-1")
+                    //console.log("심화녹음2-1")
                     mainStackView.push("qrc:/qml/screens/training/AdvancedTraining22.qml")
                 }
             }

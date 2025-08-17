@@ -25,7 +25,7 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            micButton.clicked()    // ✅ emit 시그널을 외부로 보냄
+            micButton.clicked()    // emit 시그널을 외부로 보냄
         }
         cursorShape: Qt.PointingHandCursor
     }

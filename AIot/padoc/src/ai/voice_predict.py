@@ -1,3 +1,21 @@
+"""
+WAV 파일 음성을 AI 모델로 분류하는 커맨드 라인 스크립트.
+
+이 스크립트는 `librosa`와 `tensorflow`를 사용하여 주어진 WAV 파일을 전처리하고,
+미리 학습된 Keras 모델(`.h5`)을 로드하여 예측을 수행합니다.
+오디오의 특정 구간에서 추출한 멜 스펙트로그램(Mel Spectrogram)을 이미지로 변환하여
+CNN(Convolutional Neural Network) 모델의 입력으로 사용합니다.
+
+실행 방법:
+    - python voice_predict.py <wav_file_path>
+
+입력:
+    - 커맨드 라인 인자로 분석할 WAV 파일의 경로 1개.
+
+출력:
+    - 예측 결과(클래스 0 또는 1)를 표준 출력(stdout)으로 한 줄 출력합니다.
+    - 모든 오류 메시지는 표준 에러(stderr)로 출력됩니다.
+"""
 import sys
 import io
 import librosa
@@ -8,8 +26,7 @@ import matplotlib.pyplot as plt
 from PIL import Image
 from pathlib import Path
 
-# 모델 경로 (상대/절대경로 주의!)
-# MODEL_PATH = 'C:/Users/SSAFY/_dev/S13P11A106/AIot/padoc/src/ai/savemodel_101_all_Dense_32.h5'
+# 모델 경로
 MODEL_PATH = Path.home() / "padoc" / "ai" / "savemodel_101_all_Dense_32.h5"
 
 def preprocess_wav_for_prediction(wav_path):
@@ -31,7 +48,7 @@ def preprocess_wav_for_prediction(wav_path):
         ax.axes.get_yaxis().set_visible(False)
         plt.axis('off')
         plt.margins(0)
-        # librosa.display.specshow(melspec_db, sr=sr, x_axis='time', y_axis='mel', ax=ax) # 만약 오류 나면 제거
+
         plt.imshow(melspec_db, aspect='auto', origin='lower') # 대체 표시
         buf = io.BytesIO()
         plt.savefig(buf, format='png', bbox_inches='tight', pad_inches=0)
@@ -71,8 +88,6 @@ def main():
     result = int(prob > 0.5)   # 0: HC, 1: PD
 
     # 결과 출력: Qt에서 stdout으로 읽을 수 있음
-    # print(f"{result},{prob:.6f}")   # 예: 1,0.876543
-    # print(f"{prob:.3f * 100}%")
     print(result)
 
 if __name__ == "__main__":

@@ -1,3 +1,7 @@
+/**
+ * @file loginmanager.cpp
+ * @brief LoginManager 클래스의 구현을 정의합니다.
+ */
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -9,31 +13,35 @@
 
 #include "loginmanager.h"
 
-LoginManager::LoginManager(QObject *parent): QObject(parent)
-{
+LoginManager::LoginManager(QObject *parent): QObject(parent){}
 
-}
-
+/**
+ * @brief 서버에 로그인 요청을 보냅니다.
+ */
 void LoginManager::login(const QString &userId, const QString &password) {
-    // 요청 데이터
+    // --- 1. 전송할 JSON 페이로드 생성 ---
     QJsonObject json;
     json["login_id"] = userId;
     json["password"] = password;
 
+    // --- 2. HTTP 요청 설정 ---
     QNetworkRequest request(QUrl("https://i13a106.p.ssafy.io/api/auth/sessions"));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
     QByteArray body = QJsonDocument(json).toJson();
 
-    // POST 요청
+    // --- 3. 비동기 POST 요청 전송 ---
     QNetworkReply *reply = m_networkManager.post(request, body);
 
-    // 응답 처리 슬롯 연결
+    // 응답 처리를 위해 finished 시그널을 onLoginReply 슬롯에 연결합니다.
     connect(reply, &QNetworkReply::finished, this, [this, reply](){
         onLoginReply(reply);
     });
 }
 
+/**
+ * @brief 로그인 요청에 대한 서버 응답을 처리하는 슬롯입니다.
+ */
 void LoginManager::onLoginReply(QNetworkReply *reply) {
     QByteArray response = reply->readAll();
     int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();

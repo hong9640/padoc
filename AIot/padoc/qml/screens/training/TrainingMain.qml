@@ -61,13 +61,6 @@ Page {
                     ColumnLayout {
                         spacing: 30
 
-                        // Text {
-                        //     text: "10일 연속 출석!"
-                        //     font.pixelSize: 50
-                        //     font.bold: true
-                        //     color: "#113162"
-                        // }
-
                         BorderButton {
                             width: 350
                             height: 200
@@ -80,7 +73,7 @@ Page {
                             textColor: "#113162"
                             onClicked: {
                                 // START DEBUG =====
-                                console.log("오늘의 훈련 버튼 클릭됨")
+                                //console.log("오늘의 훈련 버튼 클릭됨")
                                 // END DEBUG =====
                                 mainWindow.basiccount1 = 1
                                 mainWindow.basiccount2 = 1
@@ -90,7 +83,6 @@ Page {
                                 mainWindow.advancedcount3 = 0
 
                                 mainStackView.push("qrc:/qml/screens/training/BasicTraining11.qml")
-                                //mainStackView.push("qrc:/qml/screens/training/AdvancedTraining11.qml")
                             }
                         }
                     }

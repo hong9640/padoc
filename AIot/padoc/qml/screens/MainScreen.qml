@@ -4,7 +4,6 @@ import QtQuick.Layouts
 
 import "../components"
 
-// 컴포넌트를 import
 Page {
     id: mainScreenPage
     width: 1024
@@ -80,12 +79,9 @@ Page {
                     bgColor: "white"
                     textColor: "#113162"
                     onClicked: {
-                        // START DEBUG =====
-                        console.log("자가진단 버튼 클릭됨")
-                        // END DEBUG =====
+                        //console.log("자가진단 버튼 클릭됨")
                         mainStackView.push(
                                     "qrc:/qml/screens/diagnosis/DiagnosisMain.qml")
-                        // mainStackView.push("qrc:/qml/screens/diagnosis/DiagnosisResult.qml")
                     }
                 }
 
@@ -104,10 +100,9 @@ Page {
                     bgColor: "white"
                     textColor: "#113162"
                     onClicked: {
-                        console.log("음성트레이닝 버튼 클릭됨")
+                        //console.log("음성트레이닝 버튼 클릭됨")
                         mainStackView.push(
                                     "qrc:/qml/screens/training/NoticeWarning.qml")
-                        // mainStackView.push("qrc:/qml/screens/training/TrainingResult.qml")
                     }
                 }
 

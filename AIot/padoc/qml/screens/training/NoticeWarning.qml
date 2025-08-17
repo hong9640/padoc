@@ -126,7 +126,7 @@ Page {
                         buttonHeight: 80
                         radius: 16
                         onClicked: {
-                            console.log("회원 로그인 페이지로 이동")
+                            //console.log("회원 로그인 페이지로 이동")
                             mainStackView.push("qrc:/qml/screens/training/TrainingLogin.qml")
                         }
                     }

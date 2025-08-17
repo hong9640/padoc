@@ -1,3 +1,7 @@
+/**
+ * @file waveformprocessor.h
+ * @brief 오디오 샘플 데이터를 파형(Waveform) 차트 시리즈로 변환하는 헬퍼 클래스를 정의합니다.
+ */
 #pragma once
 #include <QVector>
 #include <QXYSeries>

@@ -76,7 +76,7 @@ Page {
                 x: 304
                 y: 335
                 onClicked: {
-                    console.log("기초녹음2-1")
+                    //console.log("기초녹음2-1")
                     mainStackView.push(
                                 "qrc:/qml/screens/training/BasicTraining22.qml")
                 }

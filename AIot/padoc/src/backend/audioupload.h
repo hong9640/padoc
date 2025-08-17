@@ -1,3 +1,7 @@
+/**
+ * @file audioupload.h
+ * @brief 3단계에 걸친 오디오 파일 업로드 프로세스를 관리하는 AudioUpload 클래스를 정의합니다.
+ */
 #ifndef VOICEUPLOADMANAGER_H
 #define VOICEUPLOADMANAGER_H
 

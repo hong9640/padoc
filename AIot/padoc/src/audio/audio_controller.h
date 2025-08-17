@@ -1,3 +1,7 @@
+/**
+ * @file audio_controller.h
+ * @brief 실시간 오디오 캡처 및 차트 시각화 파이프라인을 제어하는 AudioController 클래스를 정의합니다.
+ */
 #pragma once
 #include <QObject>
 #include <QAudioSource>

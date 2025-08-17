@@ -29,9 +29,9 @@ Page {
         onTriggered: {
             if (!aiStarted) {
                 aiStarted = true
-                console.log("Praat 음성분석 경로: ", saveTesting1Path)
+                //console.log("Praat 음성분석 경로: ", saveTesting1Path)
                 voiceAnalyzer.analyze(saveTesting1Path)
-                console.log("AI 추론 wav 경로: ", saveTesting2Path)
+                //console.log("AI 추론 wav 경로: ", saveTesting2Path)
                 aiUtils.runAiInference(saveTesting2Path)
             }
         }
@@ -90,14 +90,6 @@ Page {
                     ColumnLayout {
                         anchors.centerIn: parent
                         spacing: 15
-
-                        // Text {
-                        //     Layout.alignment: Text.AlignHCenter
-                        //     text: qsTr("파킨슨병이란?")
-                        //     font.weight: 700
-                        //     font.pixelSize: 27
-                        //     color: "#113162"
-                        // }
 
                         Text {
                             Layout.alignment: Text.AlignHCenter

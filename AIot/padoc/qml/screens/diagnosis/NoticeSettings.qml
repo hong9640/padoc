@@ -170,12 +170,11 @@ Page {
 						buttonHeight: 80
 						radius: 16
 						onClicked: {
-							console.log("자가문진으로 이동")
-							// 보통은 초음파만 멈추고 프로세스는 계속 켜 둔다(다음 페이지도 빠르게 제어 가능)
+							//console.log("자가문진으로 이동")
 							if (ultrasoundController.ultrasoundRunning)
 								ultrasoundController.stopUltrasound()
 
-							// 정말 완전히 종료하고 싶다면 이 줄을 추가로 호출 (선택)
+							// 정말 완전히 종료하고 싶다면 이 줄을 추가로 호출
 							ultrasoundController.stopProcess()
 
 							mainStackView.push("qrc:/qml/screens/diagnosis/CheckList.qml")
@@ -186,16 +185,14 @@ Page {
 		}
 	}
 
-    // 페이지가 생성되면 파이썬 프로세스를 '준비'만 한다.
-	// 실제 start는 프로세스가 Running이 된 다음에 보낸다.
 	Component.onCompleted: {
-		console.log("[Notice] startProcess()");
+		// console.log("[Notice] startProcess()");
 		if (!ultrasoundController.processRunning) {
 			ultrasoundController.startProcess();
 		} else {
 			// 이미 떠있다면 바로 start (한 번 더 안전 체크)
 			if (!ultrasoundController.ultrasoundRunning) {
-				console.log("[Notice] already running → startUltrasound()");
+				// console.log("[Notice] already running → startUltrasound()");
 				ultrasoundController.startUltrasound();
 			}
 		}
@@ -206,15 +203,15 @@ Page {
 		target: ultrasoundController
 
 		function onProcessRunningChanged() {
-			console.log("[Notice] processRunning =", ultrasoundController.processRunning);
+			//console.log("[Notice] processRunning =", ultrasoundController.processRunning);
 			if (ultrasoundController.processRunning && !ultrasoundController.ultrasoundRunning) {
-				console.log("[Notice] startUltrasound()");
+				//console.log("[Notice] startUltrasound()");
 				ultrasoundController.startUltrasound();
 			}
 		}
 
 		// 디버깅 로그 권장
-		function onLogLine(line)        { console.log("[Ultrasound]", line); }
-		function onLastErrorChanged()   { console.log("[Ultrasound][ERR]", ultrasoundController.lastError); }
+		// function onLogLine(line)        { console.log("[Ultrasound]", line); }
+		// function onLastErrorChanged()   { console.log("[Ultrasound][ERR]", ultrasoundController.lastError); }
 	}
 }

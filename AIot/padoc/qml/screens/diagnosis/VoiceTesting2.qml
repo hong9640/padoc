@@ -118,7 +118,7 @@ Page {
             if(recordtime >= 2100){
                 stop()
                 audioRecorder.stopRecording()
-                console.log("녹음2 10sec 끝")
+                //console.log("녹음2 10sec 끝")
 
                 var path = audioRecorder.lastSavedFilePath()
                 if (!savedThisRound && path && path.length > 0) {
@@ -130,8 +130,8 @@ Page {
                                        "saveTesting1Path": testing1Path,
                                        "saveTesting2Path": testing2Path
                                    })
-                console.log(testing1Path)
-                console.log(testing2Path)
+                //console.log(testing1Path)
+                //console.log(testing2Path)
             }
         }
     }

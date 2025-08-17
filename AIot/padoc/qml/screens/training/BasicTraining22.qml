@@ -116,10 +116,10 @@ Page {
             }
         }
     }
-    // ✅ 10초 후 자동 페이지 전환
+    // 10초 후 자동 페이지 전환
     Timer {
         id: transitionTimer
-        interval: 5 // 밀리초 단위 (10초)
+        interval: 5
         running: false
         repeat: true
 
@@ -129,7 +129,7 @@ Page {
             if(recordtime >= 2100){
                 transitionTimer.stop()
                 audioRecorder.stopRecording()
-                console.log("기초녹음2 10sec 끝")
+                //console.log("기초녹음2 10sec 끝")
 
                 // 업로드에 필요한 파라미터 준비
                 var filePath = audioRecorder.lastSavedFilePath() // C++ AudioRecorder에 이 프로퍼티가 있어야 함
@@ -137,12 +137,12 @@ Page {
                 var relatedId = mainWindow.basic2connect             // 관련 ID (필요 시 C++에서 가져오거나 계산)
                 var userToken = mainWindow.appToken   // 로그인 시 저장된 토큰
 
-                console.log("파일 업로드 요청 시작:", filePath)
+                //console.log("파일 업로드 요청 시작:", filePath)
                 statusLabel.text = "파일 업로드 중..."
                 statusPopup.open()
 
                 mainWindow.basicTraining2Paths.push(filePath)
-                console.log(mainWindow.basicTraining2Paths)
+                //console.log(mainWindow.basicTraining2Paths)
 
                 audioUpload.startVoiceUpload(filePath, trainingType, relatedId, userToken)
 
@@ -157,10 +157,10 @@ Page {
 
         // C++에서 uploadSuccess 시그널이 발생하면 이 함수가 호출됨
         function onUploadSuccess(recordId, message) {
-            console.log(`QML: 업로드 성공! Record ID: ${recordId}, 메시지: ${message}, 나는 2번 커넥션`)
+            //console.log(`QML: 업로드 성공! Record ID: ${recordId}, 메시지: ${message}, 나는 2번 커넥션`)
             statusLabel.text = "업로드 성공!"
             mainWindow.basic2connect = recordId
-            console.log(`QML: mainWindow.basic2connect변경완료: ${mainWindow.basic2connect}`)
+            //console.log(`QML: mainWindow.basic2connect변경완료: ${mainWindow.basic2connect}`)
             // 팝업을 1-2초 후 자동으로 닫는 Timer를 사용할 수 있습니다.
             statusPopup.close()
 
@@ -176,7 +176,7 @@ Page {
         // C++에서 uploadFailed 시그널이 발생하면 이 함수가 호출됨
         function onUploadFailed(reason) {
             statusPopup.close()
-            console.log(`QML: 업로드 실패! 원인: ${reason}`)
+            //console.log(`QML: 업로드 실패! 원인: ${reason}`)
             statusLabel.text = `업로드 실패:\n${reason}`
         }
     }
