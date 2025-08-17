@@ -10,7 +10,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Radar } from 'react-chartjs-2';
-import React, { use, useEffect, useState } from 'react';
+import { use, useEffect, useState, useMemo } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useTestStore } from '@/store/testStore';
 import { VoiceData } from '@/store/patientTrainingInformationStore';
@@ -62,7 +62,7 @@ export default function RadarChart({
   
   // Server-side에서는 기본값 사용, Client-side에서는 실제 값 사용
   // 테마가 변경될 때마다 색상이 업데이트되도록 theme 의존성 추가
-  const chartColors = React.useMemo(() => {
+  const chartColors = useMemo(() => {
     if (!isClient) {
       return {
         primary: '#1E3A8A',
@@ -85,7 +85,7 @@ export default function RadarChart({
     return getChartColors();
   }, [isClient, theme]); // theme 의존성 추가
   
-  const doctorColors = React.useMemo(() => {
+  const doctorColors = useMemo(() => {
     if (!isClient) {
       return {
         primary: '#1E3A8A',
@@ -109,7 +109,7 @@ export default function RadarChart({
   // 배경색이 지정되지 않은 경우 기본값 사용
   // CSS 변수인 경우 실제 색상 값으로 변환
   // 테마가 변경될 때마다 배경색이 업데이트되도록 theme 의존성 추가
-  const chartBackgroundColor = React.useMemo(() => {
+  const chartBackgroundColor = useMemo(() => {
     let bgColor: string;
     
     if (backgroundColor) {
@@ -134,10 +134,10 @@ export default function RadarChart({
     return bgColor;
   }, [backgroundColor, isClient, theme]); // theme 의존성으로 CSS 변수 변경 감지
 
-  // ✅ 정상 범위 값
+  // 정상 범위 값
   const normalRange = useTestStore((state) => state.normalRange);
 
-  // ✅ 정규화: 정상값을 0.5로 만들고 ±range에 따라 0~1로 조정
+  // 정규화: 정상값을 0.5로 만들고 ±range에 따라 0~1로 조정
   // 값이 0이면 0에 가깝게, 정상값이면 0.5에, 정상값보다 크면 1에 가깝게
   const normalizeWithCenter = (value: number, center: number, range: number) => {
     if (value === 0) return 0.1; // 0일 때는 바깥쪽에 위치
@@ -199,10 +199,10 @@ export default function RadarChart({
     ]
     : [];
 
-  const datasets = React.useMemo(() => {
+  const datasets = useMemo(() => {
     const datasetsArray: any[] = [];
 
-    // ✅ 정상 범위는 data2 없을 때만 표시
+    // 정상 범위는 data2 없을 때만 표시
     if (!data2) {
       datasetsArray.push({
         label: '정상 범위',
@@ -231,7 +231,7 @@ export default function RadarChart({
       }
     })();
 
-    // ✅ 첫 번째 측정값
+    // 첫 번째 측정값
     datasetsArray.push({
       label: data1Label,
       data: normalizeVoiceData(data1),
@@ -242,7 +242,7 @@ export default function RadarChart({
       pointBorderColor: chartColors.primary,
     });
 
-    // ✅ 두 번째 측정값 (비교)
+    // 두 번째 측정값 (비교)
     if (data2) {
       const data2Label = (() => {
         try {
@@ -267,12 +267,12 @@ export default function RadarChart({
   }, [data1, data2, normalRange, chartColors]); // 함수들은 제거하고 데이터와 색상만 의존
 
 
-  const chartData = React.useMemo(() => ({
+  const chartData = useMemo(() => ({
     labels,
     datasets,
   }), [labels, datasets]); // datasets는 이미 chartColors에 의존하므로 chartColors는 제거
 
-  const options = React.useMemo(() => ({
+  const options = useMemo(() => ({
     scales: {
       r: {
         beginAtZero: true,

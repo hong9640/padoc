@@ -1,4 +1,3 @@
-import React from 'react';
 import clsx from 'clsx';
 
 interface ContainerProps {
@@ -30,14 +29,14 @@ export default function Container({
 }: ContainerProps) {
   const computedMargin = centered ? '0 auto' : margin;
 
-  // Determine final display style: if className contains flex/grid, don't set inline display
+  // 최종 display 스타일 결정: className에 flex/grid가 포함되어 있으면 inline display 설정하지 않음
   const finalDisplay = className && (className.includes('flex') || className.includes('inline-flex') || className.includes('grid'))
-    ? undefined // Let Tailwind classes handle display
-    : (display || 'block'); // Otherwise, use provided display or default to block
+    ? undefined // Tailwind 클래스가 display를 처리하도록 함
+    : (display || 'block'); // 그렇지 않으면 제공된 display를 사용하거나 기본값 block 사용
 
   return (
     <div
-      className={clsx(className)} // Apply external className first
+      className={clsx(className)} // 외부 className을 먼저 적용
       style={{
         height,
         width,

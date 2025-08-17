@@ -1,5 +1,4 @@
 // 서버 컴포넌트 (기본)
-import React from 'react';
 import styles from './patientLayout.module.css';
 
 

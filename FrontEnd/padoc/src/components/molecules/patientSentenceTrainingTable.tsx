@@ -13,11 +13,11 @@ interface PatientSentenceTrainingTableProps {
   resetExpandedMetric?: boolean;
 }
 
-const PatientSentenceTrainingTable: React.FC<PatientSentenceTrainingTableProps> = ({ 
+const PatientSentenceTrainingTable = ({ 
   data, 
   onSelectRow, 
   resetExpandedMetric
-}) => {
+}: PatientSentenceTrainingTableProps) => {
   const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [accessToken, setAccessToken] = useState<string | null>(null);

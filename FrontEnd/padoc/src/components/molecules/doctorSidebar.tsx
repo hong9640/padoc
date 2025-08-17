@@ -1,7 +1,7 @@
 // components/molecules/doctorSidebar.tsx
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   DndContext,

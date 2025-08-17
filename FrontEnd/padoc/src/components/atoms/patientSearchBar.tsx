@@ -1,12 +1,12 @@
-// ✅ PatientSearchBar.tsx (Atom)
-// ✅ 역할: 텍스트 입력 및 검색 버튼 포함된 검색 바
+// PatientSearchBar.tsx (Atom)
+// 역할: 텍스트 입력 및 검색 버튼 포함된 검색 바
 
-// ✅ 용도: 환자 이름(ID) 검색 기능 제공 → 상위에서 쿼리로 상태 갱신
-// ✅ 구조: input + button 포함한 form
+// 용도: 환자 이름(ID) 검색 기능 제공 → 상위에서 쿼리로 상태 갱신
+// 구조: input + button 포함한 form
 
 "use client";
 
-import React, { useState, useImperativeHandle, forwardRef } from "react";
+import { useState, useImperativeHandle, forwardRef } from "react";
 
 interface PatientSearchBarProps {
   onSearch: (query: string) => void;

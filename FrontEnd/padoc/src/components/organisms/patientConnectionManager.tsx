@@ -1,7 +1,7 @@
 // components/molecules/PatientConnectionManager.tsx
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import UnconnectedPatientItem from '@/components/molecules/unconnectedPatientItem';
 import PendingRequestPatientItem from '@/components/molecules/pendingRequestPatientItem';
 import ConnectedPatientItem from '@/components/molecules/connectedPatientItem';

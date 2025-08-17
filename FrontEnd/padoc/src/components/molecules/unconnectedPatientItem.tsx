@@ -1,11 +1,10 @@
-// ✅ 역할: 아직 연결되지 않은 환자 항목
-// ✅ 구성: patientName + AcceptButton
-// ✅ 동작: 수락 시 연결 요청 상태로 이동
+// 역할: 아직 연결되지 않은 환자 항목
+// 구성: patientName + AcceptButton
+// 동작: 수락 시 연결 요청 상태로 이동
 
-// ✅ UnconnectedPatientItem.tsx (Molecule)
+// UnconnectedPatientItem.tsx (Molecule)
 "use client";
 
-import React from "react";
 import AcceptButton from "@/components/atoms/acceptButton";
 
 interface Props {
@@ -14,7 +13,7 @@ interface Props {
   onConnect: () => void;
 }
 
-const UnconnectedPatientItem: React.FC<Props> = ({ id, patientName, onConnect }) => {
+const UnconnectedPatientItem = ({ id, patientName, onConnect }: Props) => {
   return (
     <div
       style={{

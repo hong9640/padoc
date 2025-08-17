@@ -10,11 +10,10 @@ import {
   Legend,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import React from 'react';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
 
-// 🔹 데이터 타입 정의
+// 데이터 타입 정의
 export interface VoiceAnalysisData {
   voice_id: number;
   patient_id: number;
@@ -38,13 +37,13 @@ export interface VoiceAnalysisData {
   };
 }
 
-// 🔹 Props 정의
+// Props 정의
 interface DoctorDetailGraphProps {
   data: VoiceAnalysisData[];
-  featureKeys: string[]; // ex: ['jitter.local', 'shimmer.apq3', 'hnr']
+  featureKeys: string[];
 }
 
-// 🔹 유틸 함수: key path로 값 추출
+// 유틸 함수: key path로 값 추출
 function getNestedValue(obj: any, keyPath: string): number | null {
   const keys = keyPath.split('.');
   let current = obj;
@@ -59,13 +58,13 @@ function getNestedValue(obj: any, keyPath: string): number | null {
 }
 
 export default function DoctorDetailGraph({ data, featureKeys }: DoctorDetailGraphProps) {
-  // 🔸 x축 라벨
+  // x축 라벨
   const labels = data.map((entry) => {
     const date = new Date(entry.created_at);
     return `${date.getMonth() + 1}/${date.getDate()}`;
   });
 
-  // 🔸 각 feature key에 대한 데이터셋 생성
+  // 각 feature key에 대한 데이터셋 생성
   const datasets = featureKeys.map((key, idx) => {
     const color = [
       'rgba(255, 99, 132, 0.7)',

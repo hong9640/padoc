@@ -1,7 +1,7 @@
 // components/templates/patientLayout.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import useUserStore from '@/store/userStore';

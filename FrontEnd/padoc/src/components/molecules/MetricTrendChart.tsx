@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -39,7 +38,7 @@ export default function MetricTrendChart({ metricLabel, chartLabels, chartValues
     datasets: [
       {
         label: metricLabel,
-        data: chartValues.map(v => (v === null || v === undefined ? NaN : v)), // Handle null/undefined for gaps
+        data: chartValues.map(v => (v === null || v === undefined ? NaN : v)), // null/undefined 값을 간격으로 처리
         borderColor: chartColors.primary,
         backgroundColor: `${chartColors.primary}80`,
         tension: 0.1,

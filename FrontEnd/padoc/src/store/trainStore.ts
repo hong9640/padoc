@@ -10,7 +10,7 @@ interface Training {
 interface TrainStore {
   trainings: Training[];
   setTrainings: (data: Training[]) => void;
-  addTrainings: (data: Training[]) => void; // ✅ 추가
+  addTrainings: (data: Training[]) => void;
   reset: () => void; // reset 함수 추가
 }
 

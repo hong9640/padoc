@@ -4,15 +4,13 @@
 
 "use client";
 
-import React from "react";
-
 interface Props {
   label: string;
   isActive: boolean;
   onClick: () => void;
 }
 
-const NavButton: React.FC<Props> = ({ label, isActive, onClick }) => {
+const NavButton = ({ label, isActive, onClick }: Props) => {
   return (
     <button
       onClick={onClick}

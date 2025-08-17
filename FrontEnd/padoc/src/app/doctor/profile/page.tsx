@@ -62,7 +62,7 @@ export default function ProfilePage() {
     );
   }
 
-  // ✅ 보기 쉬운 라벨 매핑과 표시 순서 선언
+  // 보기 쉬운 라벨 매핑과 표시 순서 선언
   const labelMap: Record<keyof UserData, string> = {
     login_id: '아이디',
     full_name: '이름',

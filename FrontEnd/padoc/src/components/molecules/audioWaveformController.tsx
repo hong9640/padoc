@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import AudioWaveformPlayer, {
   AudioWaveformPlayerHandle,
 } from "@/components/atoms/audioWaveformPlayer";
@@ -14,13 +14,13 @@ interface AudioWaveformControllerProps {
   buttonSize?: number;
 }
 
-const AudioWaveformController: React.FC<AudioWaveformControllerProps> = ({
+const AudioWaveformController = ({
   src,
   height = 80,
   waveColor = "var(--gray-medium)",
   progressColor = "var(--light-blue)",
   buttonSize = 50,
-}) => {
+}: AudioWaveformControllerProps) => {
   const waveformRef = useRef<AudioWaveformPlayerHandle>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 

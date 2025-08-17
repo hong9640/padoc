@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import DateRangeSelector from '@/components/atoms/dateRangeSelector';
 import DateSelector from '@/components/atoms/dateSelector';
 import usePatientTrainingStore from '@/store/patientTrainingInformationStore';
