@@ -54,7 +54,7 @@ async def get_patient_training_history(
         record_dict = record.model_dump()
 
         # b. API 스키마에 맞게 'date' 키를 추가하고, 'created_at'의 날짜 부분을 할당합니다.
-        record_dict["date"] = record.created_at.date()
+        record_dict["date"] = record.created_at.isoformat()
 
         # c. API 스키마에 없는 'created_at' 키는 제거합니다.
         del record_dict["created_at"]
