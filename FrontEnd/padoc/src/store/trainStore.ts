@@ -23,11 +23,18 @@ export const useTrainStore = create<TrainStore>()(
         const existing = get().trainings;
         const combined = [...existing, ...newData];
 
-        // 중복 제거 (날짜 기준)
-        const deduplicated = Array.from(
-          new Map(combined.map((t) => [t.date, t])).values()
-        );
 
+        // 중복 제거 (날짜와 점수 기준)
+        const seen = new Set();
+        const deduplicated = combined.filter(item => {
+          const key = `${item.date}-${item.avg_score}-${item.progress}`;
+          if (seen.has(key)) {
+            return false;
+          }
+          seen.add(key);
+          return true;
+        });
+        
         set({ trainings: deduplicated });
       },
       reset: () => set({ trainings: [] }), // reset 함수 구현
