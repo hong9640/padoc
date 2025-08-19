@@ -55,7 +55,6 @@ export default function DoctorConnectionManager() {
         const approved: Doctor[] = [];
 
         connections.forEach((connection) => {
-          console.log(connection)
           const name = connection.doctor_name;
           const doctorConnection = { connection_id: connection.id, name }
 
@@ -72,8 +71,6 @@ export default function DoctorConnectionManager() {
         });
         setPendingDoctors(pending);
         setApprovedDoctors(approved);
-        console.log(`pending:${pendingDoctors}`)
-        console.log(`approved:${approvedDoctors}`)
       } catch (err) {
         console.error("연결 목록 조회 실패", err);
       }
