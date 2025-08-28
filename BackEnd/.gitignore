@@ -443,4 +443,7 @@ BE_venv/
 # resource
 resource/
 
+# front build folder
+FrontEnd/padoc/
+
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,django,venv,pycharm,windows
