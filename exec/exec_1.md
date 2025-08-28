@@ -42,18 +42,18 @@
         SECRET_KEY="JWT 토큰 생성 관련 비밀키"
 
         #S3 사용을 위한 인증정보
-        AWS_ACCESS_KEY_ID="ASDFASDFASDF"
-        AWS_SECRET_ACCESS_KEY="ASDFASDFASDFASDFASDFHDFGSHDF"
-        AWS_REGION="ap-northeast-2"
-        S3_BUCKET_NAME="ssafy-project-vocie-records"
+        AWS_ACCESS_KEY_ID=""
+        AWS_SECRET_ACCESS_KEY=""
+        AWS_REGION=""
+        S3_BUCKET_NAME=""
 
         #DB 사용을 위한 인증정보
-        DB_HOST = "qwers11234.mysql.database.azure.com"
-        DB_PORT = "3306"
-        DB_USERNAME = "S13P12A106"
-        DB_PASSWORD = "asdfgasdfasdf"
-        DB_NAME = "S13P12A106"
-        DB_SSL_CONFIG = '{"ssl_true": true}'
+        DB_HOST = ""
+        DB_PORT = ""
+        DB_USERNAME = ""
+        DB_PASSWORD = ""
+        DB_NAME = ""
+        DB_SSL_CONFIG = ''
 
         #파킨슨 가능성 추론 모델 파일 경로
         MODEL_PATH = "/resource/savemodel_101_all_Dense_32.h5"
